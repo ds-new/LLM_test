@@ -1,0 +1,4 @@
+s46 top_share_among_answered 0.5334 wrong_top_share(>=4 wrong answered) 0.3975 91 q_acc<10% 64 of_which_same_wrong>=50%_of_16 5
+s156 top_share_among_answered 0.5766 wrong_top_share(>=4 wrong answered) 0.402 91 q_acc<10% 58 of_which_same_wrong>=50%_of_16 10
+E top_share_among_answered 0.7042 wrong_top_share(>=4 wrong answered) 0.4349 46 q_acc<10% 44 of_which_same_wrong>=50%_of_16 2
+F20 top_share_among_answered 0.6379 wrong_top_share(>=4 wrong answered) 0.4144 74 q_acc<10% 41 of_which_same_wrong>=50%_of_16 5

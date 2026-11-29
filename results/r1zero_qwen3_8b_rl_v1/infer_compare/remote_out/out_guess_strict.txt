@@ -1,0 +1,6 @@
+# AMC/AIME（四集，去掉题面本身讲"guess"的 amc23 第 35 题），只看写完的回答；关键词去掉 might be / probably
+s46 n_comp 1537 strict_guess_rate 0.0618 acc_guess 0.0632 acc_other 0.4445 aime_only_rate 0.0889 n_guess 95
+s76 n_comp 1851 strict_guess_rate 0.1297 acc_guess 0.025 acc_other 0.419 aime_only_rate 0.1771 n_guess 240
+s156 n_comp 1763 strict_guess_rate 0.0959 acc_guess 0.0592 acc_other 0.4994 aime_only_rate 0.1355 n_guess 169
+E n_comp 1241 strict_guess_rate 0.0 acc_guess None acc_other 0.6745 aime_only_rate 0.0 n_guess 0
+F20 n_comp 1541 strict_guess_rate 0.0013 acc_guess 0.0 acc_other 0.5848 aime_only_rate 0.002 n_guess 2

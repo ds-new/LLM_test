@@ -1,0 +1,4 @@
+# loop.py：被截断（>=8190 token）的 R1-Zero 回答里，结尾 3000 字符出现 >=8 次 "Answer:" 且 >=3 次 "boxed format/the format/instruction" 的条数
+s46 truncated 531 format_loop 0 first_answer_line_correct 0 {}
+s76 truncated 197 format_loop 0 first_answer_line_correct 0 {}
+s156 truncated 305 format_loop 11 first_answer_line_correct 3 {'aime25': 1, 'math500': 9, 'aime26': 1}

@@ -1,0 +1,8 @@
+{
+  "environment": "FrozenLake-v1",
+  "behavior_policy": "uniform random",
+  "episodes": 100,
+  "seed_start": 31415,
+  "steps": 835,
+  "purpose": "schema/example dataset; not used to train the on-policy agents"
+}

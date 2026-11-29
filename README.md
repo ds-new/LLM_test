@@ -1,6 +1,6 @@
 # LLM_test
 
-本仓库提供七个独立的文本处理与语言模型实验组件：
+本仓库提供八个独立的文本处理、语言模型与强化学习实验组件：
 
 | 组件 | 功能 | 环境 |
 | --- | --- | --- |
@@ -11,6 +11,7 @@
 | [Weight-Space Programming 复现](weight_space_programming_repro/README.md) | 复现 MIT CSAIL 的"大模型直接读写神经网络权重"：多智能体 loop 用本机 Codex 调 gpt-6-astra 重跑 CPU 实验 1/2/3/5；在 AutoDL 上逐位重建作者对 Qwen3.5-0.8B 的权重编辑并重测 MATH-500 | CPU 部分：Mac + Codex CLI，Python 3.11+；GPU 部分：vLLM 0.33，24GB 以上显存 |
 | [R1-Zero 数学推理 RL](r1zero_qwen3_8b_rl/README.md) | 多智能体 + Claude 决策的 R1-Zero 强化学习 loop：Qwen3-8B-Base 不经 SFT 直接用规则奖励做 GRPO/DAPO，阶段结论用预注册的同题配对 bootstrap 判定、自动接续；附蒸馏 SFT 阶段 | verl 0.6.1（Megatron + SGLang 0.5.5）、torch 2.8，NVIDIA GPU（80GB × 4） |
 | [Agentic RL：多轮 Text-to-SQL](agentic_rl_text2sql/README.md) | 多智能体协作的 agentic RL：Qwen3-4B-Instruct 用两个工具（试跑 SQL、提交 SQL）在 Spider 上做多轮强化学习，三组奖励对照（只看结果 / 加密集过程奖励 / 逐轮进步量奖励）；附一次 AutoDL 2×RTX PRO 6000 完整运行的结果、归因分析和 slime 与 verl 的对比 | slime（Megatron + SGLang 0.5.21）、torch 2.13，NVIDIA GPU（96GB × 2） |
+| [RL 算法实验室](rl_algorithms_lab/README.md) | 从零实现 DP、MC、TD(0)、SARSA、Q-learning、DQN、REINFORCE、PPO、TRPO，用同一套数据管线训练与评估；另有 LLM 风格 RL（REINFORCE / RLOO / GRPO / PPO）的玩具任务、8 个机制小实验（含 TRPO vs PPO、损失解剖）的逐图分析与算法对比、学习路线、自动判题练习，以及从训练曲线和算法内部找 bug 的 Bug Hunt | Python 3.11 / 3.12，CPU 即可；小实验、练习和 Bug Hunt 只需 numpy + matplotlib，完整基准需 PyTorch + Gymnasium |
 
 ## Decoder 从零预训练：结果一览
 
@@ -85,6 +86,33 @@ AMC/AIME 为每题 16 次采样的平均。第三轮 80 步（step 76 → 156）
 ![三组与基线的准确率](results/agentic_rl_text2sql_v1/figs/fig7_final_bars.png)
 
 实验过程、训练指标与工具调用对比、“过程奖励为什么没更好”的归因、slime 与 verl 的对比见 [agentic_rl_text2sql/README.md](agentic_rl_text2sql/README.md)，图表与数据在 [results/agentic_rl_text2sql_v1/](results/agentic_rl_text2sql_v1/)。
+
+## RL 算法实验室：结果一览
+
+九种经典算法都从零实现，其中八种已用同一套数据管线完成训练与评估（TRPO 见下面的对比）。种子 0、标准预算、30 个独立评估回合：
+
+| 算法 | 环境 | 结果 |
+| --- | --- | --- |
+| DP / MC / SARSA / Q-learning | FrozenLake 4×4 | 成功率均为 100% |
+| TD(0) | FrozenLake 4×4（评估均匀随机策略） | 价值 RMSE 0.124 → 0.007（停止时刻的值；常数步长下训练后段在 0.013–0.045 之间抖动） |
+| DQN | CartPole-v1 | 回报 95.9 ± 2.1（比随机策略好，但这组超参在 6 万步内没有达到高分） |
+| REINFORCE | CartPole-v1 | 回报 453.9 ± 35.0 |
+| PPO | CartPole-v1 | 回报 500.0 ± 0.0 |
+| 随机策略 | CartPole-v1 | 回报 21.3 |
+
+`±` 是评估回合之间的标准差，不是种子间的误差。
+
+另有 8 个只依赖 numpy + matplotlib 的机制小实验。其中 TRPO 与 PPO 的对比（CartPole，3 个种子 × 6 万步，两者只有策略更新这一步不同；在 x86_64 + numpy 2.5 上运行，换到 Apple Silicon 上 PPO 的数字略有不同，结论不变）：
+
+| 算法 | 训练回报首次达到 475 的步数（中位） | 每次更新的 KL 中位 / 最大 | KL > 0.01 的更新 |
+| --- | --- | --- | --- |
+| TRPO（δ = 0.01） | 40k（3/3） | 0.0076 / 0.0099 | 0% |
+| PPO（10 轮） | 56k（2/3） | 0.0039 / 0.0229 | 3% |
+| PPO（40 轮） | 18k（3/3） | 0.0054 / 0.0173 | 17% |
+
+![TRPO 与 PPO](rl_algorithms_lab/figures/trpo_vs_ppo.png)
+
+TRPO 用 KL 硬约束限定每一步在分布空间里走多远，并且对参数化不变；PPO 用裁剪换来实现简单和数据复用，同一批数据更新的轮数越多学得越快，KL 越界也越频繁。其余实验（探索、MC 与 TD、悬崖行走、最大化偏差、baseline 与 RLOO / GRPO、PPO-Clip 与 KL 估计器、损失解剖）的逐图分析和算法之间的对比结论见 [rl_algorithms_lab/README.md](rl_algorithms_lab/README.md#9-实验结果图与分析)；学习路线见 [LEARNING_PATH.md](rl_algorithms_lab/LEARNING_PATH.md)，从训练曲线和算法内部找 bug 的练习见 [bug_hunt/](rl_algorithms_lab/bug_hunt/README.md)。
 
 ## Word2Vec 快速开始
 
@@ -172,6 +200,21 @@ cd /root/autodl-tmp/wsp_gpu/m6 && setsid nohup bash run_m6.sh > /dev/null 2>&1 <
 
 完整步骤见 [r1zero_qwen3_8b_rl/README.md](r1zero_qwen3_8b_rl/README.md#复现)。
 
+## RL 算法实验室快速开始
+
+在仓库根目录执行，不需要 GPU：
+
+```bash
+python3.12 -m venv rl_algorithms_lab/.venv
+rl_algorithms_lab/.venv/bin/python -m pip install -r rl_algorithms_lab/requirements.txt
+rl_algorithms_lab/.venv/bin/python -m rl_algorithms_lab.experiments        # 8 个机制小实验，约 2–3 分钟
+rl_algorithms_lab/.venv/bin/python -m rl_algorithms_lab.exercises.check    # 27 道练习的进度与下一题
+rl_algorithms_lab/.venv/bin/python -m rl_algorithms_lab.bug_hunt           # Bug Hunt：列出 3 个待诊断的 case
+rl_algorithms_lab/.venv/bin/python -m pytest rl_algorithms_lab/tests -q
+```
+
+完整基准以及单个算法的训练、评估命令见 [rl_algorithms_lab/README.md](rl_algorithms_lab/README.md#2-安装与一键运行)。
+
 ## 使用说明
 
 - [Word2Vec README：安装、训练、查询、评估、BGE 对照和测试](word2vec_training/README.md)
@@ -185,7 +228,10 @@ cd /root/autodl-tmp/wsp_gpu/m6 && setsid nohup bash run_m6.sh > /dev/null 2>&1 <
 - [Qwen3-VL 几何解题 README：实验过程、训练配置与原因、诊断、多数投票与拒绝采样微调、五个智能体](qwen3vl_geo3k_grpo/README.md)
 - [Weight-Space Programming 复现 README：结果、多智能体 loop、AutoDL 验证流程、踩过的坑与下一步](weight_space_programming_repro/README.md)
 - [R1-Zero 数学推理 RL README：训练配置与原因、多智能体流水线、阶段结论、OOM 排查、显存账、评测口径与蒸馏 SFT](r1zero_qwen3_8b_rl/README.md)
+- [RL 算法实验室 README：九种算法的实现与基准、8 个机制实验的逐图分析与算法对比、学习路线、练习与 Bug Hunt](rl_algorithms_lab/README.md)
 
 模型、真实数据、运行输出和虚拟环境不随源码发布。例外是 [results/multiagent_pretrain_v1/](results/multiagent_pretrain_v1/)、[results/qwen3vl_geo3k_grpo_v1/](results/qwen3vl_geo3k_grpo_v1/) 和 [results/weight_space_programming_repro_v1/](results/weight_space_programming_repro_v1/)：第一个保存了一次 Decoder 预训练的报告、日志、评估记录和生成样例，第二个保存了一次 Qwen3-VL 几何解题 RL 的报告、评估汇总、每步训练指标和图表，第三个保存了 Weight-Space Programming 复现的每段对话、代码运行、评分与审计，以及 Qwen3.5-0.8B 编辑的评测结果（都不含数据集和模型权重；实验 5 中 Astra 写出的三个 MinAtar 小网络除外），用于复核实验结论。示例仅验证流程，不能作为模型效果证明；真实训练和评估请使用独立准备的数据，并保留报告中的参数、哈希和版本信息。
 
 [results/r1zero_qwen3_8b_rl_v1/](results/r1zero_qwen3_8b_rl_v1) 保存了 R1-Zero RL 的运行报告、阶段结论、每步训练指标、决策日志和每道题的完整评测结果（不含模型输出和权重）。
+
+[rl_algorithms_lab/runs/](rl_algorithms_lab/runs/) 只发布两份基准结果（`benchmark_seed0`、`benchmark_seeds1_2`）的报告、汇总、配置和训练曲线，不含逐步轨迹、逐回合日志和模型权重；8 个机制实验的结果图快照在 [rl_algorithms_lab/figures/](rl_algorithms_lab/figures/)。

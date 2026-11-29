@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.mplconfig/
+.DS_Store
+# 运行产物默认不提交。例外：两份基准结果（README 开头和第 7 节链接到它们）只保留
+# 报告、汇总、配置和图；逐步轨迹（*.npz）、逐回合 / 逐次更新日志和模型权重在本地重新运行即可生成。
+runs/*
+!runs/benchmark_seed0/
+!runs/benchmark_seeds1_2/
+runs/benchmark_seed*/**/*.npz
+runs/benchmark_seed*/**/*.pt
+runs/benchmark_seed*/**/*_episodes.csv
+runs/benchmark_seed*/**/*_updates.csv

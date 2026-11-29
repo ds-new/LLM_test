@@ -1,0 +1,5 @@
+numpy>=1.26,<3
+torch>=2.3,<3
+gymnasium>=1.1,<2
+matplotlib>=3.8,<4
+pytest>=8,<10

@@ -1,0 +1,18 @@
+{
+  "source": "Gymnasium environment interaction generated locally",
+  "training_input": "train_transitions.npz",
+  "evaluation_input": "eval_transitions.npz",
+  "training_seed": 0,
+  "evaluation_seed_start": 1000000,
+  "fields": [
+    "observations",
+    "actions",
+    "rewards",
+    "next_observations",
+    "terminated",
+    "truncated",
+    "episode_ids"
+  ],
+  "partial_training_tail": 431,
+  "note": "Evaluation trajectories are never used for parameter updates. PPO and REINFORCE use fresh on-policy data."
+}

@@ -71,7 +71,7 @@ Lightweight checks (`check_spider_files.py`, no SQL executed; report `state/data
 - DB overlap: train∩dev = 0, train∩test = 0, dev∩test = 0.
 - Compared with the copies in ModelScope `yuchen/Spider` (downloaded only for this comparison, to `data/raw/spider_ms_yuchen/`): `dev.json` and `train_spider.json` are **byte-identical** (same sha256; per-item db_id/question/query all equal).
 
-## Spider cleaning result (clone instance 3c7k-d131a3e7, 2026-11-26 13:16, prep_spider.py md5 dc6948a7)
+## Spider cleaning result (clone instance, 2026-11-26 13:16, prep_spider.py md5 dc6948a7)
 Output: `/root/autodl-tmp/arl/data/spider_clean/`
 
 | split | rows | gold non-empty | gold empty | gold exec failed / timeout | DBs | source |
@@ -126,7 +126,7 @@ Command: `python3 datakit/prep_spider.py --spider-dir /root/autodl-tmp/arl/data/
   - Checkpoint selection: `val_nonempty.jsonl`.
   - dev and test: report both `dev.jsonl` / `dev_nonempty.jsonl` and `test.jsonl` / `test_nonempty.jsonl`.
 
-## Control characters in place of LaTeX backslashes ("\x0crac") — checked 2026-11-26 on 3c7k-d131a3e7
+## Control characters in place of LaTeX backslashes ("\x0crac") — checked 2026-11-26 on the clone instance
 **Conclusion: the defect is in the ModelScope source data, not introduced by prep_retool.py.**
 - Evidence: the prepared `dapo-math-17k.jsonl` equals the raw `open-r1/DAPO-Math-17k-Processed` `all/` parquet row by row. **17,398 / 17,398 rows have identical prompt text and label.**
 - prep_retool only does `json.dumps` / `json.loads` / pyarrow reads; it never decodes escapes a second time.

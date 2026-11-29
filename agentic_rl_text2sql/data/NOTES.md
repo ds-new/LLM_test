@@ -116,7 +116,7 @@
   - **全部 50 个测试通过。**
 - 待做：有卡开机后同步到机器 `datakit/` 的文件有 `prep_spider.py`、`tests/fixtures.py`、`tests/test_prep_spider_test_split.py`；同步后先跑 unittest，再跑 §8 的命令。
 
-## 2026-11-26 13:13 起：克隆实例 3c7k-d131a3e7（有卡）
+## 2026-11-26 13:13 起：克隆实例（有卡）
 - 抽查克隆结果，全部完整：
   - Qwen 目录 14 个文件，共 8,060,918,292 B，与原机一致；
   - spider_raw/omnisql 下 database/ 166 个、test_database/ 206 个 .sqlite；

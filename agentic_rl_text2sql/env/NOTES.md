@@ -1,6 +1,6 @@
 # arl_env NOTES (progress + open questions)
 
-Machine: AutoDL bjb3 `...uwmq-6b0c3249`, 2x RTX PRO 6000 Blackwell WS (sm_120, 97,887 MiB), driver 595.104.02,
+Machine: AutoDL, 2x RTX PRO 6000 Blackwell WS (sm_120, 97,887 MiB), driver 595.104.02,
 32 cores (cgroup cpu.max 3200000/100000), memory cgroup 249,108,103,168 B (~232 GiB), memlock unlimited,
 /dev/shm 116G, Ubuntu 22.04 (glibc 2.35, gcc 11.4), system CUDA 12.8 at /usr/local/cuda, base miniconda
 (jupyter-lab runs from /root/miniconda3, pid 1216). GPU topology GPU0<->GPU1 = PXB (same PCIe switch), no NVLink.

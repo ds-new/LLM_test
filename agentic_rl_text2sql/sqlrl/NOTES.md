@@ -24,7 +24,7 @@
 ## 备注
 - 早期测试运行在 /home/claude/arl/slime 下生成了 8 个 `__pycache__` 目录（import slime 时的字节码缓存），已删除（只删比 ARL_BRIEF.md 新的；原有 3 个未动）。之后 conftest 设置 `sys.dont_write_bytecode=True`，测试不再往 slime 目录写任何东西。
 
-## 2026-11-26 14:00–14:40 上机核对（新机器 3c7k-d131a3e7；只用 CPU，未碰显卡/SGLang/Ray，未停任何进程）
+## 2026-11-26 14:00–14:40 上机核对（新机器；只用 CPU，未碰显卡/SGLang/Ray，未停任何进程）
 机器路径：代码 `/root/autodl-tmp/arl/sqlrl/`；测试用 pytest 装在私有目录 `/root/autodl-tmp/arl/sqlrl_tools/pylib`（`pip --target`，**没有改 slime 环境**），环境脚本 `sqlrl_tools/fw_env.sh`；所有结果 `/root/autodl-tmp/arl/state/fw/`。
 上传方式：xz+base64 经 contents API 分块上传，tar 解包后逐文件 md5 清单与云端一致（33 个文件，清单 md5 c17a199e…）。
 

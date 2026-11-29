@@ -1,6 +1,6 @@
 # arl_train NOTES（第 1 步 ReTool 安装检查；被打断后以此为准）
 
-## 13:58 开始（新机器 3c7k-d131a3e7）
+## 13:58 开始（新机器）
 - 机器脚本与云端 work/env 的 md5 一致（sft_smoke/retool_smoke/slime_launch_lib/run_job/stop_job/job_status/lib_arl）。
 - 实际数据路径（与脚本默认值不同，用环境变量传入）：
   - SFT_DATA=/root/autodl-tmp/arl/data/retool/ReTool-SFT/ReTool-SFT.parquet

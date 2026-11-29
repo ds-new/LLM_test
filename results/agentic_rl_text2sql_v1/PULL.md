@@ -1,9 +1,9 @@
 # 拉取 bundle（给执行拉取的智能体）
-浏览器 REPL（标签页 URL 含 3c7k-d131a3e7），代码包在 { } 里：
+浏览器 REPL（标签页 URL 含实例标识），代码包在 { } 里：
 ```js
 {
   const tabs = await browser.tabs.list();
-  const t = tabs.find(x => x.url.includes('3c7k-d131a3e7'));
+  const t = tabs.find(x => x.url.includes('<实例标识>'));
   const tab = await browser.tabs.get(t.id);
   const get = (rel) => tab.page.evaluate(async (rel) => {
     const r = await fetch('/jupyter/api/contents/' + rel + '?content=1&type=file&format=text');

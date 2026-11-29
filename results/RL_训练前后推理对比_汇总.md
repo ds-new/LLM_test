@@ -1,7 +1,7 @@
 # 三个 RL 项目的训练前后推理效果：R1-Zero 与 Text-to-SQL 对比（附 geo3k）
 
 - 整理日期：2026-11-29
-- 本文只做汇总和横向对比，数字全部来自三份分项文档，各自的数据来源、口径和局限见原文：
+- 本文做汇总和横向对比，并摘录几组训练前后的实际推理例子（第 6 节）和各项目指标曲线的位置（第 7 节）。数字和例子全部来自三份分项文档，各自的数据来源、口径和局限见原文：
   - R1-Zero 数学推理：[r1zero_训练前后推理对比.md](../r1zero_qwen3_8b_rl/docs/r1zero_训练前后推理对比.md)
   - 多轮 Text-to-SQL：[text2sql_训练前后推理对比.md](../agentic_rl_text2sql/docs/text2sql_训练前后推理对比.md)
   - geo3k 几何（作参照）：[geo3k_训练前后推理对比.md](../qwen3vl_geo3k_grpo/docs/geo3k_训练前后推理对比.md)
@@ -69,8 +69,132 @@
 3. 奖励设计里区分"没做完"和"做完但错"，并对"猜答案式收尾""给出答案后继续改""重复调用"单独处理或至少单独统计。
 4. 每个项目读逐条回答时发现的判分问题和可疑标注，先修再做下一轮训练。
 
+## 6. 实际推理例子（训练前后对照）
+
+例子摘自两份分项文档的"典型例子"一节，是按类型挑的，每题只读了 1–2 条回答，不代表该题的全部回答。数学题的题面是转述；模型的回答只记要点。
+
+### 6.1 R1-Zero 数学推理
+
+每题采样 16 次，"m/16"表示对了 m 次。基座的逐条回答已不在盘上，所以"训练前"是第 46 步；基座只有训练日志里留下的 4 条样本。
+
+**例 1：做错 → 稳定做对**（AMC23 第 15 题，答案 −1）
+
+| | 结果 | 读到的那条回答怎么做的 |
+|---|---|---|
+| 题目 | | 把 tan 2023x 写成 tan x 的有理式，求分子最高次项的系数 |
+| 第 46 步 | 6/16，最常见答案是 1 | 凭印象说"n 为奇数时首项系数是 1" |
+| 第 156 步 | 13/16 | 用二项式展开写出各项的交替符号，得 (−1)¹⁰¹¹ = −1 |
+
+两条回答都约 1,500 token。长度没变，从凭印象换成了推导。这是"训练前本来就能写完的题，训练后正确率提高"的典型。
+
+**例 2：不会就猜；蒸馏路线会算到底**（AIME25 第 1 题，答案 588）
+
+| | 结果 | 读到的那条回答怎么做的 |
+|---|---|---|
+| 题目 | | 三角形边上给若干点和长度，做两次反射，已知一个四边形面积，求一个七边形面积 |
+| 纯 RL 第 156 步 | 1/16；16 次里 7 次以"猜"类措辞收尾 | 约 3,900 token，没有建坐标，试了几种思路后写 "I'll make an educated guess"，答 1296 |
+| 蒸馏后再做 RL（F 第 20 步） | 11/16，16 次都写完 | 约 10,400 token，设坐标、用鞋带公式算出 588 |
+
+**例 3：原本会的题被做坏**（MATH-500 第 257 题，答案 864）
+
+| | 结果 | 回答怎么做的 |
+|---|---|---|
+| 题目 | | 体积 1 立方英尺的正方体，表面积是多少平方英寸 |
+| 第 46 步 | 对，544 token | 直接算出 864 |
+| 第 156 步 | 错，8192 token 被截断 | 很早就算出 864，之后反复写 "Answer: \boxed{864}"，中间夹着"也许不需要 boxed"之类的话，直到截断 |
+
+这种"在两种答案格式之间来回改"的回答，第 156 步有 11 条，第 46 步和第 76 步都是 0 条。
+
+**例 4：训练前后错成同一个答案**（AIME25 第 24 题，答案 907）
+
+- 题目：16 把椅子坐 8 个人，要求没有人同时挨着两个人。
+- 第 46 步、第 156 步、蒸馏模型、最终模型全部 0/16，最常见的错答都是 9：把条件读成了"任意两人不相邻"，算出 C(9,8) = 9。
+- RL 和蒸馏都没有修好这种读错条件的错误。
+
+**基座的一条样本**（AIME24 第 0 题，答案 204）：算对了，写了 `\boxed{204}`，但没写提示要求的 "Answer:" 行，被旧判分判错。基座的分数里有一部分是格式问题，README 表里的基座数字偏低。
+
+### 6.2 多轮 Text-to-SQL
+
+E = 执行，S = 提交，T = 用文字结尾。"训练后"指只有结果奖励的那组（A，第 150 步）。
+
+**例 1：查对了但没交 → 执行并提交**（dev-0791，world_1）
+
+- 问题：面积最大的国家的名称、人口和国家元首。
+- 训练前（E T）：执行了下面这条正确的 SQL，拿到 1 行结果，然后用文字把答案说了一遍，没有调用提交工具。判错。
+- 训练后（E S）：同一条 SQL，执行后提交。判对。
+
+```sql
+SELECT Name, population, HeadOfState FROM country ORDER BY SurfaceArea DESC LIMIT 1
+```
+
+这是最典型的一类：训练前 485 条纯文字结尾里，有 294 条的最后一次执行已经得到了与标准答案一致的结果（近似口径，不看行顺序）。
+
+**例 2：SQL 写错 → 改对**（dev-0976，dog_kennels）
+
+- 问题：最近一次治疗花了多少钱。
+- 训练前提交（错）：聚合之后排序不起作用，返回的是最高费用，不是最近一次的费用。
+
+```sql
+SELECT MAX(cost_of_treatment) FROM Treatments ORDER BY date_of_treatment DESC LIMIT 1
+```
+
+- 训练后提交（对）：
+
+```sql
+SELECT cost_of_treatment FROM Treatments ORDER BY date_of_treatment DESC LIMIT 1
+```
+
+**例 3：训练前对、训练后错**（dev-0414，museum_visit）
+
+- 问题：会员等级高于 4 的访客的名字和等级，按年龄从大到小排。
+- 训练前（E S）：`... ORDER BY v.Age DESC`，判对。
+- 训练后（只有 S）：先写一段分析，没有执行就直接提交 `... ORDER BY Age`（升序），判错。
+- 训练后有 5.4% 的题是这样不执行就提交的，其中 94.6% 是对的，这是少数出错的一例。
+
+**例 4：探查反而被误导；过程奖励组重复执行**（dev-0923，dog_kennels）
+
+| | 轮数 | 怎么做的 | 结果 |
+|---|---|---|---|
+| 问题 | | 住在 Indiana 州，或者做过两次以上治疗的专业人员 | |
+| 训练前 | 2（E T） | 第 1 轮就执行了正确的 SQL（`state = 'Indiana' OR ...`），然后文字结尾，没交 | 错 |
+| 训练后（A） | 4 | 先 `SELECT state FROM Professionals LIMIT 5` 看取值，只看了 5 行就把州名写成 `'IN'`，提交 | 错 |
+| 逐轮进展奖励组（C，第 120 步） | 6 | 第 2 轮写出正确 SQL，之后把同一条 SQL 原样执行 3 次才提交 | 对 |
+
+更多例子（基线提交错 SQL、标准答案可疑的题、过程奖励组用满轮数没交卷等）见分项文档。
+
+## 7. 指标曲线在哪里看
+
+路径相对仓库根目录。
+
+### R1-Zero
+
+- 曲线图：[results/r1zero_qwen3_8b_rl_v1/figures/](r1zero_qwen3_8b_rl_v1/figures/) 下的 `curves_round2.png`、`curves_round3.png`。后者覆盖纯 RL 的第 0–156 步：训练奖励、回答长度、熵、评选集得分。
+- 带解读的版本：[r1zero_qwen3_8b_rl/docs/00_training_summary.md](../r1zero_qwen3_8b_rl/docs/00_training_summary.md)，以及 [REPORT_round2.md](r1zero_qwen3_8b_rl_v1/REPORT_round2.md)、[REPORT_round3.md](r1zero_qwen3_8b_rl_v1/REPORT_round3.md)。
+- 每步的原始数字：[results/r1zero_qwen3_8b_rl_v1/metrics/](r1zero_qwen3_8b_rl_v1/metrics/) 下的 jsonl 文件；各存盘点每题的评测结果在 [final_eval/](r1zero_qwen3_8b_rl_v1/final_eval/)。
+- 蒸馏（E）和"蒸馏后再做 RL"（F）两个阶段只有原始指标（`metrics_f_stage1_*.jsonl`、`e_stage.log`、`f_stage.log`），没有画成图。
+
+![R1-Zero 纯 RL 第 0–156 步](r1zero_qwen3_8b_rl_v1/figures/curves_round3.png)
+
+### 多轮 Text-to-SQL（第一版，三组奖励对照）
+
+- 曲线图：[results/agentic_rl_text2sql_v1/figs/](agentic_rl_text2sql_v1/figs/)，共 25 张。常用的：
+  - `fig1_val_curve.png`、`fig2_dev_curve.png`：三组的准确率曲线；
+  - `train_cmp1_outcome_behaviour.png`、`train_cmp2_optim_cost.png`、`train_cmp3_tool_calls.png`：三组训练指标对比（答对率、提交率、轮数、熵、梯度、耗时、工具调用）；
+  - `fig4_turns_exec.png`、`fig4b_turn_distribution.png`：轮数和执行次数；
+  - `why_h1_groups.png` … `why_h7_test_gap.png`：过程奖励为什么没有更好的归因图。
+- 带解读的版本：[agentic_rl_text2sql/README.md](../agentic_rl_text2sql/README.md)，里面嵌了 16 张图。
+- 每步的原始数字：[results/agentic_rl_text2sql_v1/data/](agentic_rl_text2sql_v1/data/) 下的 `steps_A.csv`、`steps_B.csv`、`steps_C.csv`（训练）和 `eval_A.csv`、`eval_B.csv`、`eval_C.csv`（训练中评测）。
+
+![Text-to-SQL 三组的验证集曲线](agentic_rl_text2sql_v1/figs/fig1_val_curve.png)
+
+![Text-to-SQL 三组的训练指标对比](agentic_rl_text2sql_v1/figs/train_cmp1_outcome_behaviour.png)
+
+### geo3k 几何（参照）
+
+- 见 [qwen3vl_geo3k_grpo/](../qwen3vl_geo3k_grpo/) 及 [results/qwen3vl_geo3k_grpo_v1/](qwen3vl_geo3k_grpo_v1/)。
+
 ## 局限
 
-- 本文没有新增统计，只汇总三份分项文档；分项文档里标为"近似""推断""未核实"的地方在这里同样适用。
+- 本文没有新增统计，只汇总三份分项文档并摘录其中的例子；例子是按类型挑的，不代表整体分布；分项文档里标为"近似""推断""未核实"的地方在这里同样适用。
 - 三个项目的任务难度、模型大小、评测采样方式不同，横向并列的数字不能直接比较大小。
 - R1-Zero 的"训练前"在多数表里是第 46 步；geo3k 的数字没有在本次重新核对。

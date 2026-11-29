@@ -1,0 +1,15 @@
+written fig1_val_curve.png (1057x588) groups=['A', 'B', 'C']
+written fig2_dev_curve.png (1057x588) groups=['A', 'B', 'C']
+written fig3_train_acc_submit.png (1103x474) groups=['A', 'B', 'C'] smoothing=centered MA9
+written fig4_turns_exec.png (1600x464) groups=['A', 'B', 'C'] smoothing=centered MA9
+written fig4b_turn_distribution.png (1600x419) 
+written fig5_reward_vs_acc.png (1566x474) 
+written fig6_time_tokens.png (1600x460) groups=['A', 'B', 'C'] smoothing=centered MA9
+written fig7_final_bars.png (1429x546) 
+written fig8_forest.png (1253x536) 
+written fig9_behaviour.png (1423x787) 
+written fig10_val_zoom.png (1057x588) groups=['A', 'B', 'C']
+written supp1_train_vs_eval.png (1567x474) 
+written supp2_db_diff.png (1024x669) 
+written fig11_train_after20.png (1103x474) groups=['A', 'B', 'C'] smoothing=centered MA9
+written fig12_gpu_mem.png (1103x474) groups=['A', 'B', 'C'] smoothing=centered MA1

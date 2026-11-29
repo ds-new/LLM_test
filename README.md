@@ -1,6 +1,6 @@
 # LLM_test
 
-本仓库提供六个独立的文本处理与语言模型实验组件：
+本仓库提供七个独立的文本处理与语言模型实验组件：
 
 | 组件 | 功能 | 环境 |
 | --- | --- | --- |
@@ -10,6 +10,7 @@
 | [Qwen3-VL 几何看图解题 RL](qwen3vl_geo3k_grpo/README.md) | 五智能体协作的多模态 GRPO loop（verl + vLLM）：Qwen3-VL-4B 在 geometry3k 上训练、诊断、拒绝采样微调与多数投票；附一次 AutoDL 2×A800 完整运行的结果 | verl 0.8、vLLM 0.12、torch 2.9，NVIDIA GPU（80GB × 2） |
 | [Weight-Space Programming 复现](weight_space_programming_repro/README.md) | 复现 MIT CSAIL 的"大模型直接读写神经网络权重"：多智能体 loop 用本机 Codex 调 gpt-6-astra 重跑 CPU 实验 1/2/3/5；在 AutoDL 上逐位重建作者对 Qwen3.5-0.8B 的权重编辑并重测 MATH-500 | CPU 部分：Mac + Codex CLI，Python 3.11+；GPU 部分：vLLM 0.33，24GB 以上显存 |
 | [R1-Zero 数学推理 RL](r1zero_qwen3_8b_rl/README.md) | 多智能体 + Claude 决策的 R1-Zero 强化学习 loop：Qwen3-8B-Base 不经 SFT 直接用规则奖励做 GRPO/DAPO，阶段结论用预注册的同题配对 bootstrap 判定、自动接续；附蒸馏 SFT 阶段 | verl 0.6.1（Megatron + SGLang 0.5.5）、torch 2.8，NVIDIA GPU（80GB × 4） |
+| [Agentic RL：多轮 Text-to-SQL](agentic_rl_text2sql/README.md) | 多智能体协作的 agentic RL：Qwen3-4B-Instruct 用两个工具（试跑 SQL、提交 SQL）在 Spider 上做多轮强化学习，三组奖励对照（只看结果 / 加密集过程奖励 / 逐轮进步量奖励）；附一次 AutoDL 2×RTX PRO 6000 完整运行的结果、归因分析和 slime 与 verl 的对比 | slime（Megatron + SGLang 0.5.21）、torch 2.13，NVIDIA GPU（96GB × 2） |
 
 ## Decoder 从零预训练：结果一览
 
@@ -67,6 +68,23 @@ CPU 实验同样基本复现：只看权重认出游戏 4/4、认出形状 3/3�
 AMC/AIME 为每题 16 次采样的平均。第三轮 80 步（step 76 → 156）的累计提升按题目配对 bootstrap 显著（四集平均 +4.41 个百分点，95% 区间 [+2.57, +6.30]；AIME 2026 留出集 +7.5 [+2.2, +13.8]）；单项改动里 DAPO 动态采样（+1.70）和只训边界题（+1.89）显著有效，增加每批更新次数、学习率翻倍没有可测效果。之后的蒸馏 SFT 阶段，结果训完后补上。
 
 训练配置、多智能体分工与决策规则、OOM 排查、显存账和评测口径见 [r1zero_qwen3_8b_rl/README.md](r1zero_qwen3_8b_rl/README.md)，原始记录在 [results/r1zero_qwen3_8b_rl_v1/](results/r1zero_qwen3_8b_rl_v1)。
+
+## Agentic RL 多轮 Text-to-SQL：结果一览
+
+在 AutoDL 的 2 × RTX PRO 6000 96GB 上，用 slime 对 **Qwen3-4B-Instruct-2507** 做多轮工具调用的 Text-to-SQL 强化学习（每步 256 条轨迹，150 步），三组只差奖励函数：
+
+| 模型（所选检查点） | 验证集（696 题） | 开发集（1,034 题） | 测试集（2,147 题） | 开发集平均轮数 |
+| --- | --- | --- | --- | --- |
+| 基线（未训练） | 0.422 | 0.414 | 0.439 | 2.11 |
+| **A：只有结果奖励** | 0.855 | **0.843** | **0.857** | 2.34 |
+| B：结果 + 密集过程奖励 | 0.861 | 0.800 | 0.827 | 3.45 |
+| C：逐轮进步量奖励 | 0.858 | 0.824 | 0.832 | 5.98 |
+
+三组都比基线高约 39–44 个百分点；测试集上 A 比 B 高 3.0、比 C 高 2.5 个百分点（逐题配对，Holm 校正后都显著），B 与 C 分不出高下。两种过程奖励都把轨迹推到 6 轮上限，训练 token 是 A 的 2.0 倍和 2.6 倍，多出来的信号奖励的是“多执行几轮”而不是“答对”。只跑了一个随机种子，结论只针对这两种过程奖励的具体实现。
+
+![三组与基线的准确率](results/agentic_rl_text2sql_v1/figs/fig7_final_bars.png)
+
+实验过程、训练指标与工具调用对比、“过程奖励为什么没更好”的归因、slime 与 verl 的对比见 [agentic_rl_text2sql/README.md](agentic_rl_text2sql/README.md)，图表与数据在 [results/agentic_rl_text2sql_v1/](results/agentic_rl_text2sql_v1/)。
 
 ## Word2Vec 快速开始
 

@@ -1,0 +1,169 @@
+{
+ "chain_status": [
+  "[2026-11-26 17:19:40] chain START groups='A B C' pid=139001 job=sqlrl_chain-20261126-171940-138916 settings: SEED=1234 NUM_ROLLOUT=150 ROLLOUT_BATCH=32 N_SAMPLES=8 LR=2e-6 MAX_TOKENS_PER_GPU=12288 SAVE_INTERVAL=30 EVAL_INTERVAL=10 EXTRA_ARGS=--sglang-enable-deterministic-inference --eval-config /root/autodl-tmp/arl/state/train/chain/eval_val_dev.yaml",
+  "[2026-11-26 17:19:40] group A attempt 1 START tag=arl-sqA1-1126171940 ray_tmp=/root/autodl-tmp/arl/ray/sqA11719 log=/root/autodl-tmp/arl/ckpt/sqlrl_A_s1234/train.attempt1.log",
+  "[2026-11-26 21:58:45] group A attempt 1 END rc=0 after 279 min",
+  "[2026-11-26 21:59:09] group A DONE",
+  "[2026-11-26 21:59:09] group B attempt 1 START tag=arl-sqB1-1126215909 ray_tmp=/root/autodl-tmp/arl/ray/sqB12159 log=/root/autodl-tmp/arl/ckpt/sqlrl_B_s1234/train.attempt1.log",
+  "[2026-11-27 05:40:04] group B attempt 1 END rc=0 after 460 min",
+  "[2026-11-27 05:40:28] group B DONE",
+  "[2026-11-27 05:40:28] group C attempt 1 START tag=arl-sqC1-1127054028 ray_tmp=/root/autodl-tmp/arl/ray/sqC10540 log=/root/autodl-tmp/arl/ckpt/sqlrl_C_s1234/train.attempt1.log",
+  "[2026-11-27 16:03:53] group C attempt 1 END rc=0 after 623 min",
+  "[2026-11-27 16:03:54] group C DONE",
+  "[2026-11-27 16:03:54] chain DONE"
+ ],
+ "groups": {
+  "A": [
+   {
+    "attempt": 1,
+    "rc": 0,
+    "start_ts": 1795684780,
+    "end_ts": 1795701525,
+    "minutes": 279.1,
+    "resumed_with_new_optimizer": false,
+    "last_step_logged": 149,
+    "latest_checkpoint_iteration": "149"
+   }
+  ],
+  "B": [
+   {
+    "attempt": 1,
+    "rc": 0,
+    "start_ts": 1795701549,
+    "end_ts": 1795729204,
+    "minutes": 460.9,
+    "resumed_with_new_optimizer": false,
+    "last_step_logged": 149,
+    "latest_checkpoint_iteration": "149"
+   }
+  ],
+  "C": [
+   {
+    "attempt": 1,
+    "rc": 0,
+    "start_ts": 1795729228,
+    "end_ts": 1795766633,
+    "minutes": 623.4,
+    "resumed_with_new_optimizer": false,
+    "last_step_logged": 149,
+    "latest_checkpoint_iteration": "149"
+   }
+  ]
+ },
+ "trace_rejudge": {
+  "A_11261749.json": {
+   "run_dir": "/root/autodl-tmp/arl/ckpt/sqlrl_A_s1234",
+   "rollouts": [
+    0,
+    15
+   ],
+   "trajectories": 4096,
+   "submitted": 3820,
+   "online_wrong_rejudged_right": 0,
+   "online_right_rejudged_wrong": 0,
+   "mismatch_rate": 0.0,
+   "n_gold_fail_serial": 0,
+   "pred_timeouts_serial": 0
+  },
+  "A_11262158.json": {
+   "run_dir": "/root/autodl-tmp/arl/ckpt/sqlrl_A_s1234",
+   "rollouts": [
+    0,
+    149
+   ],
+   "trajectories": 38400,
+   "submitted": 37915,
+   "online_wrong_rejudged_right": 6,
+   "online_right_rejudged_wrong": 0,
+   "mismatch_rate": 0.00015625,
+   "n_gold_fail_serial": 0,
+   "pred_timeouts_serial": 0
+  },
+  "B_11270540.json": {
+   "run_dir": "/root/autodl-tmp/arl/ckpt/sqlrl_B_s1234",
+   "rollouts": [
+    0,
+    149
+   ],
+   "trajectories": 38400,
+   "submitted": 37368,
+   "online_wrong_rejudged_right": 0,
+   "online_right_rejudged_wrong": 0,
+   "mismatch_rate": 0.0,
+   "n_gold_fail_serial": 0,
+   "pred_timeouts_serial": 0
+  },
+  "C_11271617.json": {
+   "run_dir": "/root/autodl-tmp/arl/ckpt/sqlrl_C_s1234",
+   "rollouts": [
+    0,
+    149
+   ],
+   "trajectories": 38400,
+   "submitted": 37371,
+   "online_wrong_rejudged_right": 0,
+   "online_right_rejudged_wrong": 0,
+   "mismatch_rate": 0.0,
+   "n_gold_fail_serial": 0,
+   "pred_timeouts_serial": 0
+  }
+ },
+ "flags": {
+  "CHAIN_DONE": "2026-11-27T16:03:54+08:00",
+  "CHAIN_FAILED": null,
+  "CHAIN_STOP": null
+ },
+ "checkpoints": {
+  "A": {
+   "iters": [
+    "iter_0000029",
+    "iter_0000059",
+    "iter_0000089",
+    "iter_0000119",
+    "iter_0000149"
+   ],
+   "latest": "149",
+   "mtimes": {
+    "iter_0000029": "18:11:11",
+    "iter_0000059": "19:07:22",
+    "iter_0000089": "20:05:55",
+    "iter_0000119": "21:04:53",
+    "iter_0000149": "21:56:04"
+   }
+  },
+  "B": {
+   "iters": [
+    "iter_0000029",
+    "iter_0000059",
+    "iter_0000089",
+    "iter_0000119",
+    "iter_0000149"
+   ],
+   "latest": "149",
+   "mtimes": {
+    "iter_0000029": "22:54:37",
+    "iter_0000059": "00:02:15",
+    "iter_0000089": "01:21:02",
+    "iter_0000119": "03:24:39",
+    "iter_0000149": "05:34:03"
+   }
+  },
+  "C": {
+   "iters": [
+    "iter_0000029",
+    "iter_0000059",
+    "iter_0000089",
+    "iter_0000119",
+    "iter_0000149"
+   ],
+   "latest": "149",
+   "mtimes": {
+    "iter_0000029": "06:35:08",
+    "iter_0000059": "07:53:31",
+    "iter_0000089": "10:28:47",
+    "iter_0000119": "13:07:07",
+    "iter_0000149": "15:53:55"
+   }
+  }
+ }
+}

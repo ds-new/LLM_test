@@ -1,0 +1,5 @@
+model,submit_rate,acc_given_submitted_rescored,avg_turns,avg_exec,episodes_with_tool_error,episodes_with_format_error,constant_submit_rate,constant_submit_correct,truncated_rate,avg_gen_tokens,avg_total_tokens,turn_hist
+base,0.5259,0.8033,2.0833,1.0848,0.0216,0,0,0,0.0014,138.3,892.0,1:17 2:623 3:47 4:2 5:4 6:3
+A_it149,0.9957,0.8586,2.2443,1.2457,0.023,0.0014,0,0,0.0014,307.6,1064.1,1:37 2:544 3:65 4:25 5:8 6:17
+B_it59,0.9871,0.8719,3.227,2.2385,0.0259,0,0.0014,1,0.0014,363.6,1208.0,2:221 3:238 4:138 5:56 6:43
+C_it119,0.9957,0.8615,5.954,4.954,0.0503,0.0014,0,0,0.0029,845.1,1904.1,1:1 4:4 5:19 6:672

@@ -1,0 +1,522 @@
+{
+ "models_sets": {
+  "A_it119": [
+   "val"
+  ],
+  "A_it149": [
+   "dev",
+   "test",
+   "val"
+  ],
+  "A_it29": [
+   "val"
+  ],
+  "A_it59": [
+   "val"
+  ],
+  "A_it89": [
+   "val"
+  ],
+  "B_it119": [
+   "val"
+  ],
+  "B_it149": [
+   "dev",
+   "val"
+  ],
+  "B_it29": [
+   "val"
+  ],
+  "B_it59": [
+   "dev",
+   "test",
+   "val"
+  ],
+  "B_it89": [
+   "val"
+  ],
+  "C_it119": [
+   "dev",
+   "test",
+   "val"
+  ],
+  "C_it149": [
+   "dev",
+   "val"
+  ],
+  "C_it59": [
+   "val"
+  ],
+  "C_it89": [
+   "val"
+  ],
+  "base": [
+   "dev",
+   "test",
+   "val"
+  ]
+ },
+ "repeat": {
+  "A_it119|val": {
+   "n": 696,
+   "rep_rate": 0.033,
+   "avg_turns": 2.743,
+   "avg_exec": 1.756,
+   "frac_6turns": 0.0316,
+   "submit_rate": 0.9871,
+   "seq_rate": 0.9239
+  },
+  "A_it149|dev": {
+   "n": 1034,
+   "rep_rate": 0.0261,
+   "avg_turns": 2.342,
+   "avg_exec": 1.347,
+   "frac_6turns": 0.0416,
+   "submit_rate": 0.9923,
+   "seq_rate": 0.8752
+  },
+  "A_it149|test": {
+   "n": 2147,
+   "rep_rate": 0.0196,
+   "avg_turns": 2.238,
+   "avg_exec": 1.237,
+   "frac_6turns": 0.0172,
+   "submit_rate": 0.9981,
+   "seq_rate": 0.8784
+  },
+  "A_it149|val": {
+   "n": 696,
+   "rep_rate": 0.0273,
+   "avg_turns": 2.244,
+   "avg_exec": 1.246,
+   "frac_6turns": 0.0244,
+   "submit_rate": 0.9957,
+   "seq_rate": 0.8894
+  },
+  "A_it29|val": {
+   "n": 696,
+   "rep_rate": 0.0158,
+   "avg_turns": 2.441,
+   "avg_exec": 1.441,
+   "frac_6turns": 0.0144,
+   "submit_rate": 0.9957,
+   "seq_rate": 0.7615
+  },
+  "A_it59|val": {
+   "n": 696,
+   "rep_rate": 0.0072,
+   "avg_turns": 2.855,
+   "avg_exec": 1.861,
+   "frac_6turns": 0.0216,
+   "submit_rate": 0.9943,
+   "seq_rate": 0.4698
+  },
+  "A_it89|val": {
+   "n": 696,
+   "rep_rate": 0.0086,
+   "avg_turns": 2.438,
+   "avg_exec": 1.443,
+   "frac_6turns": 0.0172,
+   "submit_rate": 0.9943,
+   "seq_rate": 0.4928
+  },
+  "B_it119|val": {
+   "n": 696,
+   "rep_rate": 0.9971,
+   "avg_turns": 6.0,
+   "avg_exec": 4.999,
+   "frac_6turns": 1.0,
+   "submit_rate": 1.0,
+   "seq_rate": 0.9971
+  },
+  "B_it149|dev": {
+   "n": 1034,
+   "rep_rate": 0.9942,
+   "avg_turns": 5.985,
+   "avg_exec": 4.986,
+   "frac_6turns": 0.9865,
+   "submit_rate": 0.9981,
+   "seq_rate": 0.9971
+  },
+  "B_it149|val": {
+   "n": 696,
+   "rep_rate": 0.9957,
+   "avg_turns": 5.98,
+   "avg_exec": 4.98,
+   "frac_6turns": 0.9813,
+   "submit_rate": 1.0,
+   "seq_rate": 0.9986
+  },
+  "B_it29|val": {
+   "n": 696,
+   "rep_rate": 0.0158,
+   "avg_turns": 2.941,
+   "avg_exec": 1.945,
+   "frac_6turns": 0.0402,
+   "submit_rate": 0.9871,
+   "seq_rate": 0.6997
+  },
+  "B_it59|dev": {
+   "n": 1034,
+   "rep_rate": 0.0464,
+   "avg_turns": 3.45,
+   "avg_exec": 2.506,
+   "frac_6turns": 0.1132,
+   "submit_rate": 0.9439,
+   "seq_rate": 0.7128
+  },
+  "B_it59|test": {
+   "n": 2147,
+   "rep_rate": 0.0349,
+   "avg_turns": 3.358,
+   "avg_exec": 2.384,
+   "frac_6turns": 0.0848,
+   "submit_rate": 0.9735,
+   "seq_rate": 0.735
+  },
+  "B_it59|val": {
+   "n": 696,
+   "rep_rate": 0.0244,
+   "avg_turns": 3.227,
+   "avg_exec": 2.239,
+   "frac_6turns": 0.0618,
+   "submit_rate": 0.9871,
+   "seq_rate": 0.7601
+  },
+  "B_it89|val": {
+   "n": 696,
+   "rep_rate": 0.4282,
+   "avg_turns": 4.777,
+   "avg_exec": 3.835,
+   "frac_6turns": 0.2931,
+   "submit_rate": 0.9382,
+   "seq_rate": 0.8606
+  },
+  "C_it119|dev": {
+   "n": 1034,
+   "rep_rate": 0.6586,
+   "avg_turns": 5.98,
+   "avg_exec": 4.984,
+   "frac_6turns": 0.9845,
+   "submit_rate": 0.9923,
+   "seq_rate": 0.942
+  },
+  "C_it119|test": {
+   "n": 2147,
+   "rep_rate": 0.7247,
+   "avg_turns": 5.974,
+   "avg_exec": 4.978,
+   "frac_6turns": 0.9828,
+   "submit_rate": 0.9921,
+   "seq_rate": 0.9562
+  },
+  "C_it119|val": {
+   "n": 696,
+   "rep_rate": 0.7198,
+   "avg_turns": 5.954,
+   "avg_exec": 4.954,
+   "frac_6turns": 0.9655,
+   "submit_rate": 0.9957,
+   "seq_rate": 0.9569
+  },
+  "C_it149|dev": {
+   "n": 1034,
+   "rep_rate": 0.1586,
+   "avg_turns": 5.974,
+   "avg_exec": 5.004,
+   "frac_6turns": 0.9865,
+   "submit_rate": 0.9497,
+   "seq_rate": 0.8694
+  },
+  "C_it149|val": {
+   "n": 696,
+   "rep_rate": 0.1437,
+   "avg_turns": 5.96,
+   "avg_exec": 4.968,
+   "frac_6turns": 0.9885,
+   "submit_rate": 0.9727,
+   "seq_rate": 0.8894
+  },
+  "C_it59|val": {
+   "n": 696,
+   "rep_rate": 0.7241,
+   "avg_turns": 5.698,
+   "avg_exec": 4.761,
+   "frac_6turns": 0.829,
+   "submit_rate": 0.9353,
+   "seq_rate": 0.8879
+  },
+  "C_it89|val": {
+   "n": 696,
+   "rep_rate": 0.5503,
+   "avg_turns": 5.983,
+   "avg_exec": 4.987,
+   "frac_6turns": 0.9914,
+   "submit_rate": 0.9842,
+   "seq_rate": 0.8951
+  },
+  "base|dev": {
+   "n": 1034,
+   "rep_rate": 0.0077,
+   "avg_turns": 2.11,
+   "avg_exec": 1.114,
+   "frac_6turns": 0.0048,
+   "submit_rate": 0.5271,
+   "seq_rate": 0.4449
+  },
+  "base|test": {
+   "n": 2147,
+   "rep_rate": 0.0042,
+   "avg_turns": 2.09,
+   "avg_exec": 1.09,
+   "frac_6turns": 0.0037,
+   "submit_rate": 0.5384,
+   "seq_rate": 0.4569
+  },
+  "base|val": {
+   "n": 696,
+   "rep_rate": 0.0072,
+   "avg_turns": 2.083,
+   "avg_exec": 1.085,
+   "frac_6turns": 0.0043,
+   "submit_rate": 0.5259,
+   "seq_rate": 0.4325
+  }
+ },
+ "C119_vs_C149_dev": {
+  "n": 1034,
+  "acc_a": 0.824,
+  "acc_b": 0.8027,
+  "a_only": 70,
+  "b_only": 48,
+  "b_wrong_when_a_only__unsubmitted": 33,
+  "b_wrong_when_a_only__truncated": 7,
+  "b_wrong_when_a_only__submitted_wrong": 37,
+  "a_wrong_when_b_only__unsubmitted": 4,
+  "a_wrong_when_b_only__submitted_wrong": 44,
+  "diff_pp": 2.13,
+  "net_unsub_pp": 2.8,
+  "net_subwrong_pp": -0.68
+ },
+ "C119_vs_C149_val": {
+  "n": 696,
+  "acc_a": 0.8578,
+  "acc_b": 0.8333,
+  "a_only": 37,
+  "b_only": 20,
+  "b_wrong_when_a_only__unsubmitted": 13,
+  "b_wrong_when_a_only__truncated": 5,
+  "b_wrong_when_a_only__submitted_wrong": 24,
+  "a_wrong_when_b_only__unsubmitted": 1,
+  "a_wrong_when_b_only__submitted_wrong": 19,
+  "diff_pp": 2.44,
+  "net_unsub_pp": 1.72,
+  "net_subwrong_pp": 0.72
+ },
+ "B149_vs_B59_dev": {
+  "n": 1034,
+  "acc_a": 0.8346,
+  "acc_b": 0.7998,
+  "a_only": 75,
+  "b_only": 39,
+  "b_wrong_when_a_only__unsubmitted": 42,
+  "b_wrong_when_a_only__truncated": 0,
+  "b_wrong_when_a_only__submitted_wrong": 33,
+  "a_wrong_when_b_only__unsubmitted": 1,
+  "a_wrong_when_b_only__submitted_wrong": 38,
+  "diff_pp": 3.48,
+  "net_unsub_pp": 3.97,
+  "net_subwrong_pp": -0.48
+ },
+ "B149_vs_B59_val": {
+  "n": 696,
+  "acc_a": 0.8534,
+  "acc_b": 0.8606,
+  "a_only": 20,
+  "b_only": 25,
+  "b_wrong_when_a_only__unsubmitted": 4,
+  "b_wrong_when_a_only__truncated": 1,
+  "b_wrong_when_a_only__submitted_wrong": 16,
+  "a_wrong_when_b_only__unsubmitted": 0,
+  "a_wrong_when_b_only__submitted_wrong": 25,
+  "diff_pp": -0.72,
+  "net_unsub_pp": 0.57,
+  "net_subwrong_pp": -1.29
+ },
+ "A149_vs_B_it59_test": {
+  "n": 2147,
+  "acc_a": 0.857,
+  "acc_b": 0.8272,
+  "a_only": 138,
+  "b_only": 74,
+  "b_wrong_when_a_only__unsubmitted": 41,
+  "b_wrong_when_a_only__truncated": 1,
+  "b_wrong_when_a_only__submitted_wrong": 97,
+  "a_wrong_when_b_only__unsubmitted": 2,
+  "a_wrong_when_b_only__submitted_wrong": 72,
+  "diff_pp": 2.98,
+  "net_unsub_pp": 1.82,
+  "net_subwrong_pp": 1.16
+ },
+ "A149_vs_B_it59_dev": {
+  "n": 1034,
+  "acc_a": 0.8433,
+  "acc_b": 0.7998,
+  "a_only": 85,
+  "b_only": 40,
+  "b_wrong_when_a_only__unsubmitted": 43,
+  "b_wrong_when_a_only__truncated": 0,
+  "b_wrong_when_a_only__submitted_wrong": 42,
+  "a_wrong_when_b_only__unsubmitted": 1,
+  "a_wrong_when_b_only__submitted_wrong": 39,
+  "diff_pp": 4.35,
+  "net_unsub_pp": 4.06,
+  "net_subwrong_pp": 0.29
+ },
+ "A149_vs_C_it119_test": {
+  "n": 2147,
+  "acc_a": 0.857,
+  "acc_b": 0.8323,
+  "a_only": 134,
+  "b_only": 81,
+  "b_wrong_when_a_only__unsubmitted": 12,
+  "b_wrong_when_a_only__truncated": 9,
+  "b_wrong_when_a_only__submitted_wrong": 122,
+  "a_wrong_when_b_only__unsubmitted": 2,
+  "a_wrong_when_b_only__submitted_wrong": 79,
+  "diff_pp": 2.47,
+  "net_unsub_pp": 0.47,
+  "net_subwrong_pp": 2.0
+ },
+ "A149_vs_C_it119_dev": {
+  "n": 1034,
+  "acc_a": 0.8433,
+  "acc_b": 0.824,
+  "a_only": 66,
+  "b_only": 46,
+  "b_wrong_when_a_only__unsubmitted": 5,
+  "b_wrong_when_a_only__truncated": 2,
+  "b_wrong_when_a_only__submitted_wrong": 61,
+  "a_wrong_when_b_only__unsubmitted": 6,
+  "a_wrong_when_b_only__submitted_wrong": 40,
+  "diff_pp": 1.93,
+  "net_unsub_pp": -0.1,
+  "net_subwrong_pp": 2.03
+ },
+ "H5_posthoc": {
+  "A": {
+   "iters": [
+    29,
+    59,
+    89,
+    119,
+    149
+   ],
+   "val_rescored_or_training": [
+    0.8305,
+    0.8362,
+    0.8477,
+    0.8477,
+    0.8549
+   ],
+   "dev_posthoc_strict": [
+    null,
+    null,
+    null,
+    null,
+    0.84333
+   ],
+   "source": [
+    "val:post-hoc|dev:none",
+    "val:post-hoc|dev:none",
+    "val:post-hoc|dev:none",
+    "val:post-hoc|dev:none",
+    "val:post-hoc|dev:post-hoc"
+   ],
+   "argmax_on_rescored_val": 150,
+   "selection_freq": {
+    "30": 0.035,
+    "60": 0.068,
+    "90": 0.236,
+    "120": 0.234,
+    "150": 0.428
+   }
+  },
+  "B": {
+   "iters": [
+    29,
+    59,
+    89,
+    119,
+    149
+   ],
+   "val_rescored_or_training": [
+    0.8348,
+    0.8606,
+    0.8089,
+    0.8477,
+    0.8535
+   ],
+   "dev_posthoc_strict": [
+    null,
+    0.79981,
+    null,
+    null,
+    0.83462
+   ],
+   "source": [
+    "val:post-hoc|dev:none",
+    "val:post-hoc|dev:post-hoc",
+    "val:post-hoc|dev:none",
+    "val:post-hoc|dev:none",
+    "val:post-hoc|dev:post-hoc"
+   ],
+   "argmax_on_rescored_val": 60,
+   "selection_freq": {
+    "30": 0.035,
+    "60": 0.547,
+    "90": 0.0,
+    "120": 0.151,
+    "150": 0.267
+   }
+  },
+  "C": {
+   "iters": [
+    29,
+    59,
+    89,
+    119,
+    149
+   ],
+   "val_rescored_or_training": [
+    0.8333,
+    0.8003,
+    0.8376,
+    0.8578,
+    0.8333
+   ],
+   "dev_posthoc_strict": [
+    null,
+    null,
+    null,
+    0.82398,
+    0.80271
+   ],
+   "source": [
+    "val:training|dev:none",
+    "val:post-hoc|dev:none",
+    "val:post-hoc|dev:none",
+    "val:post-hoc|dev:post-hoc",
+    "val:post-hoc|dev:post-hoc"
+   ],
+   "argmax_on_rescored_val": 120,
+   "selection_freq": {
+    "30": 0.074,
+    "60": 0.0,
+    "90": 0.119,
+    "120": 0.736,
+    "150": 0.07
+   }
+  }
+ }
+}

@@ -1,0 +1,109 @@
+{
+ "time": "2026-11-27 18:07:33",
+ "groups": {
+  "A": {
+   "logs": [
+    "/root/autodl-tmp/arl/ckpt/sqlrl_A_s1234/train.attempt1.log"
+   ],
+   "steps": 150,
+   "evals": 16,
+   "trace_rollouts": 150,
+   "last_rollout": 149,
+   "selection": {
+    "selected_iter": 149,
+    "selected_dir": "iter_0000149",
+    "step": 150,
+    "values": {
+     "iter_0000029": 0.8318965517241379,
+     "iter_0000059": 0.8376436781609196,
+     "iter_0000089": 0.8448275862068966,
+     "iter_0000119": 0.8405172413793104,
+     "iter_0000149": 0.8548850574712644
+    },
+    "complete": true
+   },
+   "t_first_log": "2026-11-26 17:25:54",
+   "t_last_log": "2026-11-26 21:58:07",
+   "median_step_time": 97.24085021018982
+  },
+  "B": {
+   "logs": [
+    "/root/autodl-tmp/arl/ckpt/sqlrl_B_s1234/train.attempt1.log"
+   ],
+   "steps": 150,
+   "evals": 16,
+   "trace_rollouts": 150,
+   "last_rollout": 149,
+   "selection": {
+    "selected_iter": 59,
+    "selected_dir": "iter_0000059",
+    "step": 60,
+    "values": {
+     "iter_0000029": 0.8304597701149425,
+     "iter_0000059": 0.8548850574712644,
+     "iter_0000089": 0.8103448275862069,
+     "iter_0000119": 0.8448275862068966,
+     "iter_0000149": 0.8477011494252874
+    },
+    "complete": true
+   },
+   "t_first_log": "2026-11-26 22:05:26",
+   "t_last_log": "2026-11-27 05:39:24",
+   "median_step_time": 151.72539830207825
+  },
+  "C": {
+   "logs": [
+    "/root/autodl-tmp/arl/ckpt/sqlrl_C_s1234/train.attempt1.log"
+   ],
+   "steps": 150,
+   "evals": 16,
+   "trace_rollouts": 150,
+   "last_rollout": 149,
+   "selection": {
+    "selected_iter": 119,
+    "selected_dir": "iter_0000119",
+    "step": 120,
+    "values": {
+     "iter_0000029": 0.8333333333333334,
+     "iter_0000059": 0.8002873563218391,
+     "iter_0000089": 0.8347701149425287,
+     "iter_0000119": 0.8548850574712644,
+     "iter_0000149": 0.8218390804597702
+    },
+    "complete": true
+   },
+   "t_first_log": "2026-11-27 05:46:57",
+   "t_last_log": "2026-11-27 16:03:16",
+   "median_step_time": 259.6398434638977
+  }
+ },
+ "final": {
+  "models": 17,
+  "pairs": [
+   "C-A",
+   "B-A",
+   "B-C",
+   "A-base",
+   "B-base",
+   "C-base",
+   "C-A@150",
+   "B-A@150",
+   "B-C@150"
+  ],
+  "acc_rows": 200,
+  "pair_rows": 126,
+  "selected": {
+   "A": "A_it149",
+   "B": "B_it59",
+   "C": "C_it119"
+  },
+  "final": {
+   "A": "A_it149",
+   "B": "B_it149",
+   "C": "C_it149"
+  },
+  "base": "base"
+ },
+ "final_root": "/root/autodl-tmp/arl/eval/final",
+ "seconds": 162.3
+}

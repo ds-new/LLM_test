@@ -15,6 +15,8 @@
 | 跑全部经典小实验（2–4 分钟，其中 TRPO vs PPO 1–2 分钟、损失解剖 20–40 秒） | `python -m rl_algorithms_lab.experiments` | numpy, matplotlib |
 | 只跑 TRPO vs PPO 对比 | `python -m rl_algorithms_lab.experiments.trpo_vs_ppo` | numpy, matplotlib |
 | 损失解剖：每种算法损失的每一项怎么变 | `python -m rl_algorithms_lab.experiments.loss_anatomy` | numpy, matplotlib |
+| GRPO 及其后继 DAPO / GSPO / GiGPO / GIPO：对比、GRPO 卡在哪、后继各自的坑（README 第 12 节，约 2–5 分钟） | `python -m rl_algorithms_lab.experiments.group_po` | numpy, matplotlib |
+| 每个算法卡在哪：九种算法的失败曲线（约 4 分钟，不在上面的默认列表里） | `python -m rl_algorithms_lab.experiments.failure_modes` | numpy, matplotlib |
 | Bug Hunt：从训练曲线和算法内部找 bug（规则见 `bug_hunt/README.md`） | `python -m rl_algorithms_lab.bug_hunt` | numpy, matplotlib |
 | LLM 风格 RL 对比（几秒） | `python -m rl_algorithms_lab.llm_rl.train --compare` | numpy, matplotlib |
 | 9 个算法训练（含 TRPO） | `python -m rl_algorithms_lab.train --algo trpo` | + torch, gymnasium |
@@ -43,6 +45,8 @@
                                                      ▼
                                                   阶段7 LLM RL：RLOO / GRPO / PPO + KL
 ```
+
+从一个算法到下一个算法，每一步都是因为前一个在某处卡住了。README 第 11 节把这九处"卡住"实际跑了出来：每进入一个新阶段之前，先看上一个算法的那一列（先读表格里的"怎么让它失败"，预测曲线，再看图）。
 
 贯穿全程的四条主线，每学一个算法都问一遍：
 
@@ -423,6 +427,19 @@ python -m rl_algorithms_lab.llm_rl.train --compare --agg-mode seq-mean-token-sum
 </details>
 
 ---
+
+### 阶段 7 之后：GRPO 的后继
+
+GRPO 之后的几个算法各改训练循环里的一个环节：DAPO 改采样和裁剪范围，GSPO 改重要性比值的粒度，GiGPO 改优势的粒度，GIPO 改裁剪的形状。学法和前面一样，先问"GRPO 在什么情形下不够用"，再看改动：
+
+```bash
+python -m rl_algorithms_lab.llm_rl.train --algo dapo          # 也可以是 gspo / gigpo / gipo；加 --wandb 同步到 wandb
+python -m rl_algorithms_lab.experiments.group_po              # 对比、GRPO 卡在哪、后继各自的坑（README 第 12 节）
+```
+
+- 读代码：`llm_rl/train.py` 开头的 `PRESETS`（每个后继相对 GRPO 改了哪些设置）→ `informative_groups`（动态采样）→ `step_advantages`（步级优势）→ `llm_rl/losses.py` 的 `policy_term`（四种代理目标只差每个 token 的梯度乘子）。
+- 先预测再看 README 第 12 节的图：① 动态采样按训练步更快，按采样量呢？② 把 GSPO 论文的裁剪范围 (3e-4, 4e-4) 直接用在十几个 token 的回答上会怎样？③ 观测里混进无关细节后，GiGPO 的步级优势还剩多少？④ 高斯权重没有硬边界，步长大时每次更新的 KL 会怎样？
+- 自测：为什么一组回答全对或全错时 GRPO 没有梯度？GSPO 的序列级比值为什么要开 |y| 次方？GiGPO 在单轮生成任务上为什么几乎等于 GRPO？PPO 的裁剪和 GIPO 的高斯权重，对"往回拉"的梯度处理有什么不同？
 
 ## 横向复盘：损失解剖
 

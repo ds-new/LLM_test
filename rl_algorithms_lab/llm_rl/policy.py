@@ -100,6 +100,26 @@ class TabularPolicy:
         return grad
 
 
+def success_probability(policy):
+    """按当前策略采样（temperature = 1）时每个 prompt 答对的概率，精确计算，没有采样噪声。
+
+    表格策略的状态只有（位置, 已有数字和），所以可以把"走到每个状态的概率"逐位置往前推。
+    """
+    task = policy.task
+    prompts, n_sums = np.arange(len(task.targets)), task.max_sum + 1
+    reach = np.zeros((len(prompts), n_sums))
+    reach[:, 0] = 1.
+    success = np.zeros(len(prompts))
+    for pos in range(task.max_len):
+        probs = softmax(policy.logits[:, pos])                       # [prompt, 数字和, token]
+        success += reach[prompts, task.targets] * probs[prompts, task.targets, task.eos]
+        moved = np.zeros_like(reach)
+        for digit in range(task.n_digits):
+            moved[:, digit:] += (reach * probs[:, :, digit])[:, :n_sums - digit]
+        reach = moved
+    return success
+
+
 class Adam:
     def __init__(self, shape, lr, betas=(.9, .999), eps=1e-8):
         self.lr, self.betas, self.eps = lr, betas, eps

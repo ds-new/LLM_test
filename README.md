@@ -112,7 +112,7 @@ AMC/AIME 为每题 16 次采样的平均。第三轮 80 步（step 76 → 156）
 
 ![TRPO 与 PPO](rl_algorithms_lab/figures/trpo_vs_ppo.png)
 
-TRPO 用 KL 硬约束限定每一步在分布空间里走多远，并且对参数化不变；PPO 用裁剪换来实现简单和数据复用，同一批数据更新的轮数越多学得越快，KL 越界也越频繁。其余实验（探索、MC 与 TD、悬崖行走、最大化偏差、baseline 与 RLOO / GRPO、PPO-Clip 与 KL 估计器、损失解剖）的逐图分析和算法之间的对比结论见 [rl_algorithms_lab/README.md](rl_algorithms_lab/README.md#9-实验结果图与分析)；学习路线见 [LEARNING_PATH.md](rl_algorithms_lab/LEARNING_PATH.md)，从训练曲线和算法内部找 bug 的练习见 [bug_hunt/](rl_algorithms_lab/bug_hunt/README.md)。
+TRPO 用 KL 硬约束限定每一步在分布空间里走多远，并且对参数化不变；PPO 用裁剪换来实现简单和数据复用，同一批数据更新的轮数越多学得越快，KL 越界也越频繁。其余实验（探索、MC 与 TD、悬崖行走、最大化偏差、baseline 与 RLOO / GRPO、PPO-Clip 与 KL 估计器、损失解剖）的逐图分析和算法之间的对比结论见 [rl_algorithms_lab/README.md](rl_algorithms_lab/README.md#9-实验结果图与分析)；学习路线见 [LEARNING_PATH.md](rl_algorithms_lab/LEARNING_PATH.md)，从训练曲线和算法内部找 bug 的练习见 [bug_hunt/](rl_algorithms_lab/bug_hunt/README.md)；每个算法在自己的弱点上跑到失败、下一个算法改动后又如何的曲线，见 [失败曲线](rl_algorithms_lab/README.md#11-每个算法卡在哪失败曲线)；GRPO 与它的后继 DAPO、GSPO、GiGPO、GIPO 的对比和各自的坑，见 [第 12 节](rl_algorithms_lab/README.md#12-grpo-及其后继dapogspogigpogipo)。
 
 ## Word2Vec 快速开始
 

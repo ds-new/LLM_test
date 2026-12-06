@@ -1,0 +1,1 @@
+_TRIVIAL = re.compile(r"[\s.\-*" + chr(0x2013) + chr(0x2014) + "]*")

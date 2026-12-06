@@ -1,0 +1,8 @@
+{
+ "task": "gsm8k",
+ "model": "sft3ep_rl",
+ "n": 1319,
+ "acc": 0.8165276724791509,
+ "n_parse_fail": 4,
+ "n_http_fail": 0
+}

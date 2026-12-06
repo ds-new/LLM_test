@@ -1,0 +1,8 @@
+{
+ "task": "mmlu",
+ "model": "base",
+ "n": 1140,
+ "acc": 0.6649122807017543,
+ "n_parse_fail": 194,
+ "n_http_fail": 0
+}

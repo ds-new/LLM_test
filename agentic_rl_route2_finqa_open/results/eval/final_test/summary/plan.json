@@ -1,0 +1,1 @@
+{"arms": {"T": ["rl_T_s1"], "S": ["rl_S_s1", "rl_S_s2"], "SP": ["rl_SP_s2"]}, "compare": [["sft3ep_rl", "sft3ep"], ["sft6mix", "sft3ep"], ["sft6mix_rl", "sft3ep_rl"], ["sft6mix_rl", "sft6mix"], ["sft3ep", "rl_S_s1"], ["sft3ep", "sft2ep"]], "base": "base", "tasks": ["val_k3", "test_k3"]}

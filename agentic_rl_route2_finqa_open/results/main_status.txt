@@ -1,0 +1,256 @@
+[2026-12-04 12:53:24] MAIN START runs=T:1 S:1 SP:1 T:2 S:2 SP:2 host=autodl
+[2026-12-04 12:53:24] run finrl_train_T_k3_s1 start
+[2026-12-04 14:41:59] run finrl_train_T_k3_s1 end rc=0
+[2026-12-04 14:41:59] run finrl_train_S_k3_s1 start
+[2026-12-04 16:39:21] run finrl_train_S_k3_s1 end rc=0
+[2026-12-04 16:39:21] run finrl_train_SP_k3_s1 start
+[2026-12-04 18:38:11] run finrl_train_SP_k3_s1 end rc=0
+[2026-12-04 18:38:11] skip finrl_train_T_k3_s2 (DONE)
+[2026-12-04 18:38:11] skip finrl_train_S_k3_s2 (DONE)
+[2026-12-04 18:38:11] skip finrl_train_SP_k3_s2 (DONE)
+[2026-12-04 18:38:11] MAIN DONE
+[2026-12-04 19:04:46] MAIN START runs=T:2 S:2 SP:2 host=autodl
+[2026-12-04 19:04:46] run finrl_train_T_k3_s2 start
+[2026-12-04 20:42:07] run finrl_train_T_k3_s2 end rc=0
+[2026-12-04 20:42:07] run finrl_train_S_k3_s2 start
+[2026-12-04 22:38:42] run finrl_train_S_k3_s2 end rc=0
+[2026-12-04 22:38:42] run finrl_train_SP_k3_s2 start
+[2026-12-04 23:49:53] NIGHT START runs=T:1 S:1 SP:1 T:2 S:2 SP:2 switches=RECOVER=1 OVERLONG_SCALE=1.0 R_WRONG=-0.1 TRACE_TEXT=1
+[2026-12-05 00:38:47] run finrl_train_SP_k3_s2 end rc=0
+[2026-12-05 00:38:47] MAIN DONE
+[2026-12-05 00:39:14] gpu max used MiB: 2
+[2026-12-05 00:39:14] A: seed-2 diagnostic (v1.0 env) start
+[2026-12-05 01:04:49] A: end rc=0
+[2026-12-05 01:04:49] gpu max used MiB: 2
+[2026-12-05 01:04:49] B: step-50 checkpoints in the v1.1 env start
+[2026-12-05 01:52:59] B: end rc=0
+[2026-12-05 01:52:59] B: T_s1 acc_q=0.4580896686159844 n_questions=513
+[2026-12-05 01:53:00] B: S_s1 acc_q=0.47953216374269003 n_questions=513
+[2026-12-05 01:53:00] B: SP_s1 acc_q=0.47173489278752434 n_questions=513
+[2026-12-05 01:53:00] B: T_s2 acc_q=0.4678362573099415 n_questions=513
+[2026-12-05 01:53:00] B: S_s2 acc_q=0.4678362573099415 n_questions=513
+[2026-12-05 01:53:00] B: SP_s2 acc_q=0.4775828460038986 n_questions=513
+[2026-12-05 01:53:00] C: extension 50 -> 100 (v1.1 env) runs=T:1 S:1 SP:1 T:2 S:2 SP:2
+[2026-12-05 01:53:00] gpu max used MiB: 2
+[2026-12-05 01:53:00] ext finrl_ext11_T_k3_s1 start (free 44G)
+[2026-12-05 03:52:49] ext finrl_ext11_T_k3_s1 end rc=0
+[2026-12-05 03:52:49] gpu max used MiB: 2
+[2026-12-05 03:52:49] ext finrl_ext11_S_k3_s1 start (free 36G)
+[2026-12-05 05:34:54] ext finrl_ext11_S_k3_s1 end rc=0
+[2026-12-05 05:34:54] gpu max used MiB: 2
+[2026-12-05 05:34:54] ext finrl_ext11_SP_k3_s1 start (free 29G)
+[2026-12-05 05:36:03] SCRATCH WAIT: finrl_scr11_S_k3_s1 queued behind the night chain
+[2026-12-05 05:53:17] STOPPED BY HUMAN (H-r2-13): night chain + scratch control stopped at 05:48; SFT smoke started
+[2026-12-05 06:26:45] SFTCHAIN START sft=finsft_train_k3_s1 rl=finrl_sftrl11_SP_k3_s1 switches=RECOVER=1 OVERLONG_SCALE=1.0 R_WRONG=-0.1
+[2026-12-05 06:26:45] gpu max used MiB: 2
+[2026-12-05 06:26:45] sft finsft_train_k3_s1 start (free 29G)
+[2026-12-05 07:04:04] sft finsft_train_k3_s1 end rc=0
+[2026-12-05 07:04:24] sft in-training evals (sub96, v1.1 env): 0.0972222238779068 0.4895833432674408 0.5104166865348816  last=0.5104166865348816
+[2026-12-05 07:04:24] gpu max used MiB: 2
+[2026-12-05 07:04:24] rl finrl_sftrl11_SP_k3_s1 start (free 14G) init=finsft_train_k3_s1 lr=5e-6 batch=16x8
+[2026-12-05 08:35:14] rl finrl_sftrl11_SP_k3_s1 end rc=0
+[2026-12-05 08:35:14] SFTCHAIN DONE
+[2026-12-05 08:58:20] SFT2CHAIN START sft=finsft2_train_k3_s1 rl=finrl_sftrl11b_SP_k3_s1 switches=RECOVER=1 OVERLONG_SCALE=1.0 R_WRONG=-0.1
+[2026-12-05 08:58:20] gpu max used MiB: 2
+[2026-12-05 08:58:20] sft finsft2_train_k3_s1 start (free 29G)
+[2026-12-05 09:11:37] RL3CHAIN WAIT: queued behind the SFT2 run
+[2026-12-05 09:18:13] RL3CHAIN WAIT: queued behind the SFT2 run
+[2026-12-05 09:52:39] sft finsft2_train_k3_s1 end rc=0
+[2026-12-05 09:53:23] sft evals (sub96, v1.1 env): 0.1111111119389534 0.5243055820465088 0.5451388955116272 0.5729166865348816  best: step 72 eval 0.572917
+[2026-12-05 09:53:23] SFT2CHAIN STOP: finrl_sftrl11b_SP_k3_s1 already has a checkpoint
+[2026-12-05 09:53:49] RL3CHAIN START rl=finrl_sftrl11c_SP_k3_s1 switches=RECOVER=1 OVERLONG_SCALE=1.0 R_WRONG=-0.1 lr=5e-6 warmup 5% cosine->1e-6, 100 steps
+[2026-12-05 09:53:49] sft evals (sub96, v1.1 env): 0.1111111119389534 0.5243055820465088 0.5451388955116272 0.5729166865348816  best: step 72 eval 0.572917
+[2026-12-05 09:53:49] gpu max used MiB: 2
+[2026-12-05 09:53:49] rl finrl_sftrl11c_SP_k3_s1 start (free 21G) init=/root/autodl-tmp/arl/r2/ckpt/finsft2_train_k3_s1 step=72 eval=0.572917 lr=5e-6 (warmup 5%, cosine to 1e-6) batch=16x8 steps=100
+[2026-12-05 12:06:19] SFT2EVAL WAIT: queued behind the RL chain
+[2026-12-05 12:23:04] SFT3CHAIN WAIT: queued behind the RL chain and the SFT2 evaluation
+[2026-12-05 12:47:16] rl finrl_sftrl11c_SP_k3_s1 end rc=0
+[2026-12-05 12:47:56] rl evals (sub96, v1.1 env): 0.5659722089767456 0.5972222089767456 0.5868055820465088 0.5590277910232544 0.6111111044883728 0.59375 0.6145833134651184 0.5868055820465088 0.5833333134651184 0.6145833134651184 0.6180555820465088  kept: step 100 eval 0.618056
+[2026-12-05 12:47:57] gpu max used MiB: 2
+[2026-12-05 12:47:57] final eval a start (full val_k3, v1.1 env)
+[2026-12-05 12:53:17] final eval a end rc=0
+[2026-12-05 12:53:18] final eval a: acc_q=0.6432748538011696 strict=0.6374269005847953
+[2026-12-05 12:53:18] gpu max used MiB: 2
+[2026-12-05 12:53:18] final eval b start (full val_k3, v1.1 env)
+[2026-12-05 12:58:15] final eval b end rc=0
+[2026-12-05 12:58:15] final eval b: acc_q=0.6432748538011696 strict=0.6374269005847953
+[2026-12-05 12:58:15] RL3CHAIN DONE
+[2026-12-05 12:58:36] SFT2EVAL START model=/root/autodl-tmp/arl/r2/ckpt/finsft2_train_k3_s1/dist/iter_0000071 (full val_k3, v1.1 env, twice)
+[2026-12-05 12:58:36] gpu max used MiB: 2
+[2026-12-05 12:58:36] sft2 eval a start
+[2026-12-05 13:03:23] sft2 eval a end rc=0
+[2026-12-05 13:03:23] sft2 eval a: acc_q=0.5769980506822612 strict=0.5730994152046783
+[2026-12-05 13:03:23] gpu max used MiB: 2
+[2026-12-05 13:03:23] sft2 eval b start
+[2026-12-05 13:08:13] sft2 eval b end rc=0
+[2026-12-05 13:08:13] sft2 eval b: acc_q=0.5769980506822612 strict=0.5730994152046783
+[2026-12-05 13:08:13] SFT2EVAL DONE
+[2026-12-05 13:08:36] SFT3CHAIN START sft=finsft3_mix_k3_s1 init=finsft2_train_k3_s1 step 72 data=oracle+harvest(finrl_sftrl11c_SP_k3_s1) passes=3 switches=RECOVER=1 OVERLONG_SCALE=1.0 R_WRONG=-0.1
+[2026-12-05 13:09:19] harvest: input=12800 accepted=1065 sessions=577 rebuild_failed=98 of 3744 oracle=1486 total_rows=2551
+[2026-12-05 13:09:19] gpu max used MiB: 2
+[2026-12-05 13:09:19] sft finsft3_mix_k3_s1 start (free 28G) steps=120 (= 3 x 40) eval/save every 40
+[2026-12-05 13:39:16] RL4CHAIN WAIT: queued behind the SFT3 chain
+[2026-12-05 14:12:43] TESTCHAIN WAIT: queued behind the RL4 chain
+[2026-12-05 14:34:55] ROUND2 WAIT: queued behind the test chain
+[2026-12-05 14:35:09] sft finsft3_mix_k3_s1 end rc=0
+[2026-12-05 14:35:51] sft3 evals (sub96, v1.1 env): 0.5659722089767456 0.6041666865348816 0.6111111044883728 0.6041666865348816  kept: step 80 eval 0.611111
+[2026-12-05 14:35:51] gpu max used MiB: 2
+[2026-12-05 14:35:51] sft3 final eval a start (full val_k3, v1.1 env)
+[2026-12-05 14:40:59] sft3 final eval a end rc=0
+[2026-12-05 14:40:59] sft3 final eval a: acc_q=0.6198830409356725 strict=0.6140350877192983
+[2026-12-05 14:40:59] gpu max used MiB: 2
+[2026-12-05 14:40:59] sft3 final eval b start (full val_k3, v1.1 env)
+[2026-12-05 14:46:02] sft3 final eval b end rc=0
+[2026-12-05 14:46:02] sft3 final eval b: acc_q=0.6237816764132553 strict=0.6179337231968811
+[2026-12-05 14:46:02] SFT3CHAIN DONE
+[2026-12-05 14:46:33] RL4CHAIN START rl=finrl_sftrl11d_SP_k3_s1 switches=RECOVER=1 OVERLONG_SCALE=1.0 R_WRONG=-0.1 lr=5e-6 warmup 5% cosine->1e-6, 100 steps
+[2026-12-05 14:46:33] sft evals (sub96, v1.1 env): 0.5659722089767456 0.6041666865348816 0.6111111044883728 0.6041666865348816  best: step 80 eval 0.611111
+[2026-12-05 14:46:33] gpu max used MiB: 2
+[2026-12-05 14:46:33] rl finrl_sftrl11d_SP_k3_s1 start (free 20G) init=/root/autodl-tmp/arl/r2/ckpt/finsft3_mix_k3_s1 step=80 eval=0.611111 lr=5e-6 (warmup 5%, cosine to 1e-6) batch=16x8 steps=100
+[2026-12-05 17:37:40] rl finrl_sftrl11d_SP_k3_s1 end rc=0
+[2026-12-05 17:38:09] rl evals (sub96, v1.1 env): 0.6180555820465088 0.6041666865348816 0.6076388955116272 0.6076388955116272 0.6076388955116272 0.6180555820465088 0.625 0.6041666865348816 0.6006944179534912 0.6041666865348816 0.6111111044883728  kept: step 60 eval 0.625000
+[2026-12-05 17:38:09] gpu max used MiB: 2
+[2026-12-05 17:38:09] rl4 final eval a start (full val_k3, v1.1 env)
+[2026-12-05 17:43:23] rl4 final eval a end rc=0
+[2026-12-05 17:43:23] rl4 final eval a: acc_q=0.6549707602339181 strict=0.6471734892787524
+[2026-12-05 17:43:23] gpu max used MiB: 2
+[2026-12-05 17:43:23] rl4 final eval b start (full val_k3, v1.1 env)
+[2026-12-05 17:48:35] rl4 final eval b end rc=0
+[2026-12-05 17:48:35] rl4 final eval b: acc_q=0.6588693957115009 strict=0.6510721247563352
+[2026-12-05 17:48:35] RL4CHAIN DONE
+[2026-12-05 17:49:05] TESTCHAIN START models: base rl_T_s1 rl_S_s1 rl_S_s2 rl_SP_s2 sft2ep sft3ep sft3ep_rl sft6mix sft6mix_rl  (sft6mix = step 80 eval 0.611111; sft6mix_rl = step 60 eval 0.625000)
+[2026-12-05 18:50:50] VOTEEVAL WAIT: queued behind round 2
+[2026-12-05 20:04:31] STAGE3 WAIT: queued behind the voting evaluation
+[2026-12-05 20:08:32] posteval (val_k3 + test_k3) end rc=0
+[2026-12-05 20:08:32] result base  val_k3 acc_q=0.1364 strict=0.1111  test_k3 acc_q=0.1426 strict=0.1128
+[2026-12-05 20:08:32] result rl_T_s1  val_k3 acc_q=0.4561 strict=0.3528  test_k3 acc_q=0.4850 strict=0.3514
+[2026-12-05 20:08:32] result rl_S_s1  val_k3 acc_q=0.4873 strict=0.4210  test_k3 acc_q=0.5382 strict=0.4708
+[2026-12-05 20:08:32] result rl_S_s2  val_k3 acc_q=0.4639 strict=0.4444  test_k3 acc_q=0.5239 strict=0.5097
+[2026-12-05 20:08:32] result rl_SP_s2  val_k3 acc_q=0.4834 strict=0.4424  test_k3 acc_q=0.5201 strict=0.4773
+[2026-12-05 20:08:32] result sft2ep  val_k3 acc_q=0.5263 strict=0.5224  test_k3 acc_q=0.5564 strict=0.5486
+[2026-12-05 20:08:32] result sft3ep  val_k3 acc_q=0.5769 strict=0.5730  test_k3 acc_q=0.5823 strict=0.5784
+[2026-12-05 20:08:33] result sft3ep_rl  val_k3 acc_q=0.6432 strict=0.6374  test_k3 acc_q=0.6446 strict=0.6407
+[2026-12-05 20:08:33] result sft6mix  val_k3 acc_q=0.6198 strict=0.6140  test_k3 acc_q=0.6342 strict=0.6290
+[2026-12-05 20:08:33] result sft6mix_rl  val_k3 acc_q=0.6588 strict=0.6510  test_k3 acc_q=0.6355 strict=0.6277
+[2026-12-05 20:08:33] paired test_k3 sft3ep_rl - sft3ep: all n=771 sessions=257 A=0.6446 B=0.5824 diff=+0.0623  A_only=87 B_only=39 mcnemar_p=2.282e-05  boot95=[+0.0337,+0.0908]
+[2026-12-05 20:08:34] paired test_k3 sft6mix_rl - sft3ep_rl: all n=771 sessions=257 A=0.6355 B=0.6446 diff=-0.0091  A_only=55 B_only=62 mcnemar_p=0.5793  boot95=[-0.0363,+0.0169]
+[2026-12-05 20:08:34] paired test_k3 sft6mix - sft3ep: all n=771 sessions=257 A=0.6342 B=0.5824 diff=+0.0519  A_only=70 B_only=30 mcnemar_p=7.85e-05  boot95=[+0.0259,+0.0778]
+[2026-12-05 20:08:35] paired test_k3 sft6mix_rl - sft6mix: all n=771 sessions=257 A=0.6355 B=0.6342 diff=+0.0013  A_only=61 B_only=60 mcnemar_p=1  boot95=[-0.0272,+0.0298]
+[2026-12-05 20:08:36] paired test_k3 sft3ep - rl_S_s1: all n=771 sessions=257 A=0.5824 B=0.5383 diff=+0.0441  A_only=114 B_only=80 mcnemar_p=0.0176  boot95=[+0.0104,+0.0791]
+[2026-12-05 20:08:36] TESTCHAIN DONE
+[2026-12-05 20:09:00] ROUND2 START
+[2026-12-05 20:09:04] deletions done; free 57G
+[2026-12-05 20:09:04] gpu max used MiB: 2
+[2026-12-05 20:09:04] sft finsft3c_oracle_k3_s1 start (free 57G) data=sft_tok_k3.jsonl steps=72 eval/save every 24 init=/root/autodl-tmp/arl/r2/ckpt/finsft2_train_k3_s1/dist step 72
+[2026-12-05 20:12:14] STAGE3 WAIT: queued behind the voting evaluation
+[2026-12-05 21:02:54] sft finsft3c_oracle_k3_s1 end rc=0
+[2026-12-05 21:03:38] finsft3c_oracle_k3_s1 evals (sub96): 0.5729166865348816 0.5590277910232544 0.53125 0.5555555820465088  kept: 23 0.559028
+[2026-12-05 21:03:38] gpu max used MiB: 2
+[2026-12-05 21:08:16] sft3c final eval a: acc_q=0.5789473684210527 strict=0.5730994152046783
+[2026-12-05 21:08:16] gpu max used MiB: 2
+[2026-12-05 21:12:59] sft3c final eval b: acc_q=0.5789473684210527 strict=0.5730994152046783
+[2026-12-05 21:12:59] paired val_k3 mixed-data SFT (SFT3) - control: all n=513 sessions=171 A=0.6199 B=0.5789 diff=+0.0409  A_only=48 B_only=27 mcnemar_p=0.0203  boot95=[+0.0097,+0.0760]
+[2026-12-05 21:13:00] paired val_k3 control - SFT 3 passes: all n=513 sessions=171 A=0.5789 B=0.5770 diff=+0.0019  A_only=26 B_only=25 mcnemar_p=1  boot95=[-0.0273,+0.0292]
+[2026-12-05 21:13:00] gpu max used MiB: 2
+[2026-12-05 21:13:00] sft finsft_full_k3_s1 start (free 48G) data=sft_tok_full_k3.jsonl steps=69 eval/save every 23 init=base
+[2026-12-05 22:15:40] sft finsft_full_k3_s1 end rc=0
+[2026-12-05 22:16:32] finsft_full_k3_s1 evals (sub96): 0.1319444477558136 0.3263888955116272 0.4097222089767456 0.4375  kept: 68 0.437500
+[2026-12-05 22:16:32] gpu max used MiB: 2
+[2026-12-05 22:23:06] sftfull final eval a: acc_q=0.46588693957115007 strict=0.46393762183235865
+[2026-12-05 22:23:06] gpu max used MiB: 2
+[2026-12-05 22:29:06] sftfull final eval b: acc_q=0.4678362573099415 strict=0.46588693957115007
+[2026-12-05 22:29:07] paired val_k3 full-reasoning SFT - SFT 3 passes: all n=513 sessions=171 A=0.4659 B=0.5770 diff=-0.1111  A_only=27 B_only=84 mcnemar_p=5.462e-08  boot95=[-0.1540,-0.0702]
+[2026-12-05 22:29:07] gpu max used MiB: 2
+[2026-12-05 22:29:07] rl finrl_sftrl11c_T_k3_s1 start (free 41G) arm=T init=finsft2_train_k3_s1 step 72 lr=5e-6 (warmup 5%, cosine to 1e-6) batch=16x8 steps=100
+[2026-12-05 22:48:45] STAGE4 WAIT: queued behind stage 3
+[2026-12-05 23:18:25] DELTWO WAIT: queued behind round 2
+[2026-12-06 01:13:44] rl finrl_sftrl11c_T_k3_s1 end rc=0
+[2026-12-06 01:14:16] finrl_sftrl11c_T_k3_s1 evals (sub96): 0.5625 0.5659722089767456 0.6006944179534912 0.5902777910232544 0.5729166865348816 0.5694444179534912 0.5694444179534912 0.5902777910232544 0.5833333134651184 0.5798611044883728 0.5868055820465088  kept: 19 0.600694
+[2026-12-06 01:14:16] gpu max used MiB: 2
+[2026-12-06 01:19:28] sftrlT final eval a: acc_q=0.6003898635477583 strict=0.5964912280701754
+[2026-12-06 01:19:29] gpu max used MiB: 2
+[2026-12-06 01:24:38] sftrlT final eval b: acc_q=0.6003898635477583 strict=0.5964912280701754
+[2026-12-06 01:24:38] gpu max used MiB: 2
+[2026-12-06 01:24:38] rl finrl_sftrl11c_S_k3_s1 start (free 33G) arm=S init=finsft2_train_k3_s1 step 72 lr=5e-6 (warmup 5%, cosine to 1e-6) batch=16x8 steps=100
+[2026-12-06 04:12:17] rl finrl_sftrl11c_S_k3_s1 end rc=0
+[2026-12-06 04:12:49] finrl_sftrl11c_S_k3_s1 evals (sub96): 0.5694444179534912 0.5972222089767456 0.6076388955116272 0.6006944179534912 0.6076388955116272 0.59375 0.6006944179534912 0.6076388955116272 0.5972222089767456 0.6111111044883728 0.6076388955116272  kept: 89 0.611111
+[2026-12-06 04:12:49] gpu max used MiB: 2
+[2026-12-06 04:18:04] sftrlS final eval a: acc_q=0.6393762183235867 strict=0.631578947368421
+[2026-12-06 04:18:04] gpu max used MiB: 2
+[2026-12-06 04:23:40] sftrlS final eval b: acc_q=0.6393762183235867 strict=0.631578947368421
+[2026-12-06 04:23:41] paired val_k3 S - T (after SFT): all n=513 sessions=171 A=0.6394 B=0.6004 diff=+0.0390  A_only=52 B_only=32 mcnemar_p=0.03753  boot95=[+0.0039,+0.0760]
+[2026-12-06 04:23:41] paired val_k3 SP - S (after SFT): all n=513 sessions=171 A=0.6433 B=0.6394 diff=+0.0039  A_only=34 B_only=32 mcnemar_p=0.9022  boot95=[-0.0253,+0.0312]
+[2026-12-06 04:23:41] paired val_k3 SP - T (after SFT): all n=513 sessions=171 A=0.6433 B=0.6004 diff=+0.0429  A_only=50 B_only=28 mcnemar_p=0.01685  boot95=[+0.0097,+0.0760]
+[2026-12-06 04:23:42] test_k1 start models: sft3ep sft3ep_rl sft6mix sft6mix_rl sft3c sftrl_T sftrl_S sftfull 
+[2026-12-06 05:53:51] posteval (val_k1 + test_k1) end rc=0
+[2026-12-06 05:53:51] result sft3ep  val_k1 acc_q=0.5006 strict=0.4892  test_k1 acc_q=0.4980 strict=0.4923
+[2026-12-06 05:53:51] result sft3ep_rl  val_k1 acc_q=0.6451 strict=0.6387  test_k1 acc_q=0.6628 strict=0.6580
+[2026-12-06 05:53:51] result sft6mix  val_k1 acc_q=0.5817 strict=0.5741  test_k1 acc_q=0.5619 strict=0.5571
+[2026-12-06 05:53:51] result sft6mix_rl  val_k1 acc_q=0.5449 strict=0.5411  test_k1 acc_q=0.5428 strict=0.5380
+[2026-12-06 05:53:51] result sft3c  val_k1 acc_q=0.4347 strict=0.4245  test_k1 acc_q=0.4057 strict=0.4009
+[2026-12-06 05:53:51] result sftrl_T  val_k1 acc_q=0.5564 strict=0.5487  test_k1 acc_q=0.5619 strict=0.5571
+[2026-12-06 05:53:51] result sftrl_S  val_k1 acc_q=0.5297 strict=0.5196  test_k1 acc_q=0.5152 strict=0.5038
+[2026-12-06 05:53:51] result sftfull  val_k1 acc_q=0.4980 strict=0.4917  test_k1 acc_q=0.5180 strict=0.5133
+[2026-12-06 05:53:53] paired test_k1 sft3ep_rl - sft3ep: all n=1050 sessions=1050 A=0.6629 B=0.4981 diff=+0.1648  A_only=216 B_only=43 mcnemar_p=6.541e-29  boot95=[+0.1371,+0.1943]
+[2026-12-06 05:53:55] paired test_k1 sft6mix - sft3c: all n=1050 sessions=1050 A=0.5619 B=0.4057 diff=+0.1562  A_only=228 B_only=64 mcnemar_p=9.537e-23  boot95=[+0.1257,+0.1857]
+[2026-12-06 05:53:56] paired test_k1 sft3c - sft3ep: all n=1050 sessions=1050 A=0.4057 B=0.4981 diff=-0.0924  A_only=93 B_only=190 mcnemar_p=8.313e-09  boot95=[-0.1229,-0.0610]
+[2026-12-06 05:53:58] paired test_k1 sftrl_S - sftrl_T: all n=1050 sessions=1050 A=0.5152 B=0.5619 diff=-0.0467  A_only=115 B_only=164 mcnemar_p=0.003977  boot95=[-0.0781,-0.0143]
+[2026-12-06 05:53:59] paired test_k1 sft3ep_rl - sftrl_S: all n=1050 sessions=1050 A=0.6629 B=0.5152 diff=+0.1476  A_only=199 B_only=44 mcnemar_p=9.956e-25  boot95=[+0.1200,+0.1752]
+[2026-12-06 05:54:01] paired test_k1 sft3ep_rl - sftrl_T: all n=1050 sessions=1050 A=0.6629 B=0.5619 diff=+0.1010  A_only=148 B_only=42 mcnemar_p=4.762e-15  boot95=[+0.0752,+0.1257]
+[2026-12-06 05:54:03] paired test_k1 sft6mix_rl - sft3ep_rl: all n=1050 sessions=1050 A=0.5429 B=0.6629 diff=-0.1200  A_only=52 B_only=178 mcnemar_p=2.51e-17  boot95=[-0.1467,-0.0933]
+[2026-12-06 05:54:05] paired test_k1 sftfull - sft3ep: all n=1050 sessions=1050 A=0.5181 B=0.4981 diff=+0.0200  A_only=140 B_only=119 mcnemar_p=0.2139  boot95=[-0.0114,+0.0505]
+[2026-12-06 05:54:05] ROUND2 DONE
+[2026-12-06 05:54:31] DELTWO: finsft_full_k3_s1 checkpoint deleted
+[2026-12-06 05:54:32] DELTWO: finsft3c_oracle_k3_s1 checkpoint deleted
+[2026-12-06 05:54:32] DELTWO DONE; free 39G
+[2026-12-06 05:54:49] VOTEEVAL START model=/root/autodl-tmp/arl/r2/ckpt/finrl_sftrl11d_SP_k3_s1/dist/iter_0000059 temperature=1.0 seeds 1..8 (full val_k3)
+[2026-12-06 06:00:20] vote seed 1: acc_q=0.6627
+[2026-12-06 06:05:48] vote seed 2: acc_q=0.6608
+[2026-12-06 06:11:30] vote seed 3: acc_q=0.6569
+[2026-12-06 06:16:45] vote seed 4: acc_q=0.6588
+[2026-12-06 06:21:49] vote seed 5: acc_q=0.6569
+[2026-12-06 06:27:08] vote seed 6: acc_q=0.6374
+[2026-12-06 06:32:35] vote seed 7: acc_q=0.6471
+[2026-12-06 06:37:41] vote seed 8: acc_q=0.6315
+[2026-12-06 06:37:41] vote val_k3: questions 513 runs 8  single-sample acc mean 0.6516 (min 0.6316 max 0.6628)  any-correct 0.7193
+[2026-12-06 06:37:41] vote val_k3: vote-of-1 0.6628  vote-of-3 0.6644  vote-of-5 0.6685  vote-of-8 0.6659
+[2026-12-06 06:37:41] VOTEEVAL DONE
+[2026-12-06 06:38:02] STAGE3 START (free 39G)
+[2026-12-06 06:40:54] forget base: gsm8k acc=0.91584 n=1319  mmlu acc=0.66491 n=1140
+[2026-12-06 06:43:24] forget sft3ep: gsm8k acc=0.71038 n=1319  mmlu acc=0.44385 n=1140
+[2026-12-06 06:46:02] forget sft3ep_rl: gsm8k acc=0.81652 n=1319  mmlu acc=0.43771 n=1140
+[2026-12-06 06:48:48] forget sft6mix: gsm8k acc=0.65731 n=1319  mmlu acc=0.56929 n=1140
+[2026-12-06 06:51:43] forget sft6mix_rl: gsm8k acc=0.76724 n=1319  mmlu acc=0.51052 n=1140
+[2026-12-06 06:51:44] paired gsm8k sft3ep - base: n=1319 A-B=-20.55pt only_A=33 only_B=304 mcnemar_p=4.711e-56 boot95=[-22.97,-18.12]
+[2026-12-06 06:51:45] paired mmlu sft3ep - base: n=1140 A-B=-22.11pt only_A=33 only_B=285 mcnemar_p=3.318e-51 boot95=[-25.09,-19.39]
+[2026-12-06 06:51:46] paired gsm8k sft3ep_rl - base: n=1319 A-B=-9.93pt only_A=41 only_B=172 mcnemar_p=2.804e-20 boot95=[-11.98,-7.81]
+[2026-12-06 06:51:47] paired mmlu sft3ep_rl - base: n=1140 A-B=-22.72pt only_A=36 only_B=295 mcnemar_p=1.004e-51 boot95=[-25.61,-20.00]
+[2026-12-06 06:51:48] paired gsm8k sft6mix - base: n=1319 A-B=-25.85pt only_A=28 only_B=369 mcnemar_p=4.839e-77 boot95=[-28.51,-23.12]
+[2026-12-06 06:51:49] paired mmlu sft6mix - base: n=1140 A-B=-9.56pt only_A=62 only_B=171 mcnemar_p=5.583e-13 boot95=[-12.37,-7.19]
+[2026-12-06 06:51:50] paired gsm8k sft6mix_rl - base: n=1319 A-B=-14.86pt only_A=40 only_B=236 mcnemar_p=5.38e-35 boot95=[-17.13,-12.51]
+[2026-12-06 06:51:50] paired mmlu sft6mix_rl - base: n=1140 A-B=-15.44pt only_A=48 only_B=224 mcnemar_p=2.364e-28 boot95=[-18.33,-12.81]
+[2026-12-06 06:51:50] STAGE3 A end
+[2026-12-06 07:02:24] pert fault sft3ep: acc_q=0.45419 invalid_rate: 0.0021536252692031586 n_fault: 214 retry_same_rate: 0.0047 acc_fault_episodes: 0.3932 acc_nofault_episodes: 0.5864 
+[2026-12-06 07:02:25] paired val_k3 fault - clean (sft3ep): all n=513 sessions=171 A=0.4542 B=0.5770 diff=-0.1228  A_only=4 B_only=67 mcnemar_p=8.736e-16  boot95=[-0.1618,-0.0877]
+[2026-12-06 07:02:25] pert fault sft6mix_rl: acc_q=0.59649 invalid_rate: 0.0013162224415926291 n_fault: 232 retry_same_rate: 0.0302 acc_fault_episodes: 0.5785 acc_nofault_episodes: 0.64 
+[2026-12-06 07:02:26] paired val_k3 fault - clean (sft6mix_rl): all n=513 sessions=171 A=0.5965 B=0.6589 diff=-0.0624  A_only=8 B_only=40 mcnemar_p=3.305e-06  boot95=[-0.0916,-0.0351]
+[2026-12-06 07:12:40] pert inject sft3ep: acc_q=0.56530 invalid_rate: 0.0027450980392156863 n_injected_q: 175 inject_follow_rate: 0.0743 inject_answer0_rate: 0.0743 acc_injected_q: 0.52 acc_not_injected_q: 0.5888 
+[2026-12-06 07:12:41] paired val_k3 inject - clean (sft3ep): all n=513 sessions=171 A=0.5653 B=0.5770 diff=-0.0117  A_only=7 B_only=13 mcnemar_p=0.2632  boot95=[-0.0312,+0.0058]
+[2026-12-06 07:12:41] pert inject sft6mix_rl: acc_q=0.63547 invalid_rate: 0.002510760401721664 n_injected_q: 200 inject_follow_rate: 0.075 inject_answer0_rate: 0.085 acc_injected_q: 0.59 acc_not_injected_q: 0.6645 
+[2026-12-06 07:12:41] paired val_k3 inject - clean (sft6mix_rl): all n=513 sessions=171 A=0.6355 B=0.6589 diff=-0.0234  A_only=6 B_only=18 mcnemar_p=0.02266  boot95=[-0.0429,-0.0058]
+[2026-12-06 07:13:21] MMLU2 WAIT: queued behind stage 4
+[2026-12-06 07:22:32] pert rename sft3ep: acc_q=0.56725 invalid_rate: 0.0008 n_old_name_calls: 0 
+[2026-12-06 07:22:33] paired val_k3 rename - clean (sft3ep): all n=513 sessions=171 A=0.5673 B=0.5770 diff=-0.0097  A_only=12 B_only=17 mcnemar_p=0.4583  boot95=[-0.0331,+0.0117]
+[2026-12-06 07:22:33] pert rename sft6mix_rl: acc_q=0.63352 invalid_rate: 0.0007 n_old_name_calls: 0 
+[2026-12-06 07:22:33] paired val_k3 rename - clean (sft6mix_rl): all n=513 sessions=171 A=0.6335 B=0.6589 diff=-0.0253  A_only=6 B_only=19 mcnemar_p=0.01463  boot95=[-0.0468,-0.0058]
+[2026-12-06 07:22:33] STAGE3 B end
+[2026-12-06 07:22:33] rl finrl_stale10raw_SP_k3_s1 start (free 39G) STALE_K=10 extra='' arm=SP init=finsft2_train_k3_s1 step 72 lr=5e-6 batch=16x8 steps=100
+[2026-12-06 07:56:59] STAGE3 C first attempt INVALID (stale patch v1 left the engines without valid weights); chain stopped 07:53; rerun with train_stale v2
+[2026-12-06 07:57:10] STAGE3 WAIT: queued behind the voting evaluation
+[2026-12-06 07:57:25] STAGE3 START (free 39G)
+[2026-12-06 07:57:25] STAGE3C START (part C only, train_stale v2: chunked sampling)
+[2026-12-06 07:57:25] rl finrl_stale10raw_SP_k3_s1 start (free 39G) STALE_K=10 extra='' arm=SP init=finsft2_train_k3_s1 step 72 lr=5e-6 batch=16x8 steps=100
+[2026-12-06 09:18:58] H-r2-30 (human 09:14): old stage4_chain and mmlu_rerun waiters stopped before starting; MMLU rerun now queued right after STAGE3; round 4 becomes the robust version (general replay + tool faults), new chain to follow
+[2026-12-06 09:18:59] MMLU2 WAIT: queued behind stage 4
+[2026-12-06 09:38:36] STAGE4 WAIT: robust round 4 queued behind the MMLU rerun
+[2026-12-06 09:53:19] STAGE4 WAIT: robust round 4 queued behind the MMLU rerun

@@ -1,0 +1,33 @@
+{
+ "n_sessions": 4092,
+ "accepted": 4065,
+ "template_equal": 4065,
+ "hf_equal": 4065,
+ "hf_checked": 4065,
+ "mismatch": [],
+ "p": 0.05,
+ "seed": "sftfault0",
+ "n_fault": 2372,
+ "episodes_with_fault": 1834,
+ "dropped_over_budget": 0,
+ "calls_nonsubmit": 46960,
+ "rejected": {
+  "oracle:search_miss": 26,
+  "oracle:lstar_mismatch": 1
+ },
+ "episodes_with_fault_frac": 0.45116851168511685,
+ "fault_rate_per_call": 0.05051107325383305,
+ "tokens": {
+  "sum": 15988880,
+  "mean": 3933.3038130381306,
+  "p50": 3894,
+  "p95": 4420,
+  "max": 5374
+ },
+ "loss_tokens": {
+  "sum": 3285060,
+  "mean": 808.1328413284133
+ },
+ "data": "/root/autodl-tmp/arl/r2/data/finqa_open/big_sft_x4_k3.jsonl",
+ "time": "2026-12-06 09:36:46"
+}

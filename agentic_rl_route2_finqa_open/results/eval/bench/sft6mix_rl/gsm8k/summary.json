@@ -1,0 +1,8 @@
+{
+ "task": "gsm8k",
+ "model": "sft6mix_rl",
+ "n": 1319,
+ "acc": 0.7672479150871873,
+ "n_parse_fail": 1,
+ "n_http_fail": 0
+}

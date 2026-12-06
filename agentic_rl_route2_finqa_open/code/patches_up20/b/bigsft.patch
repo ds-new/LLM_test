@@ -1,0 +1,112 @@
+--- a/fin_bigsft.py
++++ b/fin_bigsft.py
+@@ -8,6 +8,11 @@
+ Outputs (out-dir): big_{sftpart,rlpart,rlseen}_k3.jsonl, big_sft_x4_k3.jsonl, big_{rlpart,rlseen}_x4_k3.jsonl,
+ sft_tok_big_<style>_k3.jsonl (fin_sft.prepare), sft_tok_big_harvest_k3.jsonl, sft_big_<style>_mix_k3.jsonl,
+ big_stats.json; prints CHECK_OK after the leak / coverage asserts.
++H-r2-30 (after build; build is unchanged):
++  python fin_bigsft.py robmix --data-dir D --pages D/pages.jsonl --out-dir D --model HF \
++      --replay D/sft_tok_replay_533.jsonl [--fault-p 0.05] [--fault-tok D/sft_tok_big_short_fault_k3.jsonl]
++  = fin_sftfault.prepare on big_sft_x4_k3.jsonl (made unless --fault-tok exists) + sft_tok_big_harvest_k3.jsonl +
++  replay, shuffled (seed) -> sft_big_rob_mix_k3.jsonl, big_rob_stats.json; prints ROBMIX_OK after the leak asserts.
+ """
+ import argparse
+ import re, json, math, os, random, sys  # noqa: E401
+@@ -137,9 +142,83 @@
+     return st
+ 
+ 
+-def main(argv=None):
++def _loss(rows):
++    return sum(sum(r["metadata"]["finrl_sft"]["loss_mask"]) for r in rows)
++
++
++def robmix(a, tok=None):
++    P = lambda n: os.path.join(a.out_dir, n)  # noqa: E731
++    G = a.regroup + 1
++    sft_x = D.read_jsonl(P(f"big_sft_x{G}_k3.jsonl"))
++    rl_x = D.read_jsonl(P(f"big_rlpart_x{G}_k3.jsonl"))
++    recs = D.read_jsonl(os.path.join(a.data_dir, "train_k3.jsonl"))
++    sid2q = {r["label"]: qids(r) for r in recs}
++    sid2q.update({r["label"]: qids(r) for r in sft_x + rl_x})
++    rl_q = {q for r in rl_x for q in qids(r)}
++    ftok = a.fault_tok or P("sft_tok_big_short_fault_k3.jsonl")
++    if not os.path.exists(ftok):
++        import fin_sftfault
++        if tok is None:
++            from transformers import AutoTokenizer
++            tok = AutoTokenizer.from_pretrained(a.model)
++        fst = fin_sftfault.prepare(P(f"big_sft_x{G}_k3.jsonl"), a.pages, tok, ftok, p=a.fault_p)
++        bad = fst["rejected"].get("template_mismatch", 0) or (fst["hf_checked"] and fst["hf_equal"] != fst["hf_checked"])
++        assert not bad, f"fault demos: template mismatch {fst['mismatch']}"
++    with open(os.path.splitext(ftok)[0] + ".stats.json") as f:
++        fst = json.load(f)
++    orc = D.read_jsonl(ftok)
++    harv = D.read_jsonl(P("sft_tok_big_harvest_k3.jsonl"))
++    rep = D.read_jsonl(a.replay)
++    st = {"fault_tok": os.path.abspath(ftok), "replay": os.path.abspath(a.replay)}
++    short = P("sft_tok_big_short_k3.jsonl")
++    if os.path.exists(short):  # same sessions as the plain short demonstrations
++        ss = [r["metadata"]["finrl_sft"]["sid"] for r in D.read_jsonl(short)]
++        st["same_sessions_as_short"] = ss == [r["metadata"]["finrl_sft"]["sid"] for r in orc]
++        assert st["same_sessions_as_short"], "fault demos are not the sessions of sft_tok_big_short_k3.jsonl"
++    # ---- leak checks (as in build): no held-out question in the tool-use rows; replay rows are not FinQA
++    for name, rows in (("oracle_fault", orc), ("harvest", harv)):
++        sids = [r["metadata"]["finrl_sft"]["sid"] for r in rows]
++        assert all(x.startswith("train-") and x in sid2q for x in sids), f"unknown / non-train sid in {name}"
++        assert not {q for x in sids for q in sid2q[x]} & rl_q, f"held-out question in {name}"
++    for r in rep:
++        d = r["metadata"]["finrl_sft"]
++        assert d.get("source") == "replay" and d["sid"].startswith("general-replay-") and d["k"] == 0
++        assert len(d["loss_mask"]) == d["response_length"] <= len(d["tokens"]) and r["prompt"] == d["sid"]
++    assert len({r["metadata"]["finrl_sft"]["sid"] for r in rep}) == len(rep)
++    for rows in (orc, harv, rep):
++        for r in rows:
++            d = r["metadata"]["finrl_sft"]
++            assert len(d["loss_mask"]) == d["response_length"] > 0 and d["response_length"] <= len(d["tokens"])
++    mix = orc + harv + rep
++    random.Random(f"{a.seed}-robmix").shuffle(mix)
++    D.write_jsonl(P("sft_big_rob_mix_k3.jsonl"), mix)
++    cls = {"oracle_fault": orc, "harvest": harv, "replay": rep}
++    lt = {k: _loss(v) for k, v in cls.items()}
++    tt = {k: sum(len(r["metadata"]["finrl_sft"]["tokens"]) for r in v) for k, v in cls.items()}
++    n = len(mix)
++    st.update(rows={k: len(v) for k, v in cls.items()}, rows_total=n,
++              row_frac={k: round(len(v) / n, 4) for k, v in cls.items()},
++              loss_tokens=lt, loss_token_frac={k: round(v / max(1, sum(lt.values())), 4) for k, v in lt.items()},
++              tokens=tt, n_fault=sum(r["metadata"]["finrl_sft"].get("n_fault", 0) for r in orc),
++              episodes_with_fault=sum(1 for r in orc if r["metadata"]["finrl_sft"].get("n_fault", 0)),
++              fault_p=fst.get("p"), fault_rate_per_call=fst.get("fault_rate_per_call"),
++              fault_template_equal=fst.get("template_equal"), fault_accepted=fst.get("accepted"),
++              fault_rejected=fst.get("rejected"), dropped_over_budget=fst.get("dropped_over_budget"),
++              steps_per_epoch_64=math.ceil(n / 64), steps_2_epochs_64=2 * math.ceil(n / 64),
++              reference="76 steps per pass for 4,801 rows = ceil(rows / 64)")
++    st["episodes_with_fault_frac"] = round(st["episodes_with_fault"] / max(1, len(orc)), 4)
++    with open(P("big_rob_stats.json"), "w") as f:
++        json.dump(st, f, indent=1)
++    print(json.dumps(st))
++    print("ROBMIX_OK")
++    return st
++
++
++def main(argv=None, tok=None):
+     ap = argparse.ArgumentParser()
+-    ap.add_argument("cmd", choices=["build"])
++    ap.add_argument("cmd", choices=["build", "robmix"])
++    ap.add_argument("--replay", default=""); ap.add_argument("--fault-p", type=float, default=0.05)
++    ap.add_argument("--fault-tok", default="")
+     ap.add_argument("--data-dir", required=True); ap.add_argument("--pages", required=True)
+     ap.add_argument("--out-dir", required=True); ap.add_argument("--model", default="")
+     ap.add_argument("--holdout", type=float, default=0.30); ap.add_argument("--regroup", type=int, default=3)
+@@ -147,7 +226,10 @@
+     ap.add_argument("--styles", default="short,full"); ap.add_argument("--skip-sft", action="store_true")
+     ap.add_argument("--limit", type=int, default=0, help="first N sessions only (smoke test)")
+     a = ap.parse_args(argv)
+-    build(a)
++    if a.cmd == "robmix":
++        assert a.replay, "--replay sft_tok_replay_533.jsonl is required"
++        return robmix(a, tok)
++    build(a, tok)
+ 
+ 
+ if __name__ == "__main__":

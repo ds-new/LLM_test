@@ -1,0 +1,13 @@
+{
+ "n": 364,
+ "ok": 362,
+ "not_100": {
+  "freeze": 1,
+  "use-thermometer": 1
+ },
+ "gold_steps_total": 10076,
+ "invalid_gold_steps": 61,
+ "episodes_with_invalid": 49,
+ "dropped_ok": 49,
+ "steps_mean": 25.714285714285715
+}

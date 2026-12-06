@@ -1,0 +1,76 @@
+{
+ "input_trajectories": 12800,
+ "rejected": {
+  "correct_without_info": 1137,
+  "duplicate_tokens": 880,
+  "invalid_call": 62,
+  "not_enough_correct": 7849,
+  "per_sid_cap": 1701,
+  "recovered_or_text_turn": 8
+ },
+ "rebuild_failed": {
+  "gen_retokenize": 64,
+  "sha1_mismatch": 34
+ },
+ "accepted": 1065,
+ "sessions_covered": 577,
+ "sessions_in_data": 1497,
+ "oracle_rows": 1486,
+ "harvest_rows": 1065,
+ "total_rows": 2551,
+ "tokens": {
+  "mean": 4115.849765258216,
+  "p50": 4046,
+  "p95": 4937,
+  "max": 6529
+ },
+ "loss_tokens": {
+  "mean": 821.1117370892018,
+  "p50": 809,
+  "p95": 959,
+  "frac_of_all": 0.19949992927831947
+ },
+ "n_calls": {
+  "12": 8,
+  "13": 63,
+  "14": 166,
+  "15": 358,
+  "16": 266,
+  "17": 122,
+  "18": 54,
+  "19": 16,
+  "20": 3,
+  "21": 5,
+  "22": 1,
+  "23": 1,
+  "24": 1,
+  "27": 1
+ },
+ "extra_calls_vs_lstar": {
+  "-2": 2,
+  "-1": 8,
+  "0": 469,
+  "1": 334,
+  "2": 159,
+  "3": 60,
+  "4": 16,
+  "5": 6,
+  "6": 8,
+  "7": 1,
+  "10": 1,
+  "12": 1
+ },
+ "extra_calls_mean": 0.9305164319248826,
+ "params": {
+  "per_sid": 2,
+  "min_correct": 0,
+  "allow_recovered": false,
+  "allow_partial_info": false,
+  "max_tokens": 16384
+ },
+ "traces": [
+  "/root/autodl-tmp/arl/r2/ckpt/finrl_sftrl11c_SP_k3_s1/trace/trace.jsonl"
+ ],
+ "data": "/root/autodl-tmp/arl/r2/data/finqa_open/train_k3.jsonl",
+ "merge_oracle": "/root/autodl-tmp/arl/r2/data/finqa_open/sft_tok_k3.jsonl"
+}

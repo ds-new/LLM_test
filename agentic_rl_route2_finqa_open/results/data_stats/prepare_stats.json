@@ -1,0 +1,155 @@
+{
+ "lstar_hist_train_clean": {
+  "3": 3,
+  "4": 1095,
+  "5": 3216,
+  "6": 392,
+  "7": 1
+ },
+ "oracle_single": {
+  "envdev_clean": {
+   "ok": 265
+  },
+  "envdev_unclean": {
+   "ok": 36
+  },
+  "test_clean": {
+   "ok": 911,
+   "phi_not_full": 2,
+   "search_miss": 1
+  },
+  "test_unclean": {
+   "ok": 133,
+   "phi_not_full": 1,
+   "search_miss": 2
+  },
+  "train_clean": {
+   "ok": 4707,
+   "search_miss": 11
+  },
+  "train_unclean": {
+   "ok": 631
+  },
+  "val_clean": {
+   "lstar_mismatch": 1,
+   "ok": 696,
+   "search_miss": 5
+  },
+  "val_unclean": {
+   "ok": 86,
+   "search_miss": 1
+  }
+ },
+ "sessions": {
+  "envdev_k1": {
+   "leftover_questions": 0,
+   "lstar_mean": 4.83,
+   "lstar_p10_p50_p90": [
+    4,
+    5,
+    5
+   ],
+   "n_questions": 301,
+   "n_sessions": 301
+  },
+  "envdev_k3": {
+   "leftover_questions": 184,
+   "lstar_mean": 14.59,
+   "lstar_p10_p50_p90": [
+    13,
+    15,
+    16
+   ],
+   "n_questions": 117,
+   "n_sessions": 39
+  },
+  "test_k1": {
+   "leftover_questions": 0,
+   "lstar_mean": 4.81,
+   "lstar_p10_p50_p90": [
+    4,
+    5,
+    5
+   ],
+   "n_questions": 1050,
+   "n_sessions": 1050
+  },
+  "test_k3": {
+   "leftover_questions": 279,
+   "lstar_mean": 14.42,
+   "lstar_p10_p50_p90": [
+    13,
+    14,
+    16
+   ],
+   "n_questions": 771,
+   "n_sessions": 257
+  },
+  "train_k1": {
+   "leftover_questions": 0,
+   "lstar_mean": 4.84,
+   "lstar_p10_p50_p90": [
+    4,
+    5,
+    5
+   ],
+   "n_questions": 4718,
+   "n_sessions": 4718
+  },
+  "train_k3": {
+   "leftover_questions": 227,
+   "lstar_mean": 14.52,
+   "lstar_p10_p50_p90": [
+    13,
+    15,
+    16
+   ],
+   "n_questions": 4491,
+   "n_sessions": 1497
+  },
+  "val_k1": {
+   "leftover_questions": 0,
+   "lstar_mean": 4.83,
+   "lstar_p10_p50_p90": [
+    4,
+    5,
+    5
+   ],
+   "n_questions": 789,
+   "n_sessions": 789
+  },
+  "val_k3": {
+   "leftover_questions": 276,
+   "lstar_mean": 14.5,
+   "lstar_p10_p50_p90": [
+    13,
+    15,
+    16
+   ],
+   "n_questions": 513,
+   "n_sessions": 171
+  }
+ },
+ "sft": {
+  "k1": {
+   "accepted": 4707,
+   "reasons": {
+    "ok": 4707,
+    "search_miss": 11
+   },
+   "sessions": 4718
+  },
+  "k3": {
+   "accepted": 1486,
+   "reasons": {
+    "lstar_mismatch": 1,
+    "ok": 1486,
+    "search_miss": 10
+   },
+   "sessions": 1497
+  }
+ },
+ "t_oracle_single_s": 236.1,
+ "t_prepare_s": 47.6,
+ "t_total_s": 383.6
+}

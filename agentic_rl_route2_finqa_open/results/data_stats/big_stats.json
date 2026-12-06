@@ -1,0 +1,91 @@
+{
+ "sessions_in": 1497,
+ "sftpart": 1039,
+ "rlpart": 458,
+ "rlseen": 458,
+ "leftover": {
+  "sft_g1": 63,
+  "sft_g2": 75,
+  "sft_g3": 54,
+  "rlpart_g1": 39,
+  "rlpart_g2": 27,
+  "rlpart_g3": 12,
+  "rlseen_g1": 24,
+  "rlseen_g2": 33,
+  "rlseen_g3": 33
+ },
+ "sft_x4": 4092,
+ "rlpart_x4": 1806,
+ "rlseen_x4": 1802,
+ "harvest_kept": 736,
+ "short": {
+  "accepted": 4065,
+  "rejected": {
+   "oracle:search_miss": 26,
+   "oracle:lstar_mismatch": 1
+  },
+  "tokens": {
+   "sum": 15762367,
+   "mean": 3877.581057810578,
+   "p50": 3836,
+   "p95": 4337,
+   "max": 5275
+  },
+  "turn_gen_tokens": {
+   "p50": 47,
+   "p95": 91,
+   "max": 138,
+   "mean": 53.4681937283408,
+   "limit": 768
+  },
+  "mix_rows": 4801,
+  "steps_per_epoch_64": 76
+ },
+ "full": {
+  "accepted": 4021,
+  "rejected": {
+   "oracle:search_miss": 26,
+   "oracle:thought_leak": 44,
+   "oracle:lstar_mismatch": 1
+  },
+  "tokens": {
+   "sum": 18937947,
+   "mean": 4709.760507336484,
+   "p50": 4663,
+   "p95": 5253,
+   "max": 6535
+  },
+  "turn_gen_tokens": {
+   "p50": 101,
+   "p95": 192,
+   "max": 447,
+   "mean": 110.59389839773155,
+   "limit": 768
+  },
+  "mix_rows": 4757,
+  "steps_per_epoch_64": 75
+ },
+ "occurrence_harvest": {
+  "1": 180,
+  "2": 1014
+ },
+ "rlseen_q_missing_in_short": 4,
+ "occurrence_short": {
+  "1": 2,
+  "2": 25,
+  "3": 185,
+  "4": 2897
+ },
+ "rlseen_q_missing_in_full": 11,
+ "occurrence_full": {
+  "1": 3,
+  "2": 34,
+  "3": 244,
+  "4": 2815
+ },
+ "questions": {
+  "sftpart": 3117,
+  "rlpart": 1374,
+  "rlseen": 1374
+ }
+}

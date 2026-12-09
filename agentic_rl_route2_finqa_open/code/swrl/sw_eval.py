@@ -21,7 +21,8 @@ def http_post(url, body, timeout=600):
 
 
 def run_one(row, tok, post, base, sw, max_turn=256, max_ctx=12288):
-    ep = SWEpisode(row["metadata"]["sw"], sw)
+    ep = SWEpisode(row["metadata"]["sw"], sw, fault_p=float(os.environ.get("SW_FAULT_P_EVAL", "0") or 0),
+                   fault_key=row["label"])
     ctx = tok.apply_chat_template(ep.start(), tools=tool_specs(), tokenize=False, add_generation_prompt=True)
     texts, obs = [], []
     try:

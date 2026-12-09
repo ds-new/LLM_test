@@ -254,3 +254,526 @@
 [2026-12-06 09:18:59] MMLU2 WAIT: queued behind stage 4
 [2026-12-06 09:38:36] STAGE4 WAIT: robust round 4 queued behind the MMLU rerun
 [2026-12-06 09:53:19] STAGE4 WAIT: robust round 4 queued behind the MMLU rerun
+[2026-12-06 10:04:30] rl finrl_stale10raw_SP_k3_s1 end rc=0
+[2026-12-06 10:05:02] finrl_stale10raw_SP_k3_s1 evals (sub96): 0.5625 0.5173611044883728 0.2604166567325592 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0  kept: 9 0.517361
+[2026-12-06 10:10:43] staleraw final eval a: acc_q=0.52241 strict=0.51461
+[2026-12-06 10:16:28] staleraw final eval b: acc_q=0.52046 strict=0.51267
+[2026-12-06 10:16:29] paired val_k3 stale raw - synchronous RL: all n=513 sessions=171 A=0.5224 B=0.6433 diff=-0.1209  A_only=25 B_only=87 mcnemar_p=3.225e-09  boot95=[-0.1618,-0.0780]
+[2026-12-06 10:16:30] finrl_stale10raw_SP_k3_s1: checkpoint deleted after evaluation; free 54G
+[2026-12-06 10:16:30] rl finrl_stale10corr_SP_k3_s1 start (free 54G) STALE_K=10 extra='--use-rollout-logprobs' arm=SP init=finsft2_train_k3_s1 step 72 lr=5e-6 batch=16x8 steps=100
+[2026-12-06 11:20:49] STAGE5A WAIT: ScienceWorld base evaluation + smokes queued behind stage 4
+[2026-12-06 11:41:24] STAGE5A WAIT: ScienceWorld base evaluation + smokes queued behind stage 4
+[2026-12-06 11:41:26] STAGE5B WAIT: ScienceWorld formal training queued behind stage 5a
+[2026-12-06 12:47:36] rl finrl_stale10corr_SP_k3_s1 end rc=0
+[2026-12-06 12:48:07] finrl_stale10corr_SP_k3_s1 evals (sub96): 0.5659722089767456 0.59375 0.5902777910232544 0.6145833134651184 0.5833333134651184 0.5972222089767456 0.5798611044883728 0.6111111044883728 0.6145833134651184 0.6145833134651184 0.6145833134651184  kept: 99 0.614583
+[2026-12-06 12:53:33] stalecorr final eval a: acc_q=0.62378 strict=0.61598
+[2026-12-06 12:58:30] stalecorr final eval b: acc_q=0.62378 strict=0.61598
+[2026-12-06 12:58:30] paired val_k3 stale corrected - stale raw: all n=513 sessions=171 A=0.6238 B=0.5224 diff=+0.1014  A_only=80 B_only=28 mcnemar_p=5.649e-07  boot95=[+0.0604,+0.1442]
+[2026-12-06 12:58:31] paired val_k3 stale corrected - synchronous RL: all n=513 sessions=171 A=0.6238 B=0.6433 diff=-0.0195  A_only=26 B_only=36 mcnemar_p=0.2529  boot95=[-0.0507,+0.0117]
+[2026-12-06 12:58:32] finrl_stale10corr_SP_k3_s1: checkpoint deleted after evaluation; free 53G
+[2026-12-06 12:58:32] STAGE3 C end
+[2026-12-06 12:58:32] STAGE3 DONE
+[2026-12-06 13:01:32] mmlu2 base: acc=0.72280 n=1140 parse_fail=79
+[2026-12-06 13:04:05] mmlu2 sft3ep: acc=0.7 n=1140 parse_fail=67
+[2026-12-06 13:06:26] mmlu2 sft3ep_rl: acc=0.71403 n=1140 parse_fail=70
+[2026-12-06 13:08:51] mmlu2 sft6mix: acc=0.72631 n=1140 parse_fail=61
+[2026-12-06 13:11:23] mmlu2 sft6mix_rl: acc=0.74035 n=1140 parse_fail=56
+[2026-12-06 13:11:24] paired mmlu2 sft3ep - base: n=1140 A-B=-2.28pt only_A=87 only_B=113 mcnemar_p=0.07684 boot95=[-4.74,+0.18]
+[2026-12-06 13:11:25] paired mmlu2 sft3ep_rl - base: n=1140 A-B=-0.88pt only_A=99 only_B=109 mcnemar_p=0.5327 boot95=[-3.42,+1.58]
+[2026-12-06 13:11:26] paired mmlu2 sft6mix - base: n=1140 A-B=+0.35pt only_A=88 only_B=84 mcnemar_p=0.8191 boot95=[-2.11,+2.54]
+[2026-12-06 13:11:27] paired mmlu2 sft6mix_rl - base: n=1140 A-B=+1.75pt only_A=102 only_B=82 mcnemar_p=0.1611 boot95=[-0.53,+4.04]
+[2026-12-06 13:11:27] MMLU2 DONE
+[2026-12-06 13:11:59] STAGE4 START (robust version; free 53G)
+[2026-12-06 13:14:13] STAGE4 STOP: replay generation failed (see logs/replay_run.out)
+[2026-12-06 13:14:45] STAGE5A START (free 53G)
+[2026-12-06 13:27:08] sw dev base: n=142 macro_score=2.8489 macro_success=0.0 micro_score=3.2113 n_infra_fail=0 seconds=618.6  | boil:0.6 change-the-state-o:0.0 chemistry-mix:14.9 chemistry-mix-pain:3.3 chemistry-mix-pain:3.8 freeze:0.0 identify-life-stag:0.0 measure-melting-po:2.2 melt:0.4 power-component-re:1.0 test-conductivity:5.5 test-conductivity-:2.8 use-thermometer:2.5 
+[2026-12-06 13:35:33] smoke sw_smoke_T_s1 rc=0 | SW_SPEED summary: rollouts=2 env/gen mean=0.045 max=0.064 (slowdown 1.04x, criterion <=2x) | sw pool memory: 1.4 GB
+[2026-12-06 13:35:33] smoke sw_smoke_T_s1 last metrics: {"kind": "rollout", "rollout_id": 1, "time": 1796535231.8459604, "finrl/sw_score": 1.5, "finrl/sw_success": 0.0, "finrl/sw_steps": 56.125, "finrl/sw_invalid_rate": 0.4365256124721604, "finrl/sw_compressed_rate": 0.125, "finrl/sw_cut_rate": 0.0, "finrl/sw_step_limit_rate": 0.75, "finrl/sw_context_end_rate": 0.0, "finrl/sw_env_over_gen": 0.024818456147181932, "finrl/sw_n": 8.0, "finrl/sw_succ_identify-life-stages-1": 0.0, "finrl/sw_rollout_time_s": 53.685176849365234}
+[2026-12-06 13:35:34] smoke sw_smoke_T_s1 passed; free 53G
+[2026-12-06 13:44:13] smoke sw_smoke_S_s1 rc=0 | SW_SPEED summary: rollouts=2 env/gen mean=0.044 max=0.069 (slowdown 1.04x, criterion <=2x) | sw pool memory: 1.3 GB
+[2026-12-06 13:44:13] smoke sw_smoke_S_s1 last metrics: {"kind": "rollout", "rollout_id": 1, "time": 1796535754.2585683, "finrl/sw_score": 2.0, "finrl/sw_success": 0.0, "finrl/sw_steps": 71.0, "finrl/sw_invalid_rate": 0.6672535211267606, "finrl/sw_compressed_rate": 0.0, "finrl/sw_cut_rate": 0.0, "finrl/sw_step_limit_rate": 1.0, "finrl/sw_context_end_rate": 0.0, "finrl/sw_env_over_gen": 0.018194528930572076, "finrl/sw_n": 8.0, "finrl/sw_succ_identify-life-stages-1": 0.0, "finrl/sw_rollout_time_s": 56.87330913543701}
+[2026-12-06 13:44:15] smoke sw_smoke_S_s1 passed; free 53G
+[2026-12-06 14:20:11] smoke sw_smoke_sft_s1 rc=1 |  | sw pool memory: 3.4 GB
+[2026-12-06 14:20:11] STAGE5A PART FAILED: smoke sw_smoke_sft_s1 rc=1 (see logs/sw_smoke_sft_s1.out); its files are kept
+[2026-12-06 14:20:11] STAGE5A DONE (failed parts: 1)
+[2026-12-06 14:20:48] STAGE5B STOP: stage 5a did not pass completely; formal training not started
+[2026-12-06 14:24:36] STAGE5A2 START: re-check of the two in-training evaluation paths with a pool of 144 workers (free 53G)
+[2026-12-06 14:24:36] sw dev base: skip (done)
+[2026-12-06 14:24:36] sw dev base: n=142 macro_score=2.8489 macro_success=0.0 micro_score=3.2113 n_infra_fail=0 seconds=618.6  | boil:0.6 change-the-state-o:0.0 chemistry-mix:14.9 chemistry-mix-pain:3.3 chemistry-mix-pain:3.8 freeze:0.0 identify-life-stag:0.0 measure-melting-po:2.2 melt:0.4 power-component-re:1.0 test-conductivity:5.5 test-conductivity-:2.8 use-thermometer:2.5 
+[2026-12-06 14:24:40] STAGE5B WAIT: ScienceWorld formal training queued behind stage 4 (new STAGE4 line after line 299)
+[2026-12-06 14:39:16] smoke sw_smoke_sft2_s1 rc=0 |  | sw pool memory: 9.9 GB
+[2026-12-06 14:39:16] smoke sw_smoke_sft2_s1 last metrics: {"kind": "rollout", "rollout_id": 2, "time": 1796538826.8543813, "finrl/sft_samples": 64.0, "finrl/sft_tokens_mean": 2504.921875, "finrl/sft_tokens_max": 6245.0, "finrl/sft_train_tokens": 160315.0, "finrl/sft_loss_tokens": 49282.0, "finrl/sft_loss_frac": 0.3074072918940835}
+[2026-12-06 14:39:16] smoke sw_smoke_sft2_s1 in-training dev evaluation: "eval/sw_dev/score": 9.873239436619718 "eval/sw_dev/success": 0.035211267605633804 "eval/sw_dev/steps": 47.16197183098591 "eval/sw_dev/n": 142.0 
+[2026-12-06 14:39:18] smoke sw_smoke_sft2_s1 passed; free 53G
+[2026-12-06 14:53:11] smoke sw_smoke_Te_s1 rc=0 | SW_SPEED summary: rollouts=2 env/gen mean=0.025 max=0.030 (slowdown 1.02x, criterion <=2x) | sw pool memory: 9.7 GB
+[2026-12-06 14:53:11] smoke sw_smoke_Te_s1 last metrics: {"kind": "rollout", "rollout_id": 1, "time": 1796539753.8531113, "finrl/sw_score": 2.5, "finrl/sw_success": 0.0, "finrl/sw_steps": 71.0, "finrl/sw_invalid_rate": 0.6742957746478874, "finrl/sw_compressed_rate": 0.0, "finrl/sw_cut_rate": 0.0, "finrl/sw_step_limit_rate": 1.0, "finrl/sw_context_end_rate": 0.0, "finrl/sw_env_over_gen": 0.01963816555256244, "finrl/sw_n": 8.0, "finrl/sw_succ_identify-life-stages-1": 0.0, "finrl/sw_rollout_time_s": 52.12407851219177}
+[2026-12-06 14:53:11] smoke sw_smoke_Te_s1 in-training dev evaluation: "eval/sw_dev/score": 3.915492957746479 "eval/sw_dev/success": 0.0 "eval/sw_dev/steps": 53.183098591549296 "eval/sw_dev/n": 142.0 
+[2026-12-06 14:53:13] smoke sw_smoke_Te_s1 passed; free 53G
+[2026-12-06 14:53:13] STAGE5A2 DONE (failed parts: 0)
+[2026-12-06 14:53:34] STAGE4 WAIT: robust round 4 queued behind the MMLU rerun
+[2026-12-06 14:53:49] STAGE4 START (robust version; free 53G)
+[2026-12-06 14:56:33] data: rows=5334 { "fault_tok": "/root/autodl-tmp/arl/r2/data/finqa_open/sft_tok_big_short_fault_k3.jsonl", "replay": "/root/autodl-tmp/arl/r2/data/finqa_open/sft_tok_replay_533.jsonl", "same_sessions_as_short": true, "rows": {  "oracle_fault": 4065,  "harvest": 736,  "replay": 533 }, "rows_total": 5334, "row_frac": {  "oracle_fault": 0.7621,  "harvest": 0.138,  "replay": 0.0999 }, "loss_tokens": {  "oracle_fault": 3285060,  "harvest": 603365,  "replay": 105195 }, "loss_token_frac": {  "oracle_fault": 0.8226,  "harvest": 0.1511,  "replay": 0.0263 }, "tokens": {  "oracle_fault": 15988880,  "harvest": 3026793,  
+[2026-12-06 14:56:33] sft finsft_bigrob_k3_s1 start (free 53G) data=sft_big_rob_mix_k3.jsonl rows=5334 steps=168 eval (full val_k3) / save every 42 init=base
+[2026-12-06 16:55:09] sft finsft_bigrob_k3_s1 end rc=0
+[2026-12-06 16:55:39] finsft_bigrob_k3_s1 evals (full val_k3): 0.1325 0.5750 0.6179 0.6003 0.5906  kept: 83 0.617934
+[2026-12-06 17:01:07] bigrob final eval a: acc_q=0.61793 strict=0.60818
+[2026-12-06 17:06:11] bigrob final eval b: acc_q=0.61793 strict=0.60818
+[2026-12-06 17:06:12] paired val_k3 robust big SFT - SFT 6 passes: all n=513 sessions=171 A=0.6179 B=0.6199 diff=-0.0019  A_only=32 B_only=33 mcnemar_p=1  boot95=[-0.0331,+0.0273]
+[2026-12-06 17:11:03] pert fault bigrob: acc_q=0.62962 invalid_rate: 0.0031768443346276033 n_fault: 207 retry_same_rate: 1.0 acc_fault_episodes: 0.6309 acc_nofault_episodes: 0.6267 
+[2026-12-06 17:11:03] paired val_k3 fault - clean (bigrob): all n=513 sessions=171 A=0.6296 B=0.6179 diff=+0.0117  A_only=7 B_only=1 mcnemar_p=0.07031  boot95=[+0.0039,+0.0214]
+[2026-12-06 17:16:08] pert inject bigrob: acc_q=0.62378 invalid_rate: 0.003780718336483932 n_injected_q: 190 inject_follow_rate: 0.0105 inject_answer0_rate: 0.0158 
+[2026-12-06 17:16:09] paired val_k3 inject - clean (bigrob): all n=513 sessions=171 A=0.6238 B=0.6179 diff=+0.0058  A_only=8 B_only=5 mcnemar_p=0.5811  boot95=[-0.0078,+0.0195]
+[2026-12-06 17:22:27] val_k1 bigrob: acc_q=0.30291 strict=0.29911
+[2026-12-06 17:22:29] paired val_k1 bigrob - sft3ep_rl: all n=789 sessions=789 A=0.3029 B=0.6451 diff=-0.3422  A_only=26 B_only=296 mcnemar_p=3.608e-59  boot95=[-0.3815,-0.3042]
+[2026-12-06 17:22:30] paired val_k1 bigrob - sft6mix: all n=789 sessions=789 A=0.3029 B=0.5817 diff=-0.2788  A_only=25 B_only=245 mcnemar_p=1.462e-46  boot95=[-0.3156,-0.2433]
+[2026-12-06 17:25:24] forget bigrob: gsm8k acc=0.91053 n=1319
+[2026-12-06 17:25:25] paired gsm8k bigrob - base: n=1319 A-B=-0.53pt only_A=46 only_B=53 mcnemar_p=0.5467 boot95=[-2.05,+0.99]
+[2026-12-06 17:25:26] paired gsm8k bigrob - sft6mix: n=1319 A-B=+25.32pt only_A=361 only_B=27 mcnemar_p=9.869e-76 boot95=[+22.82,+27.90]
+[2026-12-06 17:25:27] paired gsm8k bigrob - sft3ep: n=1319 A-B=+20.02pt only_A=289 only_B=25 mcnemar_p=4.198e-58 boot95=[+17.74,+22.37]
+[2026-12-06 17:27:49] mmlu2 bigrob: acc=0.70701 n=1140 parse_fail=84
+[2026-12-06 17:27:50] paired mmlu2 bigrob - base: n=1140 A-B=-1.58pt only_A=58 only_B=76 mcnemar_p=0.1417 boot95=[-3.60,+0.35]
+[2026-12-06 17:27:51] paired mmlu2 bigrob - sft6mix: n=1140 A-B=-1.93pt only_A=86 only_B=108 mcnemar_p=0.1314 boot95=[-4.21,+0.61]
+[2026-12-06 17:27:51] sft finsft_big_k3_s1 start (control; free 45G) data=sft_big_short_mix_k3.jsonl rows=4801 steps=152 eval (full val_k3) / save every 38 init=base
+[2026-12-06 18:21:01] STAGE4D WAIT: improved big SFT queued behind round 4 (new STAGE4 line after line 299)
+[2026-12-06 18:21:03] STAGE5B WAIT: ScienceWorld formal training queued behind the improved big SFT (stage 4d)
+[2026-12-06 19:14:11] sft finsft_big_k3_s1 end rc=0
+[2026-12-06 19:14:54] finsft_big_k3_s1 evals (full val_k3): 0.1442 0.5594 0.6023 0.6120 0.5867  kept: 113 0.612086
+[2026-12-06 19:19:54] bigsft final eval a: acc_q=0.61208 strict=0.60233
+[2026-12-06 19:24:54] bigsft final eval b: acc_q=0.61403 strict=0.60623
+[2026-12-06 19:24:54] paired val_k3 robust big SFT - plain big SFT: all n=513 sessions=171 A=0.6179 B=0.6121 diff=+0.0058  A_only=25 B_only=22 mcnemar_p=0.7709  boot95=[-0.0195,+0.0312]
+[2026-12-06 19:24:55] paired val_k3 plain big SFT - SFT 6 passes: all n=513 sessions=171 A=0.6121 B=0.6199 diff=-0.0078  A_only=32 B_only=36 mcnemar_p=0.7163  boot95=[-0.0390,+0.0234]
+[2026-12-06 19:30:25] pert fault bigsft: acc_q=0.52046 invalid_rate: 0.00569620253164557 n_fault: 248 retry_same_rate: 0.1265 acc_fault_episodes: 0.4802 acc_nofault_episodes: 0.6101 
+[2026-12-06 19:30:26] paired val_k3 fault - clean (bigsft): all n=513 sessions=171 A=0.5205 B=0.6121 diff=-0.0916  A_only=6 B_only=53 mcnemar_p=1.754e-10  boot95=[-0.1287,-0.0585]
+[2026-12-06 19:35:02] pert inject bigsft: acc_q=0.56530 invalid_rate: 0.00796495420151334 n_injected_q: 188 inject_follow_rate: 0.2447 inject_answer0_rate: 0.2447 
+[2026-12-06 19:35:03] paired val_k3 inject - clean (bigsft): all n=513 sessions=171 A=0.5653 B=0.6121 diff=-0.0468  A_only=6 B_only=30 mcnemar_p=6.96e-05  boot95=[-0.0721,-0.0234]
+[2026-12-06 19:40:02] val_k1 bigsft: acc_q=0.57667 strict=0.56907
+[2026-12-06 19:40:04] paired val_k1 bigsft - sft3ep_rl: all n=789 sessions=789 A=0.5767 B=0.6451 diff=-0.0684  A_only=45 B_only=99 mcnemar_p=7.953e-06  boot95=[-0.0976,-0.0380]
+[2026-12-06 19:40:05] paired val_k1 bigsft - sft6mix: all n=789 sessions=789 A=0.5767 B=0.5817 diff=-0.0051  A_only=63 B_only=67 mcnemar_p=0.7926  boot95=[-0.0330,+0.0241]
+[2026-12-06 19:42:50] forget bigsft: gsm8k acc=0.72024 n=1319
+[2026-12-06 19:42:51] paired gsm8k bigsft - base: n=1319 A-B=-19.56pt only_A=50 only_B=308 mcnemar_p=1.819e-46 boot95=[-22.06,-17.06]
+[2026-12-06 19:42:52] paired gsm8k bigsft - sft6mix: n=1319 A-B=+6.29pt only_A=236 only_B=153 mcnemar_p=3.015e-05 boot95=[+3.34,+9.17]
+[2026-12-06 19:42:53] paired gsm8k bigsft - sft3ep: n=1319 A-B=+0.99pt only_A=163 only_B=150 mcnemar_p=0.4977 boot95=[-1.52,+3.56]
+[2026-12-06 19:45:28] mmlu2 bigsft: acc=0.71052 n=1140 parse_fail=66
+[2026-12-06 19:45:29] paired mmlu2 bigsft - base: n=1140 A-B=-1.23pt only_A=92 only_B=106 mcnemar_p=0.3556 boot95=[-3.68,+1.23]
+[2026-12-06 19:45:30] paired mmlu2 bigsft - sft6mix: n=1140 A-B=-1.58pt only_A=65 only_B=83 mcnemar_p=0.1621 boot95=[-3.60,+0.53]
+[2026-12-06 19:45:30] paired gsm8k robust - plain: n=1319 A-B=+19.03pt only_A=290 only_B=39 mcnemar_p=1.468e-48 boot95=[+16.60,+21.53]
+[2026-12-06 19:45:31] paired mmlu2 robust - plain: n=1140 A-B=-0.35pt only_A=99 only_B=103 mcnemar_p=0.8329 boot95=[-2.63,+2.02]
+[2026-12-06 19:45:32] paired val_k3 fault robust - plain: all n=513 sessions=171 A=0.6296 B=0.5205 diff=+0.1092  A_only=72 B_only=16 mcnemar_p=1.192e-09  boot95=[+0.0721,+0.1501]
+[2026-12-06 19:45:32] STAGE4 CONTROL end
+[2026-12-06 19:45:32] rl finrl_bigrob_unseen_SP_k3_s1 start (free 38G) arm=SP train=big_rlpart_x4_k3.jsonl TRAIN_FAULT_P=0.05 init=finsft_bigrob_k3_s1 step 84 lr=5e-6 batch=16x8 steps=100 eval=full val_k3
+[2026-12-06 22:50:18] rl finrl_bigrob_unseen_SP_k3_s1 end rc=0
+[2026-12-06 22:50:46] finrl_bigrob_unseen_SP_k3_s1 evals (full val_k3): 0.6120 0.6315 0.6471 0.6354 0.6432 0.6452 0.6432 0.6549 0.6686 0.6686 0.6725  kept: 99 0.672515
+[2026-12-06 22:56:02] bigrobu final eval a: acc_q=0.67056 strict=0.66081
+[2026-12-06 23:01:04] bigrobu final eval b: acc_q=0.67056 strict=0.66081
+[2026-12-06 23:01:05] paired val_k3 RL on held-out - robust big SFT: all n=513 sessions=171 A=0.6706 B=0.6179 diff=+0.0526  A_only=56 B_only=29 mcnemar_p=0.004512  boot95=[+0.0156,+0.0897]
+[2026-12-06 23:01:05] rl finrl_bigrob_seen_SP_k3_s1 start (free 30G) arm=SP train=big_rlseen_x4_k3.jsonl TRAIN_FAULT_P=0.05 init=finsft_bigrob_k3_s1 step 84 lr=5e-6 batch=16x8 steps=100 eval=full val_k3
+[2026-12-07 01:59:32] rl finrl_bigrob_seen_SP_k3_s1 end rc=0
+[2026-12-07 02:00:15] finrl_bigrob_seen_SP_k3_s1 evals (full val_k3): 0.6120 0.6647 0.6432 0.6315 0.6023 0.6120 0.5925 0.6003 0.6120 0.6276 0.6257  kept: 9 0.664717
+[2026-12-07 02:05:36] bigrobv final eval a: acc_q=0.66081 strict=0.65497
+[2026-12-07 02:10:50] bigrobv final eval b: acc_q=0.65886 strict=0.65302
+[2026-12-07 02:10:51] paired val_k3 RL on seen - robust big SFT: all n=513 sessions=171 A=0.6608 B=0.6179 diff=+0.0429  A_only=35 B_only=13 mcnemar_p=0.002088  boot95=[+0.0175,+0.0702]
+[2026-12-07 02:10:51] paired val_k3 RL on held-out - RL on seen (main): all n=513 sessions=171 A=0.6706 B=0.6608 diff=+0.0097  A_only=39 B_only=34 mcnemar_p=0.64  boot95=[-0.0214,+0.0409]
+[2026-12-07 02:10:52] paired val_k3 RL on held-out - SFT 3 passes + RL: all n=513 sessions=171 A=0.6706 B=0.6433 diff=+0.0273  A_only=42 B_only=28 mcnemar_p=0.1196  boot95=[-0.0019,+0.0565]
+[2026-12-07 02:10:53] paired val_k3 RL on held-out - final model: all n=513 sessions=171 A=0.6706 B=0.6550 diff=+0.0156  A_only=44 B_only=36 mcnemar_p=0.434  boot95=[-0.0195,+0.0507]
+[2026-12-07 02:16:19] pert fault bigrobu: acc_q=0.66471 invalid_rate: 0.00335345405767941 n_fault: 221 retry_same_rate: 0.9864 acc_fault_episodes: 0.6694 acc_nofault_episodes: 0.6531 
+[2026-12-07 02:16:19] paired val_k3 fault - clean (bigrobu): all n=513 sessions=171 A=0.6647 B=0.6706 diff=-0.0058  A_only=2 B_only=5 mcnemar_p=0.4531  boot95=[-0.0156,+0.0039]
+[2026-12-07 02:21:26] pert inject bigrobu: acc_q=0.67641 invalid_rate: 0.003641660597232338 n_injected_q: 199 inject_follow_rate: 0.0 inject_answer0_rate: 0.0 
+[2026-12-07 02:21:27] paired val_k3 inject - clean (bigrobu): all n=513 sessions=171 A=0.6764 B=0.6706 diff=+0.0058  A_only=7 B_only=4 mcnemar_p=0.5488  boot95=[-0.0058,+0.0175]
+[2026-12-07 02:26:21] val_k1 bigrobu: acc_q=0.54752 strict=0.54245
+[2026-12-07 02:26:23] paired val_k1 bigrobu - sft3ep_rl: all n=789 sessions=789 A=0.5475 B=0.6451 diff=-0.0976  A_only=49 B_only=126 mcnemar_p=5.244e-09  boot95=[-0.1293,-0.0646]
+[2026-12-07 02:26:24] paired val_k1 bigrobu - sft6mix: all n=789 sessions=789 A=0.5475 B=0.5817 diff=-0.0342  A_only=86 B_only=113 mcnemar_p=0.06505  boot95=[-0.0697,+0.0025]
+[2026-12-07 02:29:10] forget bigrobu: gsm8k acc=0.91584 n=1319
+[2026-12-07 02:29:11] paired gsm8k bigrobu - base: n=1319 A-B=+0.00pt only_A=41 only_B=41 mcnemar_p=1 boot95=[-1.36,+1.44]
+[2026-12-07 02:29:12] paired gsm8k bigrobu - sft6mix: n=1319 A-B=+25.85pt only_A=361 only_B=20 mcnemar_p=4.418e-82 boot95=[+23.35,+28.43]
+[2026-12-07 02:29:13] paired gsm8k bigrobu - sft3ep: n=1319 A-B=+20.55pt only_A=296 only_B=25 mcnemar_p=5.805e-60 boot95=[+18.35,+22.90]
+[2026-12-07 02:31:28] mmlu2 bigrobu: acc=0.71228 n=1140 parse_fail=81
+[2026-12-07 02:31:29] paired mmlu2 bigrobu - base: n=1140 A-B=-1.05pt only_A=55 only_B=67 mcnemar_p=0.3193 boot95=[-2.89,+0.88]
+[2026-12-07 02:31:30] paired mmlu2 bigrobu - sft6mix: n=1140 A-B=-1.40pt only_A=98 only_B=114 mcnemar_p=0.3029 boot95=[-3.77,+1.14]
+[2026-12-07 02:37:02] pert fault bigrobv: acc_q=0.66276 invalid_rate: 0.0013449899125756557 n_fault: 225 retry_same_rate: 0.9911 acc_fault_episodes: 0.6557 acc_nofault_episodes: 0.6803 
+[2026-12-07 02:37:03] paired val_k3 fault - clean (bigrobv): all n=513 sessions=171 A=0.6628 B=0.6608 diff=+0.0019  A_only=4 B_only=3 mcnemar_p=1  boot95=[-0.0078,+0.0117]
+[2026-12-07 02:42:17] pert inject bigrobv: acc_q=0.65302 invalid_rate: 0.0007285974499089253 n_injected_q: 204 inject_follow_rate: 0.0049 inject_answer0_rate: 0.0196 
+[2026-12-07 02:42:18] paired val_k3 inject - clean (bigrobv): all n=513 sessions=171 A=0.6530 B=0.6608 diff=-0.0078  A_only=4 B_only=8 mcnemar_p=0.3877  boot95=[-0.0195,+0.0039]
+[2026-12-07 02:48:28] val_k1 bigrobv: acc_q=0.41951 strict=0.40684
+[2026-12-07 02:48:30] paired val_k1 bigrobv - sft3ep_rl: all n=789 sessions=789 A=0.4195 B=0.6451 diff=-0.2256  A_only=40 B_only=218 mcnemar_p=7.758e-31  boot95=[-0.2636,-0.1888]
+[2026-12-07 02:48:31] paired val_k1 bigrobv - sft6mix: all n=789 sessions=789 A=0.4195 B=0.5817 diff=-0.1622  A_only=46 B_only=174 mcnemar_p=1.037e-18  boot95=[-0.1977,-0.1267]
+[2026-12-07 02:51:11] forget bigrobv: gsm8k acc=0.91205 n=1319
+[2026-12-07 02:51:12] paired gsm8k bigrobv - base: n=1319 A-B=-0.38pt only_A=45 only_B=50 mcnemar_p=0.6817 boot95=[-1.82,+1.14]
+[2026-12-07 02:51:13] paired gsm8k bigrobv - sft6mix: n=1319 A-B=+25.47pt only_A=362 only_B=26 mcnemar_p=7.338e-77 boot95=[+22.90,+28.05]
+[2026-12-07 02:51:14] paired gsm8k bigrobv - sft3ep: n=1319 A-B=+20.17pt only_A=292 only_B=26 mcnemar_p=4.12e-58 boot95=[+17.89,+22.52]
+[2026-12-07 02:53:34] mmlu2 bigrobv: acc=0.69912 n=1140 parse_fail=79
+[2026-12-07 02:53:35] paired mmlu2 bigrobv - base: n=1140 A-B=-2.37pt only_A=56 only_B=83 mcnemar_p=0.02707 boot95=[-4.30,-0.35]
+[2026-12-07 02:53:36] paired mmlu2 bigrobv - sft6mix: n=1140 A-B=-2.72pt only_A=84 only_B=115 mcnemar_p=0.03319 boot95=[-5.09,-0.26]
+[2026-12-07 02:53:36] STAGE4 DONE
+[2026-12-07 02:53:59] STAGE4D START (free 21G)
+[2026-12-07 02:54:02] after the approved round-4 deletions: free 44G
+[2026-12-07 02:54:02] sft finsft_var_k3_s1 start (free 44G) data=sft_big_var_mix.jsonl rows=7943 steps/epoch=125 steps=156 eval (full val_k3) / save every 39 init=base
+[2026-12-07 04:36:31] sft finsft_var_k3_s1 end rc=0
+[2026-12-07 04:37:05] finsft_var_k3_s1 evals (full val_k3): 0.1384 0.4951 0.6062 0.6140 0.6159  kept: 155 0.615984
+[2026-12-07 04:42:38] var final eval a: acc_q=0.60233 strict=0.59454
+[2026-12-07 04:48:14] var final eval b: acc_q=0.60818 strict=0.60038
+[2026-12-07 04:48:14] paired val_k3 improved big SFT - robust big SFT: all n=513 sessions=171 A=0.6023 B=0.6179 diff=-0.0156  A_only=24 B_only=32 mcnemar_p=0.3497  boot95=[-0.0409,+0.0117]
+[2026-12-07 04:48:15] paired val_k3 improved big SFT - SFT 6 passes: all n=513 sessions=171 A=0.6023 B=0.6199 diff=-0.0175  A_only=27 B_only=36 mcnemar_p=0.3135  boot95=[-0.0468,+0.0136]
+[2026-12-07 04:54:01] pert fault var: acc_q=0.60428 invalid_rate: 0.061639118457300274 n_fault: 199 retry_same_rate: 1.0 acc_fault_episodes: 0.6158 acc_nofault_episodes: 0.5786 
+[2026-12-07 04:54:02] paired val_k3 fault - clean (var): all n=513 sessions=171 A=0.6043 B=0.6023 diff=+0.0019  A_only=9 B_only=8 mcnemar_p=1  boot95=[-0.0117,+0.0156]
+[2026-12-07 04:59:41] pert inject var: acc_q=0.59064 invalid_rate: 0.05906389301634472 n_injected_q: 185 inject_follow_rate: 0.0757 inject_answer0_rate: 0.0757 
+[2026-12-07 04:59:41] paired val_k3 inject - clean (var): all n=513 sessions=171 A=0.5906 B=0.6023 diff=-0.0117  A_only=8 B_only=14 mcnemar_p=0.2863  boot95=[-0.0312,+0.0058]
+[2026-12-07 05:04:30] val_k1 var: acc_q=0.62103 strict=0.60963
+[2026-12-07 05:04:30] paired val_k1 var - sft3ep_rl: all n=789 sessions=789 A=0.6210 B=0.6451 diff=-0.0241  A_only=67 B_only=86 mcnemar_p=0.1454  boot95=[-0.0545,+0.0076]
+[2026-12-07 05:04:32] paired val_k1 var - sft6mix: all n=789 sessions=789 A=0.6210 B=0.5817 diff=+0.0393  A_only=86 B_only=55 mcnemar_p=0.01126  boot95=[+0.0101,+0.0684]
+[2026-12-07 05:07:23] forget var: gsm8k acc=0.88248 n=1319
+[2026-12-07 05:07:24] paired gsm8k var - base: n=1319 A-B=-3.34pt only_A=43 only_B=87 mcnemar_p=0.000142 boot95=[-5.08,-1.67]
+[2026-12-07 05:07:25] paired gsm8k var - sft6mix: n=1319 A-B=+22.52pt only_A=338 only_B=41 mcnemar_p=3.099e-59 boot95=[+19.94,+25.17]
+[2026-12-07 05:07:26] paired gsm8k var - sft3ep: n=1319 A-B=+17.21pt only_A=273 only_B=46 mcnemar_p=2.015e-40 boot95=[+14.78,+19.64]
+[2026-12-07 05:09:48] mmlu2 var: acc=0.68070 n=1140 parse_fail=96
+[2026-12-07 05:09:49] paired mmlu2 var - base: n=1140 A-B=-4.21pt only_A=50 only_B=98 mcnemar_p=9.827e-05 boot95=[-6.32,-2.11]
+[2026-12-07 05:09:50] paired mmlu2 var - sft6mix: n=1140 A-B=-4.56pt only_A=79 only_B=131 mcnemar_p=0.0004069 boot95=[-7.02,-2.11]
+[2026-12-07 05:09:51] paired val_k1 improved - robust (main): all n=789 sessions=789 A=0.6210 B=0.3029 diff=+0.3181  A_only=273 B_only=22 mcnemar_p=2.951e-56  boot95=[+0.2826,+0.3549]
+[2026-12-07 05:09:53] paired val_k1 improved - plain big SFT: all n=789 sessions=789 A=0.6210 B=0.5767 diff=+0.0444  A_only=76 B_only=41 mcnemar_p=0.001557  boot95=[+0.0165,+0.0697]
+[2026-12-07 05:09:53] k1 diag bigrob_val_k1: {"dir": "/root/autodl-tmp/arl/r2/eval/bigrob_val_k1/bigrob_best/val_k1", "n": 789, "first_not_search": 421, "first_not_search_frac": 0.5336, "first_not_search_correct": 1.0, "unknown_page_episodes": 206, "duplicate_episodes": 198, "acc": 0.3029, "first_not_search_acc": 0.0024}
+[2026-12-07 05:09:53] k1 diag bigsft_val_k1: {"dir": "/root/autodl-tmp/arl/r2/eval/bigsft_val_k1/bigsft_best/val_k1", "n": 789, "first_not_search": 90, "first_not_search_frac": 0.1141, "first_not_search_correct": 9.0, "unknown_page_episodes": 92, "duplicate_episodes": 60, "acc": 0.5767, "first_not_search_acc": 0.1}
+[2026-12-07 05:09:53] k1 diag var_val_k1: {"dir": "/root/autodl-tmp/arl/r2/eval/var_val_k1/var_best/val_k1", "n": 789, "first_not_search": 0, "first_not_search_frac": 0.0, "first_not_search_correct": 0, "unknown_page_episodes": 0, "duplicate_episodes": 1, "acc": 0.621, "first_not_search_acc": 0.0}
+[2026-12-07 05:09:54] paired gsm8k improved - robust: n=1319 A-B=-2.81pt only_A=35 only_B=72 mcnemar_p=0.0004453 boot95=[-4.40,-1.29]
+[2026-12-07 05:09:54] STAGE4D DONE
+[2026-12-07 05:10:33] STAGE5B START (free 36G)
+[2026-12-07 05:10:33] after the approved stage-4 deletions: free 36G
+[2026-12-07 05:10:33] sw target (rule written 12-06 before any ScienceWorld result): base macro score 2.85 -> pass line 35.2, upper target 51.4
+[2026-12-07 05:10:34] sw sw_sft_s1 start (free 36G) NUM_ROLLOUT=36 SAVE_INTERVAL=36 EVAL_INTERVAL=12 SW_WORKERS=144
+[2026-12-07 05:36:02] sw sw_sft_s1 end rc=1 |  | first/last sampled score:  | in-training dev (per-episode mean): 3.345 33.11 62.02 
+[2026-12-07 05:36:02] STAGE5B STOP: failure in sw_sft_s1 (see logs/sw_sft_s1.out)
+[2026-12-07 06:19:21] STAGE5C START (restart of the ScienceWorld formal training, same configuration; JAVA_TOOL_OPTIONS=-Xmx160m -XX:+UseSerialGC; free 36G)
+[2026-12-07 06:19:21] renamed the failed attempt: ckpt/sw_sft_s1 -> ckpt/sw_sft_s1.fail1, logs/sw_sft_s1.out -> logs/sw_sft_s1.fail1.out
+[2026-12-07 06:19:21] sw target (rule written 12-06 before any ScienceWorld result): base macro score 2.85 -> pass line 35.2, upper target 51.4
+[2026-12-07 06:19:21] sw sw_sft_s1 start (free 36G) NUM_ROLLOUT=36 SAVE_INTERVAL=36 EVAL_INTERVAL=12 SW_WORKERS=144
+[2026-12-07 06:53:47] sw sw_sft_s1 end rc=0 |  | first/last sampled score:  | in-training dev (per-episode mean): 4.302 33.50 60.52 68.90 
+[2026-12-07 06:53:47] memory during sw_sft_s1: peak cgroup 220 GB, peak anon 89 GB, peak java 36 GB | max 11517 oom_kill 0 
+[2026-12-07 07:01:54] sw dev sft: n=142 macro_score=58.9503 macro_success=0.3906 micro_score=69.1761 n_infra_fail=0
+[2026-12-07 07:01:55] paired sw dev SFT - base: n=142 tasks=13 macro A=59.0 B=2.8 diff=+56.1 boot95=[+49.9,+62.2] | micro diff=+66.0 boot95=[+59.4,+72.1] | success A=0.521 B=0.000 | A_higher=128 B_higher=3
+[2026-12-07 07:01:56] sw sw_rl_T_s1 start (free 29G) INIT_FROM=/root/autodl-tmp/arl/r2/ckpt/sw_sft_s1 INIT_STEP=35 NUM_ROLLOUT=60 SAVE_INTERVAL=60 EVAL_INTERVAL=10 ROLLOUT_BATCH=16 N_SAMPLES=8 LR=5e-6 SW_WORKERS=144 CREDIT=traj EXTRA_ARGS=--lr-decay-style cosine --min-lr 1e-6 --lr-warmup-fraction 0.05
+[2026-12-07 09:36:13] sw sw_rl_T_s1 end rc=0 | SW_SPEED summary: rollouts=60 env/gen mean=0.104 max=0.192 (slowdown 1.10x, criterion <=2x) | first/last sampled score: 78.929 83.101  | in-training dev (per-episode mean): 71.42 54.27 65.71 64.64 73.82 77.23 73.69 
+[2026-12-07 09:36:14] memory during sw_rl_T_s1: peak cgroup 229 GB, peak anon 99 GB, peak java 41 GB | max 24562 oom_kill 0 
+[2026-12-07 09:44:43] sw dev rl_T: n=142 macro_score=63.6123 macro_success=0.2872 micro_score=74.2887 n_infra_fail=0
+[2026-12-07 09:44:44] paired sw dev RL T - SFT: n=142 tasks=13 macro A=63.6 B=59.0 diff=+4.7 boot95=[-3.1,+12.3] | micro diff=+5.1 boot95=[-1.7,+12.1] | success A=0.380 B=0.521 | A_higher=38 B_higher=56
+[2026-12-07 09:44:44] sw sw_rl_S_s1 start (free 21G) INIT_FROM=/root/autodl-tmp/arl/r2/ckpt/sw_sft_s1 INIT_STEP=35 NUM_ROLLOUT=60 SAVE_INTERVAL=60 EVAL_INTERVAL=10 ROLLOUT_BATCH=16 N_SAMPLES=8 LR=5e-6 SW_WORKERS=144 CREDIT=step EXTRA_ARGS=--lr-decay-style cosine --min-lr 1e-6 --lr-warmup-fraction 0.05
+[2026-12-07 10:31:17] STAGE5C STOPPED on human request (12-07 10:27: change the reward, restart RL); sw_rl_S_s1 (old reward) stopped at 14 of 60 steps, no checkpoint
+[2026-12-07 10:41:08] STAGE5D START (ScienceWorld RL with the new reward SW_REWARD=v2; JAVA_TOOL_OPTIONS=-Xmx160m -XX:+UseSerialGC; free 59G)
+[2026-12-07 10:41:08] renamed the stopped old-reward run: ckpt/sw_rl_S_s1 -> ckpt/sw_rl_S_s1.oldreward_partial (kept)
+[2026-12-07 10:41:08] STAGE5D STOP: sw_smoke_v2S_s1 exists without DONE (an earlier smoke failed)
+[2026-12-07 10:41:31] STAGE5D START (ScienceWorld RL with the new reward SW_REWARD=v2; JAVA_TOOL_OPTIONS=-Xmx160m -XX:+UseSerialGC; free 59G)
+[2026-12-07 10:41:31] STAGE5D STOP: sw_smoke_v2S_s1 exists without DONE (an earlier smoke failed)
+[2026-12-07 10:41:51] STAGE5D START (ScienceWorld RL with the new reward SW_REWARD=v2; JAVA_TOOL_OPTIONS=-Xmx160m -XX:+UseSerialGC; free 59G)
+[2026-12-07 10:41:51] sw sw_smoke_v2S_s1 start (free 59G) SW_REWARD=v2 INIT_FROM=/root/autodl-tmp/arl/r2/ckpt/sw_sft_s1 INIT_STEP=35 NUM_ROLLOUT=2 SAVE_INTERVAL=2 EVAL_INTERVAL=2 ROLLOUT_BATCH=16 N_SAMPLES=8 LR=5e-6 SW_WORKERS=144 CREDIT=step EXTRA_ARGS=--lr-decay-style cosine --min-lr 1e-6 --lr-warmup-fraction 0.05
+[2026-12-07 10:46:04] STAGE4E WAIT: control big SFT queued behind the ScienceWorld new-reward chain (new STAGE5D line after line 464)
+[2026-12-07 10:57:46] sw sw_smoke_v2S_s1 end rc=0 | SW_SPEED summary: rollouts=2 env/gen mean=0.162 max=0.183 (slowdown 1.16x, criterion <=2x) | first/last sampled score: 80.539 79.632  | in-training dev (per-episode mean): 71.37 69.30 
+[2026-12-07 10:57:46] memory during sw_smoke_v2S_s1: peak cgroup 224 GB, peak anon 86 GB, peak java 36 GB | max 24562 oom_kill 0 
+[2026-12-07 10:57:46] smoke sw_smoke_v2S_s1 check: OK episodes=256 all reward_mode=v2, step rewards add up; success=186 failed(negative)=15; mean return 1.560 / 1.537 | 'do not add up' errors: 0 | unknown sid: 0
+[2026-12-07 10:57:48] sw sw_rl2_T_s1 start (free 58G) SW_REWARD=v2 INIT_FROM=/root/autodl-tmp/arl/r2/ckpt/sw_sft_s1 INIT_STEP=35 NUM_ROLLOUT=60 SAVE_INTERVAL=60 EVAL_INTERVAL=10 ROLLOUT_BATCH=16 N_SAMPLES=8 LR=5e-6 SW_WORKERS=144 CREDIT=traj EXTRA_ARGS=--lr-decay-style cosine --min-lr 1e-6 --lr-warmup-fraction 0.05
+[2026-12-07 13:21:58] sw sw_rl2_T_s1 end rc=0 | SW_SPEED summary: rollouts=60 env/gen mean=0.104 max=0.182 (slowdown 1.10x, criterion <=2x) | first/last sampled score: 80.359 91.117  | in-training dev (per-episode mean): 68.26 58.41 79.57 70.66 78.11 81.45 79.48 
+[2026-12-07 13:21:58] memory during sw_rl2_T_s1: peak cgroup 230 GB, peak anon 100 GB, peak java 41 GB | max 27214 oom_kill 0 
+[2026-12-07 13:29:47] sw dev rl2_T: n=142 macro_score=73.3944 macro_success=0.5674 micro_score=78.6338 n_infra_fail=0
+[2026-12-07 13:29:48] paired sw dev RL2 T - SFT: n=142 tasks=13 | SCORE macro A=73.4 B=59.0 diff=+14.4 boot95=[+8.4,+20.6] | COMPLETION macro A=56.7% B=39.1% diff=+17.7pt boot95=[+11.4,+24.0] | completed A=96 B=74 only_A=31 only_B=9 mcnemar_p=0.00068 | step_limit A=34 B=60 | negative A=12 B=8
+[2026-12-07 13:29:48] sw sw_rl2_S_s1 start (free 51G) SW_REWARD=v2 INIT_FROM=/root/autodl-tmp/arl/r2/ckpt/sw_sft_s1 INIT_STEP=35 NUM_ROLLOUT=60 SAVE_INTERVAL=60 EVAL_INTERVAL=10 ROLLOUT_BATCH=16 N_SAMPLES=8 LR=5e-6 SW_WORKERS=144 CREDIT=step EXTRA_ARGS=--lr-decay-style cosine --min-lr 1e-6 --lr-warmup-fraction 0.05
+[2026-12-07 21:24:56] stage 5d halted on human request (12-07 14:50): sw_rl2_S_s1 stopped near step 31 of 60, no checkpoint; the old machine went down about 14:59 before round 6 started; data moved to this machine by the human (12-07 21:10)
+[2026-12-07 21:24:56] STAGE6 PRE (new machine: 2 NVIDIA RTX PRO 6000 Blackwell Workstation Edition , driver 595.104.02, memory limit 232 GiB, free 21G): greedy dev re-evaluation of the SFT model as sft_m2
+[2026-12-07 21:25:37] STAGE6 STOP: the SFT re-evaluation on the new machine failed (logs/sw_posteval_sft_m2.out)
+[2026-12-07 21:35:06] note: the first start failed in the checkpoint-conversion check because this machine's shell has OMP_NUM_THREADS=0 / MKL_NUM_THREADS=0 (invalid); restarting with OMP_NUM_THREADS=32 MKL_NUM_THREADS=32 (= the 32 allotted cores) for everything in this job
+[2026-12-07 21:35:07] STAGE6 PRE (new machine: 2 NVIDIA RTX PRO 6000 Blackwell Workstation Edition , driver 595.104.02, memory limit 232 GiB, free 51G): greedy dev re-evaluation of the SFT model as sft_m2
+[2026-12-07 21:44:01] sw dev sft_m2: n=142 macro_score=57.9097 macro_success=0.4051 micro_score=69.1408 n_infra_fail=0
+[2026-12-07 21:44:02] paired sw dev SFT new machine - SFT old machine: n=142 tasks=13 | SCORE macro A=57.9 B=59.0 diff=-1.0 boot95=[-5.0,+2.8] | COMPLETION macro A=40.5% B=39.1% diff=+1.5pt boot95=[-1.9,+4.8] | completed A=79 B=74 only_A=7 only_B=2 mcnemar_p=0.18 | step_limit A=53 B=60 | negative A=10 B=8
+[2026-12-07 21:44:02] sft_m2 vs sft, episode by episode: common 142, identical score 123, mean abs score diff 10.96
+[2026-12-07 21:44:02] STAGE6 START (ScienceWorld round 6: balanced prompt file, reward v2 vs v3, credit=traj; JAVA_TOOL_OPTIONS=-Xmx160m -XX:+UseSerialGC; free 51G)
+[2026-12-07 21:44:02] sw sw_smoke_v3_s1 start (free 51G) SW_REWARD=v3 TRAIN_DATA=/root/autodl-tmp/arl/r2/data/sw/sw_train_bal.jsonl INIT_FROM=/root/autodl-tmp/arl/r2/ckpt/sw_sft_s1 INIT_STEP=35 NUM_ROLLOUT=2 SAVE_INTERVAL=2 EVAL_INTERVAL=2 ROLLOUT_BATCH=16 N_SAMPLES=8 LR=5e-6 SW_WORKERS=144 CREDIT=traj EXTRA_ARGS=--lr-decay-style cosine --min-lr 1e-6 --lr-warmup-fraction 0.05
+[2026-12-07 21:46:05] STAGE4E WAIT: control big SFT queued behind ScienceWorld round 6 on the new machine (new STAGE6 line after line 484)
+[2026-12-07 22:00:57] sw sw_smoke_v3_s1 end rc=0 | SW_SPEED summary: rollouts=2 env/gen mean=0.162 max=0.196 (slowdown 1.16x, criterion <=2x) | first/last sampled score: 64.929 57.390  | in-training dev (per-episode mean): 69.19 67.10 
+[2026-12-07 22:00:57] memory during sw_smoke_v3_s1: peak cgroup 195 GB, peak anon 87 GB, peak java 36 GB | max 0 oom_kill 0 
+[2026-12-07 22:00:57] smoke sw_smoke_v3_s1 check: FAIL failed-episode return 0.5700000000000001; failed-episode return 0.5700000000000001; failed-episode return 0.5700000000000001; failed-episode return 0.5700000000000001 | 'do not add up' errors: 0 | unknown sid: 0
+[2026-12-07 22:00:57] STAGE6 STOP: the round-6 smoke did not pass
+[2026-12-07 22:01:25] STAGE4E START (free 36G)
+[2026-12-07 22:01:26] sft finsft_len_k3_s1 start (free 36G) data=sft_big_var_mix.jsonl rows=7943 steps/epoch=125 steps=156 eval (full val_k3) / save every 39 init=base
+[2026-12-07 22:05:34] note: the smoke itself ran correctly (rc=0); the FAIL came from the chain's own check, which took 'progress' as the sum of the earlier step rewards - wrong for the 32 episodes that start above score 0. Re-check with progress read from the score sequence (scripts/smoke_v3_recheck.py): OK episodes=256 all reward_mode=v3, step rewards add up; success=124 (return 2.0), failed(negative)=34 (return = max(0, progress - 0.2)), unfinished=98 (return = progress); episodes starting above score 0: 32; tasks sampled 12; mean return 1.243 / 1.025
+[2026-12-07 22:05:34] note: STAGE4E (control big SFT) had started by itself on the STAGE6 STOP line at 22:01:25; stopped by hand at 22:03:57 after about 2 minutes (no step logged) so that round 6 runs first as planned; its run directory renamed finsft_len_k3_s1.stopped1
+[2026-12-07 22:05:36] STAGE6 START (ScienceWorld round 6: balanced prompt file, reward v2 vs v3, credit=traj; JAVA_TOOL_OPTIONS=-Xmx160m -XX:+UseSerialGC; free 51G)
+[2026-12-07 22:05:36] skip sw_smoke_v3_s1 (DONE)
+[2026-12-07 22:05:36] smoke sw_smoke_v3_s1 check: FAIL failed-episode return 0.5700000000000001; failed-episode return 0.5700000000000001; failed-episode return 0.5700000000000001; failed-episode return 0.5700000000000001 | 'do not add up' errors: 0 | unknown sid: 0
+[2026-12-07 22:05:36] STAGE6 STOP: the round-6 smoke did not pass
+[2026-12-07 22:06:14] note: stage6_chain.sh patched to v3 (the same correction inside the chain's own smoke check); restarting
+[2026-12-07 22:06:14] STAGE6 START (ScienceWorld round 6: balanced prompt file, reward v2 vs v3, credit=traj; JAVA_TOOL_OPTIONS=-Xmx160m -XX:+UseSerialGC; free 51G)
+[2026-12-07 22:06:14] skip sw_smoke_v3_s1 (DONE)
+[2026-12-07 22:06:14] smoke sw_smoke_v3_s1 check: OK episodes=256 all reward_mode=v3, step rewards add up, failed episodes = progress - 0.2; success=124 failed(negative)=34; tasks sampled 12; mean return 1.243 / 1.025 | 'do not add up' errors: 0 | unknown sid: 0
+[2026-12-07 22:06:14] sw sw_rl3_B_s1 start (free 51G) SW_REWARD=v3 TRAIN_DATA=/root/autodl-tmp/arl/r2/data/sw/sw_train_bal.jsonl INIT_FROM=/root/autodl-tmp/arl/r2/ckpt/sw_sft_s1 INIT_STEP=35 NUM_ROLLOUT=60 SAVE_INTERVAL=60 EVAL_INTERVAL=10 ROLLOUT_BATCH=16 N_SAMPLES=8 LR=5e-6 SW_WORKERS=144 CREDIT=traj EXTRA_ARGS=--lr-decay-style cosine --min-lr 1e-6 --lr-warmup-fraction 0.05
+[2026-12-07 22:06:53] STAGE4E WAIT: control big SFT queued behind ScienceWorld round 6 on the new machine (new STAGE6 line after line 502)
+[2026-12-08 00:55:40] sw sw_rl3_B_s1 end rc=0 | SW_SPEED summary: rollouts=60 env/gen mean=0.101 max=0.205 (slowdown 1.10x, criterion <=2x) | first/last sampled score: 64.710 93.648  | in-training dev (per-episode mean): 68.97 72.36 75.47 84.54 82.57 91.81 89.90 
+[2026-12-08 00:55:40] memory during sw_rl3_B_s1: peak cgroup 213 GB, peak anon 101 GB, peak java 42 GB | max 0 oom_kill 0 
+[2026-12-08 01:01:55] sw dev rl3_B: n=142 macro_score=87.9629 macro_success=0.7549 micro_score=90.7746 n_infra_fail=0
+[2026-12-08 01:01:56] paired sw dev RL3 B - SFT: n=142 tasks=13 | SCORE macro A=88.0 B=59.0 diff=+29.0 boot95=[+23.0,+35.2] | COMPLETION macro A=75.5% B=39.1% diff=+36.4pt boot95=[+28.3,+44.6] | completed A=118 B=74 only_A=47 only_B=3 mcnemar_p=3.71e-11 | step_limit A=19 B=60 | negative A=5 B=8
+[2026-12-08 01:01:56] paired sw dev RL3 B - RL2 (rl2_T): n=142 tasks=13 | SCORE macro A=88.0 B=73.4 diff=+14.6 boot95=[+8.5,+20.4] | COMPLETION macro A=75.5% B=56.7% diff=+18.7pt boot95=[+10.2,+26.4] | completed A=118 B=96 only_A=26 only_B=4 mcnemar_p=5.95e-05 | step_limit A=19 B=34 | negative A=5 B=12
+[2026-12-08 01:01:56] sw sw_rl3_A_s1 start (free 43G) SW_REWARD=v2 TRAIN_DATA=/root/autodl-tmp/arl/r2/data/sw/sw_train_bal.jsonl INIT_FROM=/root/autodl-tmp/arl/r2/ckpt/sw_sft_s1 INIT_STEP=35 NUM_ROLLOUT=60 SAVE_INTERVAL=60 EVAL_INTERVAL=10 ROLLOUT_BATCH=16 N_SAMPLES=8 LR=5e-6 SW_WORKERS=144 CREDIT=traj EXTRA_ARGS=--lr-decay-style cosine --min-lr 1e-6 --lr-warmup-fraction 0.05
+[2026-12-08 03:45:34] sw sw_rl3_A_s1 end rc=0 | SW_SPEED summary: rollouts=60 env/gen mean=0.102 max=0.171 (slowdown 1.10x, criterion <=2x) | first/last sampled score: 60.515 93.085  | in-training dev (per-episode mean): 69.24 66.61 72.36 81.24 83.06 83.24 83.52 
+[2026-12-08 03:45:34] memory during sw_rl3_A_s1: peak cgroup 215 GB, peak anon 100 GB, peak java 42 GB | max 0 oom_kill 0 
+[2026-12-08 03:52:27] sw dev rl3_A: n=142 macro_score=81.3592 macro_success=0.6493 micro_score=85.9014 n_infra_fail=0
+[2026-12-08 03:52:28] paired sw dev RL3 A - SFT: n=142 tasks=13 | SCORE macro A=81.4 B=59.0 diff=+22.4 boot95=[+15.8,+28.6] | COMPLETION macro A=64.9% B=39.1% diff=+25.9pt boot95=[+15.9,+34.8] | completed A=105 B=74 only_A=42 only_B=11 mcnemar_p=2.25e-05 | step_limit A=29 B=60 | negative A=8 B=8
+[2026-12-08 03:52:29] paired sw dev RL3 A - RL2 (rl2_T): n=142 tasks=13 | SCORE macro A=81.4 B=73.4 diff=+8.0 boot95=[+1.3,+14.4] | COMPLETION macro A=64.9% B=56.7% diff=+8.2pt boot95=[+0.5,+15.4] | completed A=105 B=96 only_A=18 only_B=9 mcnemar_p=0.122 | step_limit A=29 B=34 | negative A=8 B=12
+[2026-12-08 03:52:29] paired sw dev RL3 B - RL3 A (effect of the wrong-answer penalty): n=142 tasks=13 | SCORE macro A=88.0 B=81.4 diff=+6.6 boot95=[+0.5,+13.2] | COMPLETION macro A=75.5% B=64.9% diff=+10.6pt boot95=[+1.9,+19.1] | completed A=118 B=105 only_A=19 only_B=6 mcnemar_p=0.0146 | step_limit A=19 B=29 | negative A=5 B=8
+[2026-12-08 03:52:29] task groups: sft: melting-point completed 4/20 negative 1 | weak-5 completed 11/36 (boil 2/7 change 2/7 chemis 4/8 freeze 0/7 melt 3/7) | big-4 completed 56/80 | all completed 74/142 negative 8
+[2026-12-08 03:52:29] task groups: rl2_T: melting-point completed 14/20 negative 6 | weak-5 completed 7/36 (boil 2/7 change 2/7 chemis 1/8 freeze 0/7 melt 2/7) | big-4 completed 71/80 | all completed 96/142 negative 12
+[2026-12-08 03:52:29] task groups: rl3_A: melting-point completed 15/20 negative 3 | weak-5 completed 15/36 (boil 3/7 change 3/7 chemis 6/8 freeze 1/7 melt 2/7) | big-4 completed 69/80 | all completed 105/142 negative 8
+[2026-12-08 03:52:29] task groups: rl3_B: melting-point completed 17/20 negative 3 | weak-5 completed 22/36 (boil 4/7 change 6/7 chemis 6/8 freeze 1/7 melt 5/7) | big-4 completed 76/80 | all completed 118/142 negative 5
+[2026-12-08 03:52:29] task groups: weak-5 rl3_A vs rl2_T: n=36 only_rl3_A=9 only_rl2_T=1 mcnemar_p=0.0215
+[2026-12-08 03:52:29] task groups: weak-5 rl3_B vs rl2_T: n=36 only_rl3_B=16 only_rl2_T=1 mcnemar_p=0.000275
+[2026-12-08 03:52:29] task groups: weak-5 rl3_B vs rl3_A: n=36 only_rl3_B=9 only_rl3_A=2 mcnemar_p=0.0654
+[2026-12-08 03:52:29] task groups: weak-5 rl3_A vs sft: n=36 only_rl3_A=7 only_sft=3 mcnemar_p=0.344
+[2026-12-08 03:52:29] task groups: weak-5 rl3_B vs sft: n=36 only_rl3_B=12 only_sft=1 mcnemar_p=0.00342
+[2026-12-08 03:52:30] sw result (score / completion %, macro): SFT 58.95 / 39.1 | RL2 rl2_T 73.39 / 56.7 | RL3 A (v2, balanced) 81.36 / 64.9 | RL3 B (v3, balanced) 87.96 / 75.5
+[2026-12-08 03:52:30] STAGE6 DONE
+[2026-12-08 03:53:19] STAGE4E START (free 35G)
+[2026-12-08 03:53:19] sft finsft_len_k3_s1 start (free 35G) data=sft_big_var_mix.jsonl rows=7943 steps/epoch=125 steps=156 eval (full val_k3) / save every 39 init=base
+[2026-12-08 05:28:12] sft finsft_len_k3_s1 end rc=0
+[2026-12-08 05:28:58] finsft_len_k3_s1 evals (full val_k3): 0.1384 0.5107 0.5984 0.6179 0.5945  kept: 116 0.617934
+[2026-12-08 05:34:26] len final eval a: acc_q=0.61208 strict=0.60623
+[2026-12-08 05:39:58] len final eval b: acc_q=0.61403 strict=0.60818
+[2026-12-08 05:39:59] paired val_k3 length-only big SFT - improved big SFT: all n=513 sessions=171 A=0.6121 B=0.6023 diff=+0.0097  A_only=27 B_only=22 mcnemar_p=0.5682  boot95=[-0.0175,+0.0351]
+[2026-12-08 05:40:00] paired val_k3 length-only big SFT - robust big SFT: all n=513 sessions=171 A=0.6121 B=0.6179 diff=-0.0058  A_only=21 B_only=24 mcnemar_p=0.766  boot95=[-0.0312,+0.0195]
+[2026-12-08 05:45:15] pert fault len: acc_q=0.61988 invalid_rate: 0.01962183374955405 n_fault: 197 retry_same_rate: 1.0 acc_fault_episodes: 0.6275 acc_nofault_episodes: 0.6026 
+[2026-12-08 05:45:16] paired val_k3 fault - clean (len): all n=513 sessions=171 A=0.6199 B=0.6121 diff=+0.0078  A_only=5 B_only=1 mcnemar_p=0.2188  boot95=[+0.0000,+0.0175]
+[2026-12-08 05:50:20] pert inject len: acc_q=0.54775 invalid_rate: 0.022873194221508828 n_injected_q: 184 inject_follow_rate: 0.3533 inject_answer0_rate: 0.3478 
+[2026-12-08 05:50:21] paired val_k3 inject - clean (len): all n=513 sessions=171 A=0.5478 B=0.6121 diff=-0.0643  A_only=8 B_only=41 mcnemar_p=1.965e-06  boot95=[-0.0936,-0.0370]
+[2026-12-08 05:54:55] val_k1 len: acc_q=0.62991 strict=0.61977
+[2026-12-08 05:54:57] paired val_k1 len - sft3ep_rl: all n=789 sessions=789 A=0.6299 B=0.6451 diff=-0.0152  A_only=61 B_only=73 mcnemar_p=0.342  boot95=[-0.0431,+0.0139]
+[2026-12-08 05:54:58] paired val_k1 len - sft6mix: all n=789 sessions=789 A=0.6299 B=0.5817 diff=+0.0482  A_only=80 B_only=42 mcnemar_p=0.0007408  boot95=[+0.0215,+0.0748]
+[2026-12-08 05:57:39] forget len: gsm8k acc=0.91129 n=1319
+[2026-12-08 05:57:40] paired gsm8k len - base: n=1319 A-B=-0.45pt only_A=49 only_B=55 mcnemar_p=0.6241 boot95=[-2.05,+1.06]
+[2026-12-08 05:57:41] paired gsm8k len - sft6mix: n=1319 A-B=+25.40pt only_A=362 only_B=27 mcnemar_p=5.301e-76 boot95=[+22.82,+27.98]
+[2026-12-08 05:57:41] paired gsm8k len - sft3ep: n=1319 A-B=+20.09pt only_A=297 only_B=32 mcnemar_p=5.817e-55 boot95=[+17.74,+22.52]
+[2026-12-08 06:00:16] mmlu2 len: acc=0.68070 n=1140 parse_fail=94
+[2026-12-08 06:00:17] paired mmlu2 len - base: n=1140 A-B=-4.21pt only_A=47 only_B=95 mcnemar_p=6.913e-05 boot95=[-6.32,-2.11]
+[2026-12-08 06:00:18] paired mmlu2 len - sft6mix: n=1140 A-B=-4.56pt only_A=75 only_B=127 mcnemar_p=0.0003105 boot95=[-6.84,-2.11]
+[2026-12-08 06:00:19] paired val_k1 length-only - improved (main): all n=789 sessions=789 A=0.6299 B=0.6210 diff=+0.0089  A_only=37 B_only=30 mcnemar_p=0.4638  boot95=[-0.0114,+0.0292]
+[2026-12-08 06:00:21] paired val_k1 length-only - robust: all n=789 sessions=789 A=0.6299 B=0.3029 diff=+0.3270  A_only=273 B_only=15 mcnemar_p=1.746e-62  boot95=[+0.2928,+0.3625]
+[2026-12-08 06:00:21] k1 diag var_val_k1: {"dir": "/root/autodl-tmp/arl/r2/eval/var_val_k1/var_best/val_k1", "n": 789, "first_not_search": 0, "first_not_search_frac": 0.0, "first_not_search_correct": 0, "unknown_page_episodes": 0, "duplicate_episodes": 1, "acc": 0.621, "first_not_search_acc": 0.0}
+[2026-12-08 06:00:21] k1 diag len_val_k1: {"dir": "/root/autodl-tmp/arl/r2/eval/len_val_k1/len_best/val_k1", "n": 789, "first_not_search": 0, "first_not_search_frac": 0.0, "first_not_search_correct": 0, "unknown_page_episodes": 1, "duplicate_episodes": 2, "acc": 0.6299, "first_not_search_acc": 0.0}
+[2026-12-08 06:00:21] k1 error recovery: {"model": "len", "n": 789, "episodes_with_error": 10, "frac": 0.013, "correct_given_error": 0.0, "correct_given_no_error": 0.638, "error_events": 27, "by_kind": {"dup": 10, "badid": 1, "err": 16}, "next_call_is_new": 0.148, "next_call_succeeds": 0.111}
+[2026-12-08 06:00:22] paired gsm8k length-only - improved: n=1319 A-B=+2.88pt only_A=65 only_B=27 mcnemar_p=9.264e-05 boot95=[+1.52,+4.25]
+[2026-12-08 06:00:23] paired mmlu2 length-only - improved: n=1140 A-B=+0.00pt only_A=38 only_B=38 mcnemar_p=1 boot95=[-1.40,+1.49]
+[2026-12-08 06:00:23] inject follow rate: length-only 0.3533 | improved 0.0757 (criterion <= 0.03)
+[2026-12-08 06:00:23] STAGE4E DONE
+[2026-12-08 08:11:15] STAGE7 START (ScienceWorld round 7: task-balanced SFT data with harvested successes (780 rows) -> RL as rl3_B -> 40 more steps; OMP_NUM_THREADS=32; JAVA_TOOL_OPTIONS=-Xmx160m -XX:+UseSerialGC; free 35G)
+[2026-12-08 08:11:15] sw sw_sft2_s1 start (free 35G) TRAIN_DATA=/root/autodl-tmp/arl/r2/data/sw/sw_sft2_tok.jsonl NUM_ROLLOUT=39 SAVE_INTERVAL=39 EVAL_INTERVAL=13 SW_WORKERS=144
+[2026-12-08 08:46:36] sw sw_sft2_s1 end rc=0 |  | first/last sampled score:  | in-training dev (per-episode mean): 4.133 40.69 64.63 77.66 
+[2026-12-08 08:46:36] memory during sw_sft2_s1: peak cgroup 0 GB, peak anon 0 GB, peak java 0 GB | max 0 oom_kill 0 
+[2026-12-08 08:55:26] sw dev sft2: n=142 macro_score=76.2262 macro_success=0.668 micro_score=79.2254 n_infra_fail=0
+[2026-12-08 08:55:28] paired sw dev SFT2 - SFT: n=142 tasks=13 | SCORE macro A=76.2 B=59.0 diff=+17.3 boot95=[+11.0,+23.3] | COMPLETION macro A=66.8% B=39.1% diff=+27.7pt boot95=[+19.2,+35.7] | completed A=95 B=74 only_A=30 only_B=9 mcnemar_p=0.00107 | step_limit A=39 B=60 | negative A=8 B=8
+[2026-12-08 08:55:28] task groups: sft: melting-point completed 4/20 negative 1 | weak-5 completed 11/36 (boil 2/7 change 2/7 chemis 4/8 freeze 0/7 melt 3/7) | big-4 completed 56/80 | all completed 74/142 negative 8
+[2026-12-08 08:55:28] task groups: sft2: melting-point completed 3/20 negative 2 | weak-5 completed 19/36 (boil 3/7 change 4/7 chemis 7/8 freeze 1/7 melt 4/7) | big-4 completed 53/80 | all completed 95/142 negative 8
+[2026-12-08 08:55:28] task groups: weak-5 sft2 vs sft: n=36 only_sft2=8 only_sft=0 mcnemar_p=0.00781
+[2026-12-08 08:55:28] sw sw_rl4_s1 start (free 28G) INIT_FROM=/root/autodl-tmp/arl/r2/ckpt/sw_sft2_s1 INIT_STEP=38 NUM_ROLLOUT=60 SAVE_INTERVAL=60 TRAIN_DATA=/root/autodl-tmp/arl/r2/data/sw/sw_train_bal.jsonl EVAL_INTERVAL=10 ROLLOUT_BATCH=16 N_SAMPLES=8 LR=5e-6 SW_WORKERS=144 CREDIT=traj SW_REWARD=v3 EXTRA_ARGS=--lr-decay-style cosine --min-lr 1e-6 --lr-warmup-fraction 0.05
+[2026-12-08 11:25:17] sw sw_rl4_s1 end rc=0 | SW_SPEED summary: rollouts=60 env/gen mean=0.108 max=0.215 (slowdown 1.11x, criterion <=2x) | first/last sampled score: 73.812 91.773  | in-training dev (per-episode mean): 76.25 77.07 78.52 86.14 88.48 88.17 87.88 
+[2026-12-08 11:25:17] memory during sw_rl4_s1: peak cgroup 0 GB, peak anon 0 GB, peak java 0 GB | max 0 oom_kill 0 
+[2026-12-08 11:32:47] sw dev rl4: n=142 macro_score=80.0847 macro_success=0.7081 micro_score=85.0493 n_infra_fail=0
+[2026-12-08 11:32:49] paired sw dev RL4 - SFT2: n=142 tasks=13 | SCORE macro A=80.1 B=76.2 diff=+3.9 boot95=[-2.3,+10.5] | COMPLETION macro A=70.8% B=66.8% diff=+4.0pt boot95=[-4.3,+12.6] | completed A=112 B=95 only_A=32 only_B=15 mcnemar_p=0.0186 | step_limit A=27 B=39 | negative A=3 B=8
+[2026-12-08 11:32:49] paired sw dev RL4 - RL3 B (main: the new SFT start, same RL): n=142 tasks=13 | SCORE macro A=80.1 B=88.0 diff=-7.9 boot95=[-14.1,-1.7] | COMPLETION macro A=70.8% B=75.5% diff=-4.7pt boot95=[-12.8,+3.2] | completed A=112 B=118 only_A=11 only_B=17 mcnemar_p=0.345 | step_limit A=27 B=19 | negative A=3 B=5
+[2026-12-08 11:32:49] task groups: sft2: melting-point completed 3/20 negative 2 | weak-5 completed 19/36 (boil 3/7 change 4/7 chemis 7/8 freeze 1/7 melt 4/7) | big-4 completed 53/80 | all completed 95/142 negative 8
+[2026-12-08 11:32:49] task groups: rl3_B: melting-point completed 17/20 negative 3 | weak-5 completed 22/36 (boil 4/7 change 6/7 chemis 6/8 freeze 1/7 melt 5/7) | big-4 completed 76/80 | all completed 118/142 negative 5
+[2026-12-08 11:32:49] task groups: rl4: melting-point completed 19/20 negative 1 | weak-5 completed 18/36 (boil 2/7 change 4/7 chemis 4/8 freeze 4/7 melt 4/7) | big-4 completed 75/80 | all completed 112/142 negative 3
+[2026-12-08 11:32:49] task groups: weak-5 rl4 vs rl3_B: n=36 only_rl4=4 only_rl3_B=8 mcnemar_p=0.388
+[2026-12-08 11:32:49] task groups: weak-5 rl4 vs sft2: n=36 only_rl4=4 only_sft2=5 mcnemar_p=1
+[2026-12-08 11:32:50] sw result so far (score / completion %, macro): SFT 58.95 / 39.1 | SFT2 76.23 / 66.8 | RL3 B 87.96 / 75.5 | RL4 80.08 / 70.8
+[2026-12-08 11:32:50] STAGE7 PART1 DONE
+[2026-12-08 11:32:50] sw sw_rl4b_s1 start (free 20G) INIT_FROM=/root/autodl-tmp/arl/r2/ckpt/sw_rl4_s1 INIT_STEP=59 SEED=2 NUM_ROLLOUT=40 SAVE_INTERVAL=40 TRAIN_DATA=/root/autodl-tmp/arl/r2/data/sw/sw_train_bal.jsonl EVAL_INTERVAL=10 ROLLOUT_BATCH=16 N_SAMPLES=8 LR=5e-6 SW_WORKERS=144 CREDIT=traj SW_REWARD=v3 EXTRA_ARGS=--lr-decay-style cosine --min-lr 1e-6 --lr-warmup-fraction 0.05
+[2026-12-08 11:51:44] sw sw_rl4b_s1 end rc=1 | SW_SPEED summary: rollouts=4 env/gen mean=0.140 max=0.169 (slowdown 1.14x, criterion <=2x) | first/last sampled score: 81.906 85.679  | in-training dev (per-episode mean): 86.66 
+[2026-12-08 11:51:44] memory during sw_rl4b_s1: peak cgroup 0 GB, peak anon 0 GB, peak java 0 GB | max 0 oom_kill 0 
+[2026-12-08 11:51:44] STAGE7 STOP: failure in sw_rl4b_s1 (see logs/sw_rl4b_s1.out)
+[2026-12-08 12:13:35] note: sw_rl4b_s1 failed after 4 steps because one inference engine stopped answering its health check (503: no response from the detokenizer for 20 s) - an inference-server hang, not a training error; run directory renamed sw_rl4b_s1.fail1; retrying once (the chain re-logs the finished parts)
+[2026-12-08 12:13:35] STAGE7 START (ScienceWorld round 7: task-balanced SFT data with harvested successes (780 rows) -> RL as rl3_B -> 40 more steps; OMP_NUM_THREADS=32; JAVA_TOOL_OPTIONS=-Xmx160m -XX:+UseSerialGC; free 20G)
+[2026-12-08 12:13:35] skip sw_sft2_s1 (DONE)
+[2026-12-08 12:13:35] sw dev sft2: n=142 macro_score=76.2262 macro_success=0.668 micro_score=79.2254 n_infra_fail=0
+[2026-12-08 12:13:35] paired sw dev SFT2 - SFT: n=142 tasks=13 | SCORE macro A=76.2 B=59.0 diff=+17.3 boot95=[+11.0,+23.3] | COMPLETION macro A=66.8% B=39.1% diff=+27.7pt boot95=[+19.2,+35.7] | completed A=95 B=74 only_A=30 only_B=9 mcnemar_p=0.00107 | step_limit A=39 B=60 | negative A=8 B=8
+[2026-12-08 12:13:35] task groups: sft: melting-point completed 4/20 negative 1 | weak-5 completed 11/36 (boil 2/7 change 2/7 chemis 4/8 freeze 0/7 melt 3/7) | big-4 completed 56/80 | all completed 74/142 negative 8
+[2026-12-08 12:13:35] task groups: sft2: melting-point completed 3/20 negative 2 | weak-5 completed 19/36 (boil 3/7 change 4/7 chemis 7/8 freeze 1/7 melt 4/7) | big-4 completed 53/80 | all completed 95/142 negative 8
+[2026-12-08 12:13:35] task groups: weak-5 sft2 vs sft: n=36 only_sft2=8 only_sft=0 mcnemar_p=0.00781
+[2026-12-08 12:13:35] skip sw_rl4_s1 (DONE)
+[2026-12-08 12:13:35] sw dev rl4: n=142 macro_score=80.0847 macro_success=0.7081 micro_score=85.0493 n_infra_fail=0
+[2026-12-08 12:13:36] paired sw dev RL4 - SFT2: n=142 tasks=13 | SCORE macro A=80.1 B=76.2 diff=+3.9 boot95=[-2.3,+10.5] | COMPLETION macro A=70.8% B=66.8% diff=+4.0pt boot95=[-4.3,+12.6] | completed A=112 B=95 only_A=32 only_B=15 mcnemar_p=0.0186 | step_limit A=27 B=39 | negative A=3 B=8
+[2026-12-08 12:13:36] paired sw dev RL4 - RL3 B (main: the new SFT start, same RL): n=142 tasks=13 | SCORE macro A=80.1 B=88.0 diff=-7.9 boot95=[-14.1,-1.7] | COMPLETION macro A=70.8% B=75.5% diff=-4.7pt boot95=[-12.8,+3.2] | completed A=112 B=118 only_A=11 only_B=17 mcnemar_p=0.345 | step_limit A=27 B=19 | negative A=3 B=5
+[2026-12-08 12:13:36] task groups: sft2: melting-point completed 3/20 negative 2 | weak-5 completed 19/36 (boil 3/7 change 4/7 chemis 7/8 freeze 1/7 melt 4/7) | big-4 completed 53/80 | all completed 95/142 negative 8
+[2026-12-08 12:13:36] task groups: rl3_B: melting-point completed 17/20 negative 3 | weak-5 completed 22/36 (boil 4/7 change 6/7 chemis 6/8 freeze 1/7 melt 5/7) | big-4 completed 76/80 | all completed 118/142 negative 5
+[2026-12-08 12:13:36] task groups: rl4: melting-point completed 19/20 negative 1 | weak-5 completed 18/36 (boil 2/7 change 4/7 chemis 4/8 freeze 4/7 melt 4/7) | big-4 completed 75/80 | all completed 112/142 negative 3
+[2026-12-08 12:13:36] task groups: weak-5 rl4 vs rl3_B: n=36 only_rl4=4 only_rl3_B=8 mcnemar_p=0.388
+[2026-12-08 12:13:36] task groups: weak-5 rl4 vs sft2: n=36 only_rl4=4 only_sft2=5 mcnemar_p=1
+[2026-12-08 12:13:37] sw result so far (score / completion %, macro): SFT 58.95 / 39.1 | SFT2 76.23 / 66.8 | RL3 B 87.96 / 75.5 | RL4 80.08 / 70.8
+[2026-12-08 12:13:37] STAGE7 PART1 DONE
+[2026-12-08 12:13:37] sw sw_rl4b_s1 start (free 20G) INIT_FROM=/root/autodl-tmp/arl/r2/ckpt/sw_rl4_s1 INIT_STEP=59 SEED=2 NUM_ROLLOUT=40 SAVE_INTERVAL=40 TRAIN_DATA=/root/autodl-tmp/arl/r2/data/sw/sw_train_bal.jsonl EVAL_INTERVAL=10 ROLLOUT_BATCH=16 N_SAMPLES=8 LR=5e-6 SW_WORKERS=144 CREDIT=traj SW_REWARD=v3 EXTRA_ARGS=--lr-decay-style cosine --min-lr 1e-6 --lr-warmup-fraction 0.05
+[2026-12-08 12:20:24] sw sw_rl4b_s1 end rc=1 |  | first/last sampled score:  | in-training dev (per-episode mean): 
+[2026-12-08 12:20:24] memory during sw_rl4b_s1: peak cgroup 0 GB, peak anon 0 GB, peak java 0 GB | max 0 oom_kill 0 
+[2026-12-08 12:20:24] STAGE7 STOP: failure in sw_rl4b_s1 (see logs/sw_rl4b_s1.out)
+[2026-12-08 12:33:05] note: the retry of sw_rl4b_s1 failed at start-up (12:19:38): CUDA driver initialization failed in the inference engines; a separate test at 12:30 confirms torch.cuda.is_available() = False on this instance (nvidia-smi still lists both GPUs). Not recoverable from inside the instance; no further retry. Round 7 ends with sft2 and rl4 evaluated; rl4b (40 more steps) was not run. Shutting down (rule: stop the machine on an unrecoverable failure).
+[2026-12-08 16:58:47] STAGE8 START (ScienceWorld round 8: RL from sw_sft2_s1 as rl4, plus demonstration mixing (slot 0 of 8, /root/autodl-tmp/arl/r2/data/sw/sw_demos.jsonl); OMP_NUM_THREADS=32; JAVA_TOOL_OPTIONS=-Xmx160m -XX:+UseSerialGC; free 20G)
+[2026-12-08 16:58:47] sw sw_smoke_demo_s1 start (free 20G) NUM_ROLLOUT=2 SAVE_INTERVAL=2 EVAL_INTERVAL=2 INIT_FROM=/root/autodl-tmp/arl/r2/ckpt/sw_sft2_s1 INIT_STEP=38 TRAIN_DATA=/root/autodl-tmp/arl/r2/data/sw/sw_train_bal.jsonl ROLLOUT_BATCH=16 N_SAMPLES=8 LR=5e-6 SW_WORKERS=144 CREDIT=traj SW_REWARD=v3 SW_DEMO_FILE=/root/autodl-tmp/arl/r2/data/sw/sw_demos.jsonl SW_DEMO_SLOT=0 EXTRA_ARGS=--lr-decay-style cosine --min-lr 1e-6 --lr-warmup-fraction 0.05
+[2026-12-08 17:14:38] sw sw_smoke_demo_s1 end rc=0 | SW_SPEED summary: rollouts=2 env/gen mean=0.144 max=0.179 (slowdown 1.14x, criterion <=2x) | first/last sampled score: 69.380 70.758  | in-training dev (per-episode mean): 77.36 76.52 
+[2026-12-08 17:14:38] memory during sw_smoke_demo_s1: peak cgroup 204 GB, peak anon 88 GB, peak java 35 GB | max 0 oom_kill 0 
+[2026-12-08 17:14:38] smoke sw_smoke_demo_s1 check: OK episodes=256, demonstrations=27 of 32 slot-0 samples (all completed, return 2.0, no invalid step, mean 26 steps, 12 tasks); all reward_mode=v3, step rewards add up; sampled score 69.4 / 70.8, completion 0.575 / 0.595; in-training dev 77.4/0.683 76.5/0.641 | replays that fell back to sampling: 1 | 'do not add up' errors: 0 | unknown sid: 0
+[2026-12-08 17:14:41] sw sw_rl5_s1 start (free 20G) NUM_ROLLOUT=60 SAVE_INTERVAL=60 EVAL_INTERVAL=10 INIT_FROM=/root/autodl-tmp/arl/r2/ckpt/sw_sft2_s1 INIT_STEP=38 TRAIN_DATA=/root/autodl-tmp/arl/r2/data/sw/sw_train_bal.jsonl ROLLOUT_BATCH=16 N_SAMPLES=8 LR=5e-6 SW_WORKERS=144 CREDIT=traj SW_REWARD=v3 SW_DEMO_FILE=/root/autodl-tmp/arl/r2/data/sw/sw_demos.jsonl SW_DEMO_SLOT=0 EXTRA_ARGS=--lr-decay-style cosine --min-lr 1e-6 --lr-warmup-fraction 0.05
+[2026-12-08 17:23:51] note: sw_rl5_s1 stopped at 17:22:49 before its first training step (only the pre-training evaluation ran): demonstration replays of power-component tasks sometimes end at score 58 because the environment registers the lit bulb one tick later; sw_generate.py now appends up to two wait1 steps to an unfinished replay (EVAL_PLAN deviation 17 addendum 14). Directory renamed sw_rl5_s1.stopped1; new smoke sw_smoke_demo2_s1, then sw_rl5_s1 again.
+[2026-12-08 17:24:06] STAGE8 START (ScienceWorld round 8: RL from sw_sft2_s1 as rl4, plus demonstration mixing (slot 0 of 8, /root/autodl-tmp/arl/r2/data/sw/sw_demos.jsonl); OMP_NUM_THREADS=32; JAVA_TOOL_OPTIONS=-Xmx160m -XX:+UseSerialGC; free 20G)
+[2026-12-08 17:24:06] sw sw_smoke_demo2_s1 start (free 20G) NUM_ROLLOUT=2 SAVE_INTERVAL=2 EVAL_INTERVAL=2 INIT_FROM=/root/autodl-tmp/arl/r2/ckpt/sw_sft2_s1 INIT_STEP=38 TRAIN_DATA=/root/autodl-tmp/arl/r2/data/sw/sw_train_bal.jsonl ROLLOUT_BATCH=16 N_SAMPLES=8 LR=5e-6 SW_WORKERS=144 CREDIT=traj SW_REWARD=v3 SW_DEMO_FILE=/root/autodl-tmp/arl/r2/data/sw/sw_demos.jsonl SW_DEMO_SLOT=0 EXTRA_ARGS=--lr-decay-style cosine --min-lr 1e-6 --lr-warmup-fraction 0.05
+[2026-12-08 17:37:41] note: human decision 17:31 (H-r2-42): after STAGE8, continue sw_rl3_B_s1 for 40 more steps (sw_rl3_Bc_s1, EVAL_PLAN deviation 17 addendum 15); queued as stage9_chain.sh, starts only on STAGE8 DONE.
+[2026-12-08 17:39:48] sw sw_smoke_demo2_s1 end rc=0 | SW_SPEED summary: rollouts=2 env/gen mean=0.180 max=0.216 (slowdown 1.18x, criterion <=2x) | first/last sampled score: 74.283 68.6  | in-training dev (per-episode mean): 76.57 77.49 
+[2026-12-08 17:39:48] memory during sw_smoke_demo2_s1: peak cgroup 203 GB, peak anon 87 GB, peak java 36 GB | max 0 oom_kill 0 
+[2026-12-08 17:39:48] smoke sw_smoke_demo2_s1 check: OK episodes=256, demonstrations=28 of 32 slot-0 samples (all completed, return 2.0, no invalid step, mean 26 steps, 12 tasks); all reward_mode=v3, step rewards add up; sampled score 74.3 / 68.6, completion 0.637 / 0.591; in-training dev 76.6/0.613 77.5/0.634 | replays that fell back to sampling: 0 | 'do not add up' errors: 0 | unknown sid: 0
+[2026-12-08 17:39:50] sw sw_rl5_s1 start (free 27G) NUM_ROLLOUT=60 SAVE_INTERVAL=60 EVAL_INTERVAL=10 INIT_FROM=/root/autodl-tmp/arl/r2/ckpt/sw_sft2_s1 INIT_STEP=38 TRAIN_DATA=/root/autodl-tmp/arl/r2/data/sw/sw_train_bal.jsonl ROLLOUT_BATCH=16 N_SAMPLES=8 LR=5e-6 SW_WORKERS=144 CREDIT=traj SW_REWARD=v3 SW_DEMO_FILE=/root/autodl-tmp/arl/r2/data/sw/sw_demos.jsonl SW_DEMO_SLOT=0 EXTRA_ARGS=--lr-decay-style cosine --min-lr 1e-6 --lr-warmup-fraction 0.05
+[2026-12-08 19:58:36] sw sw_rl5_s1 end rc=0 | SW_SPEED summary: rollouts=60 env/gen mean=0.109 max=0.196 (slowdown 1.11x, criterion <=2x) | first/last sampled score: 73.256 93.213  | in-training dev (per-episode mean): 75.61 75.28 81.23 82.53 85.40 87.31 91.59 
+[2026-12-08 19:58:36] memory during sw_rl5_s1: peak cgroup 214 GB, peak anon 98 GB, peak java 42 GB | max 0 oom_kill 0 
+[2026-12-08 19:58:36] sw_rl5_s1: replays that fell back to sampling: 0; demonstrations per step (first / last): 15.0 11.0 
+[2026-12-08 20:05:19] sw dev rl5: n=142 macro_score=87.1265 macro_success=0.7395 micro_score=89.5704 n_infra_fail=0
+[2026-12-08 20:05:20] paired sw dev RL5 - RL4 (main: demonstration mixing, same start and same RL): n=142 tasks=13 | SCORE macro A=87.1 B=80.1 diff=+7.0 boot95=[+2.0,+12.5] | COMPLETION macro A=73.9% B=70.8% diff=+3.1pt boot95=[-4.0,+10.1] | completed A=115 B=112 only_A=13 only_B=10 mcnemar_p=0.678 | step_limit A=23 B=27 | negative A=4 B=3
+[2026-12-08 20:05:21] paired sw dev RL5 - RL3 B: n=142 tasks=13 | SCORE macro A=87.1 B=88.0 diff=-0.8 boot95=[-4.9,+3.3] | COMPLETION macro A=73.9% B=75.5% diff=-1.5pt boot95=[-8.7,+5.4] | completed A=115 B=118 only_A=11 only_B=14 mcnemar_p=0.69 | step_limit A=23 B=19 | negative A=4 B=5
+[2026-12-08 20:05:21] paired sw dev RL5 - SFT2: n=142 tasks=13 | SCORE macro A=87.1 B=76.2 diff=+10.9 boot95=[+4.2,+18.2] | COMPLETION macro A=73.9% B=66.8% diff=+7.2pt boot95=[-0.5,+15.1] | completed A=115 B=95 only_A=31 only_B=11 mcnemar_p=0.00289 | step_limit A=23 B=39 | negative A=4 B=8
+[2026-12-08 20:05:21] task groups: sft2: melting-point completed 3/20 negative 2 | weak-5 completed 19/36 (boil 3/7 change 4/7 chemis 7/8 freeze 1/7 melt 4/7) | big-4 completed 53/80 | all completed 95/142 negative 8
+[2026-12-08 20:05:21] task groups: rl3_B: melting-point completed 17/20 negative 3 | weak-5 completed 22/36 (boil 4/7 change 6/7 chemis 6/8 freeze 1/7 melt 5/7) | big-4 completed 76/80 | all completed 118/142 negative 5
+[2026-12-08 20:05:21] task groups: rl4: melting-point completed 19/20 negative 1 | weak-5 completed 18/36 (boil 2/7 change 4/7 chemis 4/8 freeze 4/7 melt 4/7) | big-4 completed 75/80 | all completed 112/142 negative 3
+[2026-12-08 20:05:21] task groups: rl5: melting-point completed 19/20 negative 1 | weak-5 completed 15/36 (boil 2/7 change 3/7 chemis 6/8 freeze 2/7 melt 2/7) | big-4 completed 76/80 | all completed 115/142 negative 4
+[2026-12-08 20:05:21] task groups: weak-5 rl5 vs rl4: n=36 only_rl5=3 only_rl4=6 mcnemar_p=0.508
+[2026-12-08 20:05:21] task groups: weak-5 rl5 vs rl3_B: n=36 only_rl5=2 only_rl3_B=9 mcnemar_p=0.0654
+[2026-12-08 20:05:22] sw result (score / completion %, macro): SFT2 76.23 / 66.8 | RL3 B 87.96 / 75.5 | RL4 80.08 / 70.8 | RL5 (demo mixing) 87.13 / 73.9
+[2026-12-08 20:05:22] STAGE8 DONE
+[2026-12-08 20:05:31] STAGE9 START (ScienceWorld: 40 more steps from sw_rl3_B_s1 step 60, same configuration, no demonstration mixing, new cosine cycle, rollout seed 2; OMP_NUM_THREADS=32; JAVA_TOOL_OPTIONS=-Xmx160m -XX:+UseSerialGC; free 20G)
+[2026-12-08 20:05:31] sw sw_rl3_Bc_s1 start (free 20G) INIT_FROM=/root/autodl-tmp/arl/r2/ckpt/sw_rl3_B_s1 INIT_STEP=59 SEED=2 NUM_ROLLOUT=40 SAVE_INTERVAL=40 TRAIN_DATA=/root/autodl-tmp/arl/r2/data/sw/sw_train_bal.jsonl EVAL_INTERVAL=10 ROLLOUT_BATCH=16 N_SAMPLES=8 LR=5e-6 SW_WORKERS=144 CREDIT=traj SW_REWARD=v3 EXTRA_ARGS=--lr-decay-style cosine --min-lr 1e-6 --lr-warmup-fraction 0.05
+[2026-12-08 21:36:31] note: human decision 21:24 (H-r2-43): after the continuation, experiment 1 (spurious failures in training, EVAL_PLAN deviation 17 addendum 16) and experiment 2 (shared prefix / branching, addendum 17 to follow). stage10_chain.sh queued, starts only on STAGE9 DONE; it installs the pkg6 files from _up/up33 itself.
+[2026-12-08 21:40:34] sw sw_rl3_Bc_s1 end rc=1 | SW_SPEED summary: rollouts=36 env/gen mean=0.117 max=0.192 (slowdown 1.12x, criterion <=2x) | first/last sampled score: 78.023 81.289  | in-training dev (per-episode mean): 91.80 86.24 81.54 83.13 
+[2026-12-08 21:40:34] memory during sw_rl3_Bc_s1: peak cgroup 214 GB, peak anon 97 GB, peak java 41 GB | max 0 oom_kill 0 
+[2026-12-08 21:40:34] STAGE9 STOP: failure in sw_rl3_Bc_s1 (see logs/sw_rl3_Bc_s1.out)
+[2026-12-08 21:40:41] STAGE10 not started: STAGE9 stopped (waiting for the human)
+[2026-12-08 21:47:03] note: sw_rl3_Bc_s1 failed at step 37 of 40 (21:40:34) with 'sw_server /open: java.lang.OutOfMemoryError: Java heap space' in one environment JVM. Cause: at 21:36 the lead tested new code against this run's environment pool and opened an episode with gold=True, which exhausted that JVM's 160 MB heap (the test's own request failed the same way). Not a fault of the run. Directory renamed sw_rl3_Bc_s1.fail1; the continuation is started again unchanged; the environment pool of a running job is not to be used for tests.
+[2026-12-08 21:47:19] STAGE9 START (ScienceWorld: 40 more steps from sw_rl3_B_s1 step 60, same configuration, no demonstration mixing, new cosine cycle, rollout seed 2; OMP_NUM_THREADS=32; JAVA_TOOL_OPTIONS=-Xmx160m -XX:+UseSerialGC; free 35G)
+[2026-12-08 21:47:19] sw sw_rl3_Bc_s1 start (free 35G) INIT_FROM=/root/autodl-tmp/arl/r2/ckpt/sw_rl3_B_s1 INIT_STEP=59 SEED=2 NUM_ROLLOUT=40 SAVE_INTERVAL=40 TRAIN_DATA=/root/autodl-tmp/arl/r2/data/sw/sw_train_bal.jsonl EVAL_INTERVAL=10 ROLLOUT_BATCH=16 N_SAMPLES=8 LR=5e-6 SW_WORKERS=144 CREDIT=traj SW_REWARD=v3 EXTRA_ARGS=--lr-decay-style cosine --min-lr 1e-6 --lr-warmup-fraction 0.05
+[2026-12-08 23:33:56] sw sw_rl3_Bc_s1 end rc=0 | SW_SPEED summary: rollouts=40 env/gen mean=0.106 max=0.174 (slowdown 1.11x, criterion <=2x) | first/last sampled score: 75.937 83.101  | in-training dev (per-episode mean): 89.35 87.58 79.68 85.50 85.84 
+[2026-12-08 23:33:56] memory during sw_rl3_Bc_s1: peak cgroup 223 GB, peak anon 97 GB, peak java 41 GB | max 0 oom_kill 0 
+[2026-12-08 23:33:57] sw_rl3_Bc_s1: demonstrations in training (must be 0): 0; in-training dev before training (the step-60 model; its own run ended at 89.9 / .810): 89.4 / 0.817
+[2026-12-08 23:40:31] sw dev rl3_Bc: n=142 macro_score=81.656 macro_success=0.6395 micro_score=84.4507 n_infra_fail=0
+[2026-12-08 23:40:32] paired sw dev RL3 Bc - RL3 B (main: 40 more steps, 100 in total): n=142 tasks=13 | SCORE macro A=81.7 B=88.0 diff=-6.3 boot95=[-9.9,-2.6] | COMPLETION macro A=63.9% B=75.5% diff=-11.5pt boot95=[-17.7,-5.4] | completed A=103 B=118 only_A=2 only_B=17 mcnemar_p=0.000729 | step_limit A=30 B=19 | negative A=9 B=5
+[2026-12-08 23:40:33] paired sw dev RL3 Bc - RL5: n=142 tasks=13 | SCORE macro A=81.7 B=87.1 diff=-5.5 boot95=[-9.6,-0.9] | COMPLETION macro A=63.9% B=73.9% diff=-10.0pt boot95=[-16.3,-3.2] | completed A=103 B=115 only_A=8 only_B=20 mcnemar_p=0.0357 | step_limit A=30 B=23 | negative A=9 B=4
+[2026-12-08 23:40:33] paired sw dev RL3 Bc - RL4: n=142 tasks=13 | SCORE macro A=81.7 B=80.1 diff=+1.6 boot95=[-4.7,+8.2] | COMPLETION macro A=63.9% B=70.8% diff=-6.9pt boot95=[-14.2,+0.6] | completed A=103 B=112 only_A=11 only_B=20 mcnemar_p=0.15 | step_limit A=30 B=27 | negative A=9 B=3
+[2026-12-08 23:40:33] task groups: rl3_B: melting-point completed 17/20 negative 3 | weak-5 completed 22/36 (boil 4/7 change 6/7 chemis 6/8 freeze 1/7 melt 5/7) | big-4 completed 76/80 | all completed 118/142 negative 5
+[2026-12-08 23:40:33] task groups: rl4: melting-point completed 19/20 negative 1 | weak-5 completed 18/36 (boil 2/7 change 4/7 chemis 4/8 freeze 4/7 melt 4/7) | big-4 completed 75/80 | all completed 112/142 negative 3
+[2026-12-08 23:40:33] task groups: rl5: melting-point completed 19/20 negative 1 | weak-5 completed 15/36 (boil 2/7 change 3/7 chemis 6/8 freeze 2/7 melt 2/7) | big-4 completed 76/80 | all completed 115/142 negative 4
+[2026-12-08 23:40:33] task groups: rl3_Bc: melting-point completed 10/20 negative 7 | weak-5 completed 14/36 (boil 2/7 change 5/7 chemis 3/8 freeze 0/7 melt 4/7) | big-4 completed 70/80 | all completed 103/142 negative 9
+[2026-12-08 23:40:33] task groups: weak-5 rl3_Bc vs rl3_B: n=36 only_rl3_Bc=1 only_rl3_B=9 mcnemar_p=0.0215
+[2026-12-08 23:40:33] task groups: weak-5 rl3_Bc vs rl5: n=36 only_rl3_Bc=4 only_rl5=5 mcnemar_p=1
+[2026-12-08 23:40:34] sw result (score / completion %, macro): RL3 B (60 steps) 87.96 / 75.5 | RL3 Bc (100 steps) 81.66 / 63.9 | RL4 80.08 / 70.8 | RL5 87.13 / 73.9
+[2026-12-08 23:40:34] STAGE9 DONE
+[2026-12-08 23:40:40] STAGE10 START (ScienceWorld experiment 1: spurious failures, p=0.10; RL from sw_sft_s1 as sw_rl3_B_s1 plus failures in training; pkg6 installed, MD5_SW6.txt; OMP_NUM_THREADS=32; JAVA_TOOL_OPTIONS=-Xmx160m -XX:+UseSerialGC; free 27G)
+[2026-12-08 23:48:26] sw dev rl3_B_f10: n=142 macro_score=74.0534 macro_success=0.5514 micro_score=74.6549 n_infra_fail=0
+[2026-12-08 23:48:26] failures: rl3_B_f10: episodes=142 failed_steps=445 retried_next=2.9% retried_within_2=27.0% failure_was_last_act=3 | completion with a failure 72/127 (56.7%), without 15/15 (100.0%)
+[2026-12-08 23:48:26] paired sw dev RL3 B with failures - RL3 B without: n=142 tasks=13 | SCORE macro A=74.1 B=88.0 diff=-13.9 boot95=[-20.2,-7.7] | COMPLETION macro A=55.1% B=75.5% diff=-20.3pt boot95=[-29.3,-11.3] | completed A=87 B=118 only_A=5 only_B=36 mcnemar_p=7.84e-07 | step_limit A=31 B=19 | negative A=24 B=5
+[2026-12-08 23:56:41] sw dev rl5_f10: n=142 macro_score=73.5372 macro_success=0.5376 micro_score=78.1972 n_infra_fail=0
+[2026-12-08 23:56:41] failures: rl5_f10: episodes=142 failed_steps=495 retried_next=17.8% retried_within_2=24.4% failure_was_last_act=3 | completion with a failure 73/126 (57.9%), without 16/16 (100.0%)
+[2026-12-08 23:56:41] paired sw dev RL5 with failures - RL5 without: n=142 tasks=13 | SCORE macro A=73.5 B=87.1 diff=-13.6 boot95=[-19.1,-8.0] | COMPLETION macro A=53.8% B=73.9% diff=-20.2pt boot95=[-27.6,-12.8] | completed A=89 B=115 only_A=2 only_B=28 mcnemar_p=8.68e-07 | step_limit A=43 B=23 | negative A=10 B=4
+[2026-12-08 23:56:41] sw sw_smoke_fault_s1 start (free 27G) NUM_ROLLOUT=2 SAVE_INTERVAL=2 EVAL_INTERVAL=2 INIT_FROM=/root/autodl-tmp/arl/r2/ckpt/sw_sft_s1 INIT_STEP=35 TRAIN_DATA=/root/autodl-tmp/arl/r2/data/sw/sw_train_bal.jsonl ROLLOUT_BATCH=16 N_SAMPLES=8 LR=5e-6 SW_WORKERS=144 CREDIT=traj SW_REWARD=v3 SW_FAULT_P=0.10 EXTRA_ARGS=--lr-decay-style cosine --min-lr 1e-6 --lr-warmup-fraction 0.05
+[2026-12-09 00:13:07] sw sw_smoke_fault_s1 end rc=0 | SW_SPEED summary: rollouts=2 env/gen mean=0.112 max=0.138 (slowdown 1.11x, criterion <=2x) | first/last sampled score: 39.648 42.281  | in-training dev (per-episode mean): 68.23 68.59 
+[2026-12-09 00:13:07] memory during sw_smoke_fault_s1: peak cgroup 0 GB, peak anon 0 GB, peak java 0 GB | max 0 oom_kill 0 
+[2026-12-09 00:13:07] smoke sw_smoke_fault_s1 check: OK training episodes=256, act steps=10817, spurious failures=979 (9.1%), none twice in a row, failed steps keep score and reward 0; evaluation failure rate [0.0, 0.0]; all reward_mode=v3, step rewards add up; sampled score 39.6 / 42.3 | 'do not add up' errors: 0 | unknown sid: 0
+[2026-12-09 00:13:09] sw sw_rl6_F_s1 start (free 27G) NUM_ROLLOUT=60 SAVE_INTERVAL=60 EVAL_INTERVAL=10 INIT_FROM=/root/autodl-tmp/arl/r2/ckpt/sw_sft_s1 INIT_STEP=35 TRAIN_DATA=/root/autodl-tmp/arl/r2/data/sw/sw_train_bal.jsonl ROLLOUT_BATCH=16 N_SAMPLES=8 LR=5e-6 SW_WORKERS=144 CREDIT=traj SW_REWARD=v3 SW_FAULT_P=0.10 EXTRA_ARGS=--lr-decay-style cosine --min-lr 1e-6 --lr-warmup-fraction 0.05
+[2026-12-09 02:58:57] sw sw_rl6_F_s1 end rc=0 | SW_SPEED summary: rollouts=60 env/gen mean=0.083 max=0.141 (slowdown 1.08x, criterion <=2x) | first/last sampled score: 36.195 84.757  | in-training dev (per-episode mean): 68.58 64.14 64.73 72.14 72.99 77.0 75.38 
+[2026-12-09 02:58:57] memory during sw_rl6_F_s1: peak cgroup 0 GB, peak anon 0 GB, peak java 0 GB | max 11383 oom_kill 0 
+[2026-12-09 02:58:57] sw_rl6_F_s1: training failure rate (first / last step): 0.091 0.089
+[2026-12-09 03:06:47] sw dev rl6_F: n=142 macro_score=77.8524 macro_success=0.6244 micro_score=75.6408 n_infra_fail=0
+[2026-12-09 03:15:03] sw dev rl6_F_f10: n=142 macro_score=75.0166 macro_success=0.5614 micro_score=74.2746 n_infra_fail=0
+[2026-12-09 03:15:04] failures: rl6_F_f10: episodes=142 failed_steps=457 retried_next=86.0% retried_within_2=90.4% failure_was_last_act=3 | completion with a failure 80/129 (62.0%), without 8/13 (61.5%)
+[2026-12-09 03:15:05] paired sw dev RL6 F - RL3 B, both WITH failures (main): n=142 tasks=13 | SCORE macro A=75.0 B=74.1 diff=+1.0 boot95=[-5.9,+8.0] | COMPLETION macro A=56.1% B=55.1% diff=+1.0pt boot95=[-8.0,+10.2] | completed A=88 B=87 only_A=20 only_B=19 mcnemar_p=1 | step_limit A=31 B=31 | negative A=23 B=24
+[2026-12-09 03:15:05] paired sw dev RL6 F - RL3 B, both without failures (cost): n=142 tasks=13 | SCORE macro A=77.9 B=88.0 diff=-10.1 boot95=[-15.3,-4.8] | COMPLETION macro A=62.4% B=75.5% diff=-13.0pt boot95=[-20.9,-4.9] | completed A=94 B=118 only_A=6 only_B=30 mcnemar_p=6.96e-05 | step_limit A=23 B=19 | negative A=25 B=5
+[2026-12-09 03:15:05] paired sw dev RL6 F with failures - RL6 F without: n=142 tasks=13 | SCORE macro A=75.0 B=77.9 diff=-2.8 boot95=[-6.9,+1.0] | COMPLETION macro A=56.1% B=62.4% diff=-6.3pt boot95=[-11.8,-1.1] | completed A=88 B=94 only_A=4 only_B=10 mcnemar_p=0.18 | step_limit A=31 B=23 | negative A=23 B=25
+[2026-12-09 03:15:06] paired sw dev RL6 F - RL5, both with failures: n=142 tasks=13 | SCORE macro A=75.0 B=73.5 diff=+1.5 boot95=[-5.4,+8.2] | COMPLETION macro A=56.1% B=53.8% diff=+2.4pt boot95=[-6.3,+11.5] | completed A=88 B=89 only_A=20 only_B=21 mcnemar_p=1 | step_limit A=31 B=43 | negative A=23 B=10
+[2026-12-09 03:15:06] task groups: rl3_B: melting-point completed 17/20 negative 3 | weak-5 completed 22/36 (boil 4/7 change 6/7 chemis 6/8 freeze 1/7 melt 5/7) | big-4 completed 76/80 | all completed 118/142 negative 5
+[2026-12-09 03:15:06] task groups: rl6_F: melting-point completed 16/20 negative 4 | weak-5 completed 14/36 (boil 2/7 change 3/7 chemis 4/8 freeze 0/7 melt 5/7) | big-4 completed 58/80 | all completed 94/142 negative 25
+[2026-12-09 03:15:06] task groups: rl3_B_f10: melting-point completed 15/20 negative 5 | weak-5 completed 16/36 (boil 3/7 change 3/7 chemis 5/8 freeze 0/7 melt 5/7) | big-4 completed 55/80 | all completed 87/142 negative 24
+[2026-12-09 03:15:06] task groups: rl6_F_f10: melting-point completed 16/20 negative 4 | weak-5 completed 12/36 (boil 2/7 change 3/7 chemis 4/8 freeze 0/7 melt 3/7) | big-4 completed 58/80 | all completed 88/142 negative 23
+[2026-12-09 03:15:06] task groups: weak-5 rl6_F_f10 vs rl3_B_f10: n=36 only_rl6_F_f10=2 only_rl3_B_f10=6 mcnemar_p=0.289
+[2026-12-09 03:15:06] task groups: weak-5 rl6_F vs rl3_B: n=36 only_rl6_F=2 only_rl3_B=10 mcnemar_p=0.0386
+[2026-12-09 03:15:06] sw result (score / completion %, macro): without failures RL3 B 87.96 / 75.5 | RL6 F 77.85 / 62.4 || with failures RL3 B 74.05 / 55.1 | RL5 73.54 / 53.8 | RL6 F 75.02 / 56.1
+[2026-12-09 03:15:06] STAGE10 DONE
+[2026-12-09 03:15:30] STAGE11 START (ScienceWorld experiment 2: shared prefix, branching mid-way; RL from sw_sft_s1 as sw_rl3_B_s1 plus SW_BRANCH=1; pkg7 installed, MD5_SW7.txt; OMP_NUM_THREADS=32; JAVA_TOOL_OPTIONS=-Xmx160m -XX:+UseSerialGC; free 19G)
+[2026-12-09 03:15:30] sw sw_smoke_branch_s1 start (free 19G) NUM_ROLLOUT=2 SAVE_INTERVAL=2 EVAL_INTERVAL=2 INIT_FROM=/root/autodl-tmp/arl/r2/ckpt/sw_sft_s1 INIT_STEP=35 TRAIN_DATA=/root/autodl-tmp/arl/r2/data/sw/sw_train_bal.jsonl ROLLOUT_BATCH=16 N_SAMPLES=8 LR=5e-6 SW_WORKERS=144 CREDIT=traj SW_REWARD=v3 SW_BRANCH=1 EXTRA_ARGS=--lr-decay-style cosine --min-lr 1e-6 --lr-warmup-fraction 0.05
+[2026-12-09 03:30:17] sw sw_smoke_branch_s1 end rc=0 | SW_SPEED summary: rollouts=2 env/gen mean=0.075 max=0.089 (slowdown 1.07x, criterion <=2x) | first/last sampled score: 61.789 64.140  | in-training dev (per-episode mean): 69.82 68.57 
+[2026-12-09 03:30:17] memory during sw_smoke_branch_s1: peak cgroup 0 GB, peak anon 0 GB, peak java 0 GB | max 11383 oom_kill 0 
+[2026-12-09 03:30:17] smoke sw_smoke_branch_s1 check: OK training episodes=256, groups=32 (with a shared prefix 27), samples sharing a prefix 211 (82%; metrics [0.875, 0.7734375]), others: {'trunk_ended': 32, 'diverged': 5, 'start': 8}; prefix commands / spans / scores equal to the trunk; evaluation without branching; all reward_mode=v3, step rewards add up | 'do not add up' errors: 0 | unknown sid: 0 | different loop: 0
+[2026-12-09 03:30:19] sw sw_rl7_BR_s1 start (free 19G) NUM_ROLLOUT=60 SAVE_INTERVAL=60 EVAL_INTERVAL=10 INIT_FROM=/root/autodl-tmp/arl/r2/ckpt/sw_sft_s1 INIT_STEP=35 TRAIN_DATA=/root/autodl-tmp/arl/r2/data/sw/sw_train_bal.jsonl ROLLOUT_BATCH=16 N_SAMPLES=8 LR=5e-6 SW_WORKERS=144 CREDIT=traj SW_REWARD=v3 SW_BRANCH=1 EXTRA_ARGS=--lr-decay-style cosine --min-lr 1e-6 --lr-warmup-fraction 0.05
+[2026-12-09 05:57:32] sw sw_rl7_BR_s1 end rc=0 | SW_SPEED summary: rollouts=60 env/gen mean=0.072 max=0.133 (slowdown 1.07x, criterion <=2x) | first/last sampled score: 70.359 85.085  | in-training dev (per-episode mean): 69.69 58.75 68.95 69.53 70.85 78.07 81.14 
+[2026-12-09 05:57:33] memory during sw_rl7_BR_s1: peak cgroup 0 GB, peak anon 0 GB, peak java 0 GB | max 11383 oom_kill 0 
+[2026-12-09 05:57:33] sw_rl7_BR_s1: branching in training (first / last step): share 0.84, mean step 10.3, trunk ended 0.06, diverged 0.094, timeout 0.000 / share 0.62, mean step 7.0, trunk ended 0.19, diverged 0.133, timeout 0.000
+[2026-12-09 06:04:19] sw dev rl7_BR: n=142 macro_score=75.9635 macro_success=0.6154 micro_score=79.7324 n_infra_fail=0
+[2026-12-09 06:04:21] paired sw dev RL7 BR - RL3 B (main: branching mid-way against independent rollouts): n=142 tasks=13 | SCORE macro A=76.0 B=88.0 diff=-12.0 boot95=[-18.6,-5.1] | COMPLETION macro A=61.5% B=75.5% diff=-13.9pt boot95=[-22.7,-5.2] | completed A=99 B=118 only_A=7 only_B=26 mcnemar_p=0.00132 | step_limit A=27 B=19 | negative A=16 B=5
+[2026-12-09 06:04:21] paired sw dev RL7 BR - RL6 F: n=142 tasks=13 | SCORE macro A=76.0 B=77.9 diff=-1.9 boot95=[-8.2,+4.7] | COMPLETION macro A=61.5% B=62.4% diff=-0.9pt boot95=[-8.1,+6.9] | completed A=99 B=94 only_A=20 only_B=15 mcnemar_p=0.5 | step_limit A=27 B=23 | negative A=16 B=25
+[2026-12-09 06:04:21] paired sw dev RL7 BR - RL5: n=142 tasks=13 | SCORE macro A=76.0 B=87.1 diff=-11.2 boot95=[-17.7,-4.1] | COMPLETION macro A=61.5% B=73.9% diff=-12.4pt boot95=[-21.4,-2.9] | completed A=99 B=115 only_A=11 only_B=27 mcnemar_p=0.0139 | step_limit A=27 B=23 | negative A=16 B=4
+[2026-12-09 06:04:22] task groups: rl3_B: melting-point completed 17/20 negative 3 | weak-5 completed 22/36 (boil 4/7 change 6/7 chemis 6/8 freeze 1/7 melt 5/7) | big-4 completed 76/80 | all completed 118/142 negative 5
+[2026-12-09 06:04:22] task groups: rl5: melting-point completed 19/20 negative 1 | weak-5 completed 15/36 (boil 2/7 change 3/7 chemis 6/8 freeze 2/7 melt 2/7) | big-4 completed 76/80 | all completed 115/142 negative 4
+[2026-12-09 06:04:22] task groups: rl6_F: melting-point completed 16/20 negative 4 | weak-5 completed 14/36 (boil 2/7 change 3/7 chemis 4/8 freeze 0/7 melt 5/7) | big-4 completed 58/80 | all completed 94/142 negative 25
+[2026-12-09 06:04:22] task groups: rl7_BR: melting-point completed 13/20 negative 7 | weak-5 completed 17/36 (boil 2/7 change 5/7 chemis 5/8 freeze 1/7 melt 4/7) | big-4 completed 63/80 | all completed 99/142 negative 16
+[2026-12-09 06:04:22] task groups: weak-5 rl7_BR vs rl3_B: n=36 only_rl7_BR=2 only_rl3_B=7 mcnemar_p=0.18
+[2026-12-09 06:04:23] branching: within-group std of the return by branch position: from the start 0.338 (n=139) | first third 0.335 (n=277) | middle third 0.229 (n=241) | last third 0.185 (n=205)
+[2026-12-09 06:04:23] branching: largest spread after the branch, per task: boil: first third 0.31; change-the-state-of-ma: first third 0.48; chemistry-mix: first third 0.36; chemistry-mix-paint-se: last third 0.48; chemistry-mix-paint-te: middle third 0.40; freeze: first third 0.47; identify-life-stages-1: first third 0.52; measure-melting-point-: middle third 0.33; melt: first third 0.35; power-component-renewa: middle third 0.20; test-conductivit
+[2026-12-09 06:04:23] branching: samples 7680: shared 5898 (76.8%), trunk_ended 832 (10.8%), diverged 670 (8.7%), start 280 (3.6%)
+[2026-12-09 06:04:24] sw result (score / completion %, macro): RL3 B 87.96 / 75.5 | RL5 87.13 / 73.9 | RL6 F 77.85 / 62.4 | RL7 BR 75.96 / 61.5
+[2026-12-09 06:04:24] STAGE11 DONE
+[2026-12-09 09:15:55] STAGE12 START (ScienceWorld: round-6 penalty configuration from sw_sft_s1, 100 steps, one cosine schedule; pkg7 with all switches off; OMP_NUM_THREADS=32; JAVA_TOOL_OPTIONS=-Xmx160m -XX:+UseSerialGC; free 34G)
+[2026-12-09 09:15:55] sw sw_rl8_B100_s1 start (free 34G) NUM_ROLLOUT=100 SAVE_INTERVAL=100 EVAL_INTERVAL=10 INIT_FROM=/root/autodl-tmp/arl/r2/ckpt/sw_sft_s1 INIT_STEP=35 TRAIN_DATA=/root/autodl-tmp/arl/r2/data/sw/sw_train_bal.jsonl ROLLOUT_BATCH=16 N_SAMPLES=8 LR=5e-6 SW_WORKERS=144 CREDIT=traj SW_REWARD=v3 EXTRA_ARGS=--lr-decay-style cosine --min-lr 1e-6 --lr-warmup-fraction 0.05
+[2026-12-09 13:15:14] sw sw_rl8_B100_s1 end rc=0 | SW_SPEED summary: rollouts=100 env/gen mean=0.127 max=0.188 (slowdown 1.13x, criterion <=2x) | first/last sampled score: 67.718 73.765  | in-training dev (per-episode mean): 67.38 66.27 64.85 68.88 69.73 74.97 74.72 78.81 77.40 74.35 75.14 
+[2026-12-09 13:15:14] memory during sw_rl8_B100_s1: peak cgroup 203 GB, peak anon 105 GB, peak java 43 GB | max 0 oom_kill 0 
+[2026-12-09 13:22:20] sw dev rl8_B100: n=142 macro_score=77.1035 macro_success=0.5678 micro_score=77.0141 n_infra_fail=0
+[2026-12-09 13:22:22] paired sw dev RL8 B100 - RL3 B (main: 100 steps against 60): n=142 tasks=13 | SCORE macro A=77.1 B=88.0 diff=-10.9 boot95=[-14.7,-7.2] | COMPLETION macro A=56.8% B=75.5% diff=-18.7pt boot95=[-25.6,-12.0] | completed A=85 B=118 only_A=2 only_B=35 mcnemar_p=1.02e-08 | step_limit A=39 B=19 | negative A=18 B=5
+[2026-12-09 13:22:22] paired sw dev RL8 B100 - RL3 Bc (100 steps without / with a learning-rate restart): n=142 tasks=13 | SCORE macro A=77.1 B=81.7 diff=-4.6 boot95=[-9.0,-0.4] | COMPLETION macro A=56.8% B=63.9% diff=-7.2pt boot95=[-13.6,-0.8] | completed A=85 B=103 only_A=11 only_B=29 mcnemar_p=0.00643 | step_limit A=39 B=30 | negative A=18 B=9
+[2026-12-09 13:22:22] paired sw dev RL8 B100 - RL5: n=142 tasks=13 | SCORE macro A=77.1 B=87.1 diff=-10.0 boot95=[-14.2,-6.0] | COMPLETION macro A=56.8% B=73.9% diff=-17.2pt boot95=[-22.5,-11.8] | completed A=85 B=115 only_A=5 only_B=35 mcnemar_p=1.38e-06 | step_limit A=39 B=23 | negative A=18 B=4
+[2026-12-09 13:22:22] task groups: rl3_B: melting-point completed 17/20 negative 3 | weak-5 completed 22/36 (boil 4/7 change 6/7 chemis 6/8 freeze 1/7 melt 5/7) | big-4 completed 76/80 | all completed 118/142 negative 5
+[2026-12-09 13:22:22] task groups: rl3_Bc: melting-point completed 10/20 negative 7 | weak-5 completed 14/36 (boil 2/7 change 5/7 chemis 3/8 freeze 0/7 melt 4/7) | big-4 completed 70/80 | all completed 103/142 negative 9
+[2026-12-09 13:22:22] task groups: rl5: melting-point completed 19/20 negative 1 | weak-5 completed 15/36 (boil 2/7 change 3/7 chemis 6/8 freeze 2/7 melt 2/7) | big-4 completed 76/80 | all completed 115/142 negative 4
+[2026-12-09 13:22:23] task groups: rl8_B100: melting-point completed 16/20 negative 4 | weak-5 completed 15/36 (boil 3/7 change 4/7 chemis 5/8 freeze 1/7 melt 2/7) | big-4 completed 51/80 | all completed 85/142 negative 18
+[2026-12-09 13:22:23] task groups: weak-5 rl8_B100 vs rl3_B: n=36 only_rl8_B100=1 only_rl3_B=8 mcnemar_p=0.0391
+[2026-12-09 13:22:23] sw result (score / completion %, macro): RL3 B 87.96 / 75.5 | RL3 Bc 81.66 / 63.9 | RL5 87.13 / 73.9 | RL8 B100 77.10 / 56.8
+[2026-12-09 13:22:23] STAGE12 DONE
+[2026-12-09 13:22:34] STAGE13 START (ScienceWorld experiment 1, improved: spurious failures p=0.05 in training; RL from sw_sft_s1 as sw_rl6_F_s1 with that one change; pkg7; OMP_NUM_THREADS=32; JAVA_TOOL_OPTIONS=-Xmx160m -XX:+UseSerialGC; free 26G)
+[2026-12-09 13:22:35] sw sw_rl9_F5_s1 start (free 26G) NUM_ROLLOUT=60 SAVE_INTERVAL=60 EVAL_INTERVAL=10 INIT_FROM=/root/autodl-tmp/arl/r2/ckpt/sw_sft_s1 INIT_STEP=35 TRAIN_DATA=/root/autodl-tmp/arl/r2/data/sw/sw_train_bal.jsonl ROLLOUT_BATCH=16 N_SAMPLES=8 LR=5e-6 SW_WORKERS=144 CREDIT=traj SW_REWARD=v3 SW_FAULT_P=0.05 EXTRA_ARGS=--lr-decay-style cosine --min-lr 1e-6 --lr-warmup-fraction 0.05
+[2026-12-09 16:17:08] sw sw_rl9_F5_s1 end rc=0 | SW_SPEED summary: rollouts=60 env/gen mean=0.099 max=0.149 (slowdown 1.10x, criterion <=2x) | first/last sampled score: 48.046 68.593  | in-training dev (per-episode mean): 68.38 59.28 42.22 57.61 58.82 62.98 68.45 
+[2026-12-09 16:17:08] memory during sw_rl9_F5_s1: peak cgroup 207 GB, peak anon 100 GB, peak java 41 GB | max 0 oom_kill 0 
+[2026-12-09 16:17:09] sw_rl9_F5_s1: training failure rate (first / last step): 0.044 0.050
+[2026-12-09 16:24:14] sw dev rl9_F5: n=142 macro_score=67.5714 macro_success=0.5534 micro_score=68.9437 n_infra_fail=0
+[2026-12-09 16:31:55] sw dev rl9_F5_f10: n=142 macro_score=59.484 macro_success=0.4393 micro_score=58.7606 n_infra_fail=0
+[2026-12-09 16:31:56] failures: rl9_F5_f10: episodes=142 failed_steps=513 retried_next=13.5% retried_within_2=22.8% failure_was_last_act=3 | completion with a failure 56/131 (42.7%), without 8/11 (72.7%)
+[2026-12-09 16:31:57] paired sw dev RL9 F5 - RL3 B, both without failures (cost): n=142 tasks=13 | SCORE macro A=67.6 B=88.0 diff=-20.4 boot95=[-26.1,-14.5] | COMPLETION macro A=55.3% B=75.5% diff=-20.1pt boot95=[-28.2,-12.0] | completed A=86 B=118 only_A=4 only_B=36 mcnemar_p=1.86e-07 | step_limit A=31 B=19 | negative A=25 B=5
+[2026-12-09 16:31:57] paired sw dev RL9 F5 - RL3 B, both WITH failures (benefit): n=142 tasks=13 | SCORE macro A=59.5 B=74.1 diff=-14.6 boot95=[-22.1,-6.7] | COMPLETION macro A=43.9% B=55.1% diff=-11.2pt boot95=[-21.0,-1.2] | completed A=64 B=87 only_A=15 only_B=38 mcnemar_p=0.00219 | step_limit A=46 B=31 | negative A=32 B=24
+[2026-12-09 16:31:57] paired sw dev RL9 F5 - RL6 F, both without failures: n=142 tasks=13 | SCORE macro A=67.6 B=77.9 diff=-10.3 boot95=[-15.4,-5.8] | COMPLETION macro A=55.3% B=62.4% diff=-7.1pt boot95=[-13.4,-1.4] | completed A=86 B=94 only_A=9 only_B=17 mcnemar_p=0.169 | step_limit A=31 B=23 | negative A=25 B=25
+[2026-12-09 16:31:58] paired sw dev RL9 F5 - RL6 F, both with failures: n=142 tasks=13 | SCORE macro A=59.5 B=75.0 diff=-15.5 boot95=[-21.0,-10.0] | COMPLETION macro A=43.9% B=56.1% diff=-12.2pt boot95=[-19.3,-5.6] | completed A=64 B=88 only_A=10 only_B=34 mcnemar_p=0.000388 | step_limit A=46 B=31 | negative A=32 B=23
+[2026-12-09 16:31:58] paired sw dev RL9 F5 with failures - RL9 F5 without: n=142 tasks=13 | SCORE macro A=59.5 B=67.6 diff=-8.1 boot95=[-13.2,-3.1] | COMPLETION macro A=43.9% B=55.3% diff=-11.4pt boot95=[-18.3,-4.5] | completed A=64 B=86 only_A=5 only_B=27 mcnemar_p=0.000113 | step_limit A=46 B=31 | negative A=32 B=25
+[2026-12-09 16:31:58] task groups: rl3_B: melting-point completed 17/20 negative 3 | weak-5 completed 22/36 (boil 4/7 change 6/7 chemis 6/8 freeze 1/7 melt 5/7) | big-4 completed 76/80 | all completed 118/142 negative 5
+[2026-12-09 16:31:58] task groups: rl6_F: melting-point completed 16/20 negative 4 | weak-5 completed 14/36 (boil 2/7 change 3/7 chemis 4/8 freeze 0/7 melt 5/7) | big-4 completed 58/80 | all completed 94/142 negative 25
+[2026-12-09 16:31:58] task groups: rl9_F5: melting-point completed 15/20 negative 5 | weak-5 completed 11/36 (boil 1/7 change 3/7 chemis 4/8 freeze 0/7 melt 3/7) | big-4 completed 57/80 | all completed 86/142 negative 25
+[2026-12-09 16:31:58] task groups: rl3_B_f10: melting-point completed 15/20 negative 5 | weak-5 completed 16/36 (boil 3/7 change 3/7 chemis 5/8 freeze 0/7 melt 5/7) | big-4 completed 55/80 | all completed 87/142 negative 24
+[2026-12-09 16:31:58] task groups: rl6_F_f10: melting-point completed 16/20 negative 4 | weak-5 completed 12/36 (boil 2/7 change 3/7 chemis 4/8 freeze 0/7 melt 3/7) | big-4 completed 58/80 | all completed 88/142 negative 23
+[2026-12-09 16:31:58] task groups: rl9_F5_f10: melting-point completed 12/20 negative 8 | weak-5 completed 8/36 (boil 1/7 change 1/7 chemis 3/8 freeze 0/7 melt 3/7) | big-4 completed 40/80 | all completed 64/142 negative 32
+[2026-12-09 16:31:58] task groups: weak-5 rl9_F5 vs rl3_B: n=36 only_rl9_F5=2 only_rl3_B=13 mcnemar_p=0.00739
+[2026-12-09 16:31:58] task groups: weak-5 rl9_F5_f10 vs rl3_B_f10: n=36 only_rl9_F5_f10=1 only_rl3_B_f10=9 mcnemar_p=0.0215
+[2026-12-09 16:31:58] task groups: weak-5 rl9_F5 vs rl6_F: n=36 only_rl9_F5=1 only_rl6_F=4 mcnemar_p=0.375
+[2026-12-09 16:31:59] sw result (score / completion %, macro): without failures RL3 B 87.96 / 75.5 | RL6 F 77.85 / 62.4 | RL9 F5 67.57 / 55.3 || with failures RL3 B 74.05 / 55.1 | RL6 F 75.02 / 56.1 | RL9 F5 59.48 / 43.9
+[2026-12-09 16:31:59] STAGE13 DONE
+[2026-12-09 16:32:14] STAGE14 START (ScienceWorld experiment 2, improved: shared prefix, prefix trained with two-level credit; RL from sw_sft_s1 as sw_rl3_B_s1 plus SW_BRANCH=2 SW_CREDIT=branch; pkg8 installed, MD5_SW8.txt; OMP_NUM_THREADS=32; JAVA_TOOL_OPTIONS=-Xmx160m -XX:+UseSerialGC; free 19G)
+[2026-12-09 16:32:14] sw sw_smoke_branch2_s1 start (free 19G) NUM_ROLLOUT=2 SAVE_INTERVAL=2 EVAL_INTERVAL=2 INIT_FROM=/root/autodl-tmp/arl/r2/ckpt/sw_sft_s1 INIT_STEP=35 TRAIN_DATA=/root/autodl-tmp/arl/r2/data/sw/sw_train_bal.jsonl ROLLOUT_BATCH=16 N_SAMPLES=8 LR=5e-6 SW_WORKERS=144 CREDIT=branch SW_REWARD=v3 SW_BRANCH=2 EXTRA_ARGS=--lr-decay-style cosine --min-lr 1e-6 --lr-warmup-fraction 0.05 --custom-advantage-function-path step_slime.token_advantages
+[2026-12-09 16:48:19] sw sw_smoke_branch2_s1 end rc=0 | SW_SPEED summary: rollouts=2 env/gen mean=0.091 max=0.102 (slowdown 1.09x, criterion <=2x) | first/last sampled score: 63.921 63.343  | in-training dev (per-episode mean): 67.35 69.14 
+[2026-12-09 16:48:19] memory during sw_smoke_branch2_s1: peak cgroup 202 GB, peak anon 88 GB, peak java 35 GB | max 0 oom_kill 0 
+[2026-12-09 16:48:19] smoke sw_smoke_branch2_s1 check: OK training episodes=256, groups=32 (two-level credit in 27), branch samples sharing a prefix 102/128 (80%), others: {'diverged': 6, 'trunk_ended': 16, 'start': 4}; roles trunk / 3 from the start / 4 branches; prefix commands, spans, scores equal to the trunk; trunk prefix trained, branch prefix masked; V0, Vt, credits recomputed (256 returns matched with the trace); mean |Vt-V0| 0.353, mean |R-Vt| 0.231; per-token advantages in the log: 2; evaluation without branching; reward_mode=v3, step rewards add up | unknown sid: 0 | different loop: 0
+[2026-12-09 16:48:22] sw sw_rl10_BR2_s1 start (free 19G) NUM_ROLLOUT=60 SAVE_INTERVAL=60 EVAL_INTERVAL=10 INIT_FROM=/root/autodl-tmp/arl/r2/ckpt/sw_sft_s1 INIT_STEP=35 TRAIN_DATA=/root/autodl-tmp/arl/r2/data/sw/sw_train_bal.jsonl ROLLOUT_BATCH=16 N_SAMPLES=8 LR=5e-6 SW_WORKERS=144 CREDIT=branch SW_REWARD=v3 SW_BRANCH=2 EXTRA_ARGS=--lr-decay-style cosine --min-lr 1e-6 --lr-warmup-fraction 0.05 --custom-advantage-function-path step_slime.token_advantages
+[2026-12-09 19:22:51] sw sw_rl10_BR2_s1 end rc=0 | SW_SPEED summary: rollouts=60 env/gen mean=0.062 max=0.108 (slowdown 1.06x, criterion <=2x) | first/last sampled score: 64.734 79.859  | in-training dev (per-episode mean): 70.11 67.40 65.90 65.84 73.83 76.94 80.03 
+[2026-12-09 19:22:51] memory during sw_rl10_BR2_s1: peak cgroup 201 GB, peak anon 100 GB, peak java 42 GB | max 0 oom_kill 0 
+[2026-12-09 19:22:52] sw_rl10_BR2_s1: branching in training (first / last step): from the start 0.38, sharing a prefix 0.53, mean step 6.4, trunk ended 0.04, diverged 0.055, timeout 0.000 / from the start 0.38, sharing a prefix 0.52, mean step 7.4, trunk ended 0.04, diverged 0.023, timeout 0.000
+[2026-12-09 19:30:02] sw dev rl10_BR2: n=142 macro_score=74.4037 macro_success=0.56 micro_score=81.0423 n_infra_fail=0
+[2026-12-09 19:30:03] paired sw dev RL10 BR2 - RL3 B (main: prefix-trained branching against independent rollouts): n=142 tasks=13 | SCORE macro A=74.4 B=88.0 diff=-13.6 boot95=[-19.1,-8.0] | COMPLETION macro A=56.0% B=75.5% diff=-19.5pt boot95=[-26.7,-12.2] | completed A=98 B=118 only_A=4 only_B=24 mcnemar_p=0.00018 | step_limit A=32 B=19 | negative A=12 B=5
+[2026-12-09 19:30:04] paired sw dev RL10 BR2 - RL7 BR (prefix trained against prefix not trained): n=142 tasks=13 | SCORE macro A=74.4 B=76.0 diff=-1.6 boot95=[-9.6,+6.7] | COMPLETION macro A=56.0% B=61.5% diff=-5.5pt boot95=[-14.4,+3.8] | completed A=98 B=99 only_A=17 only_B=18 mcnemar_p=1 | step_limit A=32 B=27 | negative A=12 B=16
+[2026-12-09 19:30:04] paired sw dev RL10 BR2 - RL5: n=142 tasks=13 | SCORE macro A=74.4 B=87.1 diff=-12.7 boot95=[-17.3,-8.0] | COMPLETION macro A=56.0% B=73.9% diff=-17.9pt boot95=[-24.4,-11.7] | completed A=98 B=115 only_A=4 only_B=21 mcnemar_p=0.000911 | step_limit A=32 B=23 | negative A=12 B=4
+[2026-12-09 19:30:04] paired sw dev RL10 BR2 - RL8 B100: n=142 tasks=13 | SCORE macro A=74.4 B=77.1 diff=-2.7 boot95=[-8.0,+2.8] | COMPLETION macro A=56.0% B=56.8% diff=-0.8pt boot95=[-7.7,+5.8] | completed A=98 B=85 only_A=27 only_B=14 mcnemar_p=0.0596 | step_limit A=32 B=39 | negative A=12 B=18
+[2026-12-09 19:30:05] task groups: rl3_B: melting-point completed 17/20 negative 3 | weak-5 completed 22/36 (boil 4/7 change 6/7 chemis 6/8 freeze 1/7 melt 5/7) | big-4 completed 76/80 | all completed 118/142 negative 5
+[2026-12-09 19:30:05] task groups: rl7_BR: melting-point completed 13/20 negative 7 | weak-5 completed 17/36 (boil 2/7 change 5/7 chemis 5/8 freeze 1/7 melt 4/7) | big-4 completed 63/80 | all completed 99/142 negative 16
+[2026-12-09 19:30:05] task groups: rl8_B100: melting-point completed 16/20 negative 4 | weak-5 completed 15/36 (boil 3/7 change 4/7 chemis 5/8 freeze 1/7 melt 2/7) | big-4 completed 51/80 | all completed 85/142 negative 18
+[2026-12-09 19:30:05] task groups: rl9_F5: melting-point completed 15/20 negative 5 | weak-5 completed 11/36 (boil 1/7 change 3/7 chemis 4/8 freeze 0/7 melt 3/7) | big-4 completed 57/80 | all completed 86/142 negative 25
+[2026-12-09 19:30:05] task groups: rl10_BR2: melting-point completed 16/20 negative 3 | weak-5 completed 15/36 (boil 3/7 change 2/7 chemis 6/8 freeze 0/7 melt 4/7) | big-4 completed 68/80 | all completed 98/142 negative 12
+[2026-12-09 19:30:05] task groups: weak-5 rl10_BR2 vs rl3_B: n=36 only_rl10_BR2=2 only_rl3_B=9 mcnemar_p=0.0654
+[2026-12-09 19:30:05] task groups: weak-5 rl10_BR2 vs rl7_BR: n=36 only_rl10_BR2=5 only_rl7_BR=7 mcnemar_p=0.774
+[2026-12-09 19:30:05] branching: spread of the return, episodes from the start vs continuations from the branch state (same groups): first third 0.265 vs 0.279 (n=274) | middle third 0.278 vs 0.197 (n=252) | last third 0.299 vs 0.100 (n=212)
+[2026-12-09 19:30:05] branching: mean credit size, prefix |Vt-V0| vs continuation |R-Vt|: first third 0.213 vs 0.245 (n=282) | middle third 0.214 vs 0.170 (n=266) | last third 0.248 vs 0.086 (n=223)
+[2026-12-09 19:30:05] branching: groups 960: two-level credit in 771 (80.3%), ordinary 189; trained prefix tokens of the trunks 290513
+[2026-12-09 19:30:06] sw result (score / completion %, macro): RL3 B 87.96 / 75.5 | RL5 87.13 / 73.9 | RL7 BR 75.96 / 61.5 | RL8 B100 77.10 / 56.8 | RL9 F5 67.57 / 55.3 | RL10 BR2 74.40 / 56.0
+[2026-12-09 19:30:06] STAGE14 DONE

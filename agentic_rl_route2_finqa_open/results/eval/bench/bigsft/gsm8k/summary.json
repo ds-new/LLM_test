@@ -1,0 +1,8 @@
+{
+ "task": "gsm8k",
+ "model": "bigsft",
+ "n": 1319,
+ "acc": 0.7202426080363912,
+ "n_parse_fail": 7,
+ "n_http_fail": 0
+}

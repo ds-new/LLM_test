@@ -1,5 +1,5 @@
 #!/bin/bash
-# gpu_session1.sh -- first GPU session of route 2 (re-run on the 2h3nyc host after the memory-starved host failed):
+# gpu_session1.sh -- first GPU session of route 2 (re-run on the REDACTED host after the memory-starved host failed):
 # (1) v2 short per-step-credit bug-check run, (2) FinQA first-GPU stages (pre roll3 roll1 train_sp base_eval).
 # Start: bash /root/autodl-tmp/arl/v2/scripts/env/run_job.sh -n r2_session1 -- bash /root/autodl-tmp/arl/r2/scripts/gpu_session1.sh
 set -u

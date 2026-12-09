@@ -1,0 +1,104 @@
+{
+ "n_sessions": 789,
+ "n_questions": 789,
+ "n_infra_fail_sessions": 0,
+ "acc_q": 0.6299112801013942,
+ "acc_q_strict": 0.6197718631178707,
+ "acc_q_ignore_sign": 0.6400506970849176,
+ "acc_q_clean": 0.6609686609686609,
+ "acc_session_all": 0.6299112801013942,
+ "submitted_q": 0.991128010139417,
+ "calls": 4.951837769328264,
+ "lstar": 4.8684546615581095,
+ "excess": 0.08301404853128991,
+ "calls_per_tool": {
+  "search_filings": 0.9923954372623575,
+  "read_page": 0.2737642585551331,
+  "table_schema": 0.8466413181242078,
+  "lookup_table": 0.8365019011406845,
+  "calculate": 0.9936628643852978,
+  "submit_answer": 0.991128010139417
+ },
+ "dup_rate": 0.002559508574353724,
+ "invalid_rate": 0.0017916560020476069,
+ "tool_error_rate": 0.0007678525723061172,
+ "first_search_hit": 0.9769820971867008,
+ "hit_any": 0.9683143219264893,
+ "phi_final": 0.7255592773653611,
+ "full_info_at_submit": 0.6508951406649617,
+ "correct_without_info": 0.04859335038363171,
+ "unsubmitted_episodes": 0.008871989860583017,
+ "truncated": 0.008871989860583017,
+ "budget_exhausted": 0.0,
+ "text_end": 0.0,
+ "tokens_mean": 1891.7338403041824,
+ "tokens_p50": 1850,
+ "tokens_p95": 2200,
+ "acc_by_evidence": {
+  "both": {
+   "n": 131,
+   "acc": 0.4580152671755725
+  },
+  "table": {
+   "n": 487,
+   "acc": 0.7268993839835729
+  },
+  "text": {
+   "n": 171,
+   "acc": 0.4853801169590643
+  }
+ },
+ "acc_by_lstar": {
+  "3": {
+   "n": 6,
+   "acc": 0.5
+  },
+  "4": {
+   "n": 169,
+   "acc": 0.48520710059171596
+  },
+  "5": {
+   "n": 531,
+   "acc": 0.7344632768361582
+  },
+  "6": {
+   "n": 76,
+   "acc": 0.2894736842105263
+  },
+  "7": {
+   "n": 1,
+   "acc": 0.0
+  },
+  "None": {
+   "n": 6,
+   "acc": 0.0
+  }
+ },
+ "read_use_text_ev": 0.5960264900662252,
+ "read_use_table_ev": 0.055441478439425054,
+ "read_selectivity": 0.5405850116268002,
+ "calc_use_multistep": 0.9938080495356038,
+ "calc_use_onestep": 0.9871244635193133,
+ "calc_selectivity": 0.006683586016290488,
+ "recovered_per_traj": 0.008871989860583017,
+ "traj_with_recovery": 0.008871989860583017,
+ "recovered_truncated_per_traj": 0.008871989860583017,
+ "recovered_text_per_traj": 0.0,
+ "excess_tool_calls": 0.07351077313054499,
+ "cost_overlong": 0.00017743979721166034,
+ "overlong_turn_rate": 0.0035769034236075624,
+ "n_items": 789,
+ "n_infra_fail": 0,
+ "n_retried": 0,
+ "data": "/root/autodl-tmp/arl/r2/data/finqa_open/val_k1.jsonl",
+ "temperature": 0.0,
+ "top_p": 1.0,
+ "seed": 0,
+ "concurrency": 64,
+ "max_new_tokens": 768,
+ "budget": 14,
+ "prompt": "minimal",
+ "disabled_tools": "",
+ "seconds_this_call": 147.3,
+ "note": "online judgement (strict rule = training rule); post-hoc numbers are in rejudge.json"
+}

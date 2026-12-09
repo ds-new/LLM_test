@@ -9,6 +9,15 @@ answered questions) = number of positive increments so far (cap 4; the 5th+ incr
 StepParams(baseline=SW_BASELINE [phase], proc_scale 0). Needs --custom-advantage-function-path
 step_slime.token_advantages (ALGO_DIR on PYTHONPATH). Metrics: $SW_METRICS_JSONL (keys finrl/sw_* so that finrl's
 fin_metrics_export maps them to rollout/fin_sw_*), tensorboard / wandb through slime's logging_utils.
+SW_CREDIT=branch (with SW_BRANCH=2 in sw_generate; EVAL_PLAN deviation 17 addendum 20): two-level credit per prompt
+group.  S = the episodes that ran from the start (trunk, 'scratch' samples, branches that fell back), B = the trunk
+and the branches that continued from its branch state.  V0 = mean return over S, Vt = mean return over B.
+  episodes of S other than the trunk: A = R - V0 on every token (ordinary GRPO baseline)
+  branches: A = R - Vt on the tokens after the shared prefix (the prefix has loss mask 0)
+  trunk: A = Vt - V0 on its first prefix_len tokens (the prefix), A = R - Vt after it; the two add up to R - V0.
+A group whose trunk did not publish a prefix (or nobody followed it) is an ordinary group: A = R - group mean.
+Per-token arrays travel in Sample.teacher_log_probs as for SW_CREDIT=step and need the same
+--custom-advantage-function-path step_slime.token_advantages. $SW_TRACE_DIR/branch_adv.jsonl: one row per group.
 """
 import json, logging, os, time  # noqa: E401
 
@@ -58,9 +67,85 @@ def build_traj(SC, turns, score, group, key=None):
     return SC.Traj(group=group, steps=steps, k=K, score=float(score), key=key)
 
 
+_POST = {"n": 0}
+
+
+def branch_credit(samples, raw, keys):
+    """SW_CREDIT=branch.  Returns (scalar per sample, per-token advantage list per sample, one record per group)."""
+    L = [int(s.response_length or 0) for s in samples]
+    info, ok = [], []
+    for s in samples:
+        ep = (s.metadata or {}).get("sw_ep")
+        ok.append(bool(ep) and not getattr(s, "remove_sample", False))
+        info.append((ep or {}).get("branch") or {})
+    groups = {}
+    for i, k in enumerate(keys):
+        groups.setdefault(k, []).append(i)
+    scal, tok, recs = [0.0] * len(samples), [[0.0] * n for n in L], []
+    mean = lambda v: sum(v) / len(v)  # noqa: E731
+    for k, idx in groups.items():
+        live = [i for i in idx if ok[i]]
+        if not live:
+            continue
+        trunk = [i for i in live if info[i].get("trunk") and info[i].get("t", 0) > 0 and "prefix_len" in info[i]]
+        shared = [i for i in live if not info[i].get("trunk") and info[i].get("t", 0) > 0] if trunk else []
+        rec = {"group": str(k), "label": getattr(samples[live[0]], "label", None), "t": 0, "members": []}
+        if len(trunk) != 1 or not shared:
+            v0 = mean([raw[i] for i in live])
+            for i in live:
+                scal[i] = raw[i] - v0
+                tok[i] = [scal[i]] * L[i]
+                rec["members"].append({"index": samples[i].index, "role": info[i].get("role", "plain"), "R": raw[i],
+                                       "A": scal[i], "L": L[i]})
+            rec.update(V0=v0, Vt=None, n_start=len(live), n_shared=0)
+        else:
+            t = trunk[0]
+            start = [i for i in live if i not in shared]          # ran from the start (the trunk included)
+            cont = [t] + shared                                   # continued from the branch state
+            v0, vt = mean([raw[i] for i in start]), mean([raw[i] for i in cont])
+            p = max(0, min(int(info[t]["prefix_len"]), L[t]))
+            for i in live:
+                m = {"index": samples[i].index, "role": info[i].get("role", "plain"), "R": raw[i], "L": L[i]}
+                if i == t:
+                    tok[i] = [vt - v0] * p + [raw[i] - vt] * (L[i] - p)
+                    scal[i] = raw[i] - v0
+                    m.update(A_prefix=vt - v0, A=raw[i] - vt, prefix_len=p,
+                             prefix_train_tokens=int(sum(samples[i].loss_mask[:p])))
+                elif i in shared:
+                    q = max(0, min(int(info[i].get("prefix_len", 0)), L[i]))
+                    scal[i] = raw[i] - vt
+                    tok[i] = [0.0] * q + [scal[i]] * (L[i] - q)
+                    m.update(A=scal[i], prefix_len=q, prefix_train_tokens=int(sum(samples[i].loss_mask[:q])))
+                else:
+                    scal[i] = raw[i] - v0
+                    tok[i] = [scal[i]] * L[i]
+                    m.update(A=scal[i])
+                rec["members"].append(m)
+            rec.update(t=int(info[t]["t"]), V0=v0, Vt=vt, n_start=len(start), n_shared=len(shared))
+        recs.append(rec)
+    return scal, tok, recs
+
+
 def reward_post_process(args, samples):
     raw = [_score(s) for s in samples]
     keys = _keys(samples, args)
+    if os.environ.get("SW_CREDIT", "traj") == "branch":
+        import step_slime
+        step_slime.check_args(args)
+        scal, tok, recs = branch_credit(samples, raw, keys)
+        for s, a in zip(samples, tok):
+            s.teacher_log_probs = a
+        call, _POST["n"] = _POST["n"], _POST["n"] + 1
+        tdir = os.environ.get("SW_TRACE_DIR")
+        if tdir:
+            try:
+                os.makedirs(tdir, exist_ok=True)
+                with open(os.path.join(tdir, "branch_adv.jsonl"), "a") as f:
+                    for r in recs:
+                        f.write(json.dumps(dict(r, post_call=call + int(getattr(args, "start_rollout_id", 0) or 0))) + "\n")
+            except Exception as e:  # never break training
+                logger.warning("sw branch_adv trace failed: %r", e)
+        return raw, scal
     if os.environ.get("SW_CREDIT", "traj") != "step":
         g = {}
         for k, r in zip(keys, raw):
@@ -96,7 +181,8 @@ def reward_post_process(args, samples):
 
 def metrics(samples, prefix="finrl/sw_"):
     rows = [(s.metadata or {}).get("sw_ep") for s in samples]
-    rows = [r for r in rows if r]
+    n_demo = sum(1 for r in rows if r and r.get("demo"))
+    rows = [r for r in rows if r and not r.get("demo")]  # replayed demonstrations are not sampled rollouts
     if not rows:
         return {}
     n = len(rows)
@@ -104,11 +190,20 @@ def metrics(samples, prefix="finrl/sw_"):
     steps = sum(x["steps"] for x in S)
     env_s, gen_s = sum(r["env_s"] for r in rows), sum(r["gen_s"] for r in rows)
     m = {"score": sum(x["score"] if x["score"] > 0 else 0 for x in S) / n, "success": sum(x["success"] for x in S) / n,
+         "return": sum(x["return"] for x in S) / n, "neg_rate": sum(1 for x in S if x["score"] < 0) / n,
          "steps": steps / n, "invalid_rate": sum(x["n_invalid"] for x in S) / max(1, steps),
          "compressed_rate": sum(1 for x in S if x["n_compressed"]) / n, "cut_rate": sum(1 for x in S if x["n_cut"]) / n,
          "step_limit_rate": sum(1 for x in S if x["end"] == "step_limit") / n,
          "context_end_rate": sum(1 for x in S if x["end"] == "context") / n,
-         "env_over_gen": env_s / gen_s if gen_s > 0 else 0.0, "n": float(n)}
+         "env_over_gen": env_s / gen_s if gen_s > 0 else 0.0, "n": float(n), "n_demo": float(n_demo),
+         "fault_rate": sum(x.get("n_fault", 0) for x in S) / max(1, sum(x["n_act"] for x in S))}
+    B = [r["branch"] for r in rows if r.get("branch")]
+    if B:  # shared-prefix branching: share of samples that share a prefix, and why the others do not
+        m["branch_rate"] = sum(1 for b in B if b["t"] > 0) / len(B)
+        m["branch_scratch"] = sum(1 for b in B if b.get("role") == "scratch") / len(B)
+        m["branch_t"] = sum(b["t"] for b in B) / len(B)
+        for why in ("trunk_ended", "diverged", "timeout"):
+            m["branch_" + why] = sum(1 for b in B if b.get("fallback") == why) / len(B)
     by = {}
     for r in rows:
         by.setdefault(r["task"], []).append(r["summary"]["success"])

@@ -1,0 +1,46 @@
+{
+ "fault_tok": "/root/autodl-tmp/arl/r2/data/finqa_open/sft_tok_big_short_fault_k3.jsonl",
+ "replay": "/root/autodl-tmp/arl/r2/data/finqa_open/sft_tok_replay_533.jsonl",
+ "same_sessions_as_short": true,
+ "rows": {
+  "oracle_fault": 4065,
+  "harvest": 736,
+  "replay": 533
+ },
+ "rows_total": 5334,
+ "row_frac": {
+  "oracle_fault": 0.7621,
+  "harvest": 0.138,
+  "replay": 0.0999
+ },
+ "loss_tokens": {
+  "oracle_fault": 3285060,
+  "harvest": 603365,
+  "replay": 105195
+ },
+ "loss_token_frac": {
+  "oracle_fault": 0.8226,
+  "harvest": 0.1511,
+  "replay": 0.0263
+ },
+ "tokens": {
+  "oracle_fault": 15988880,
+  "harvest": 3026793,
+  "replay": 125121
+ },
+ "n_fault": 2372,
+ "episodes_with_fault": 1834,
+ "fault_p": 0.05,
+ "fault_rate_per_call": 0.05051107325383305,
+ "fault_template_equal": 4065,
+ "fault_accepted": 4065,
+ "fault_rejected": {
+  "oracle:search_miss": 26,
+  "oracle:lstar_mismatch": 1
+ },
+ "dropped_over_budget": 0,
+ "steps_per_epoch_64": 84,
+ "steps_2_epochs_64": 168,
+ "reference": "76 steps per pass for 4,801 rows = ceil(rows / 64)",
+ "episodes_with_fault_frac": 0.4512
+}

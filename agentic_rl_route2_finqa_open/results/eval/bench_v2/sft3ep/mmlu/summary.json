@@ -1,0 +1,8 @@
+{
+ "task": "mmlu",
+ "model": "sft3ep",
+ "n": 1140,
+ "acc": 0.7,
+ "n_parse_fail": 67,
+ "n_http_fail": 0
+}

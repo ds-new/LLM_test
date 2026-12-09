@@ -1,6 +1,6 @@
 # LLM_test
 
-本仓库提供八个独立的文本处理、语言模型与强化学习实验组件：
+本仓库提供九个独立的文本处理、语言模型与强化学习实验组件：
 
 | 组件 | 功能 | 环境 |
 | --- | --- | --- |
@@ -11,6 +11,7 @@
 | [Weight-Space Programming 复现](weight_space_programming_repro/README.md) | 复现 MIT CSAIL 的"大模型直接读写神经网络权重"：多智能体 loop 用本机 Codex 调 gpt-6-astra 重跑 CPU 实验 1/2/3/5；在 AutoDL 上逐位重建作者对 Qwen3.5-0.8B 的权重编辑并重测 MATH-500 | CPU 部分：Mac + Codex CLI，Python 3.11+；GPU 部分：vLLM 0.33，24GB 以上显存 |
 | [R1-Zero 数学推理 RL](r1zero_qwen3_8b_rl/README.md) | 多智能体 + Claude 决策的 R1-Zero 强化学习 loop：Qwen3-8B-Base 不经 SFT 直接用规则奖励做 GRPO/DAPO，阶段结论用预注册的同题配对 bootstrap 判定、自动接续；附蒸馏 SFT 阶段 | verl 0.6.1（Megatron + SGLang 0.5.5）、torch 2.8，NVIDIA GPU（80GB × 4） |
 | [Agentic RL：多轮 Text-to-SQL](agentic_rl_text2sql/README.md) | 多智能体协作的 agentic RL：Qwen3-4B-Instruct 用两个工具（试跑 SQL、提交 SQL）在 Spider 上做多轮强化学习，三组奖励对照（只看结果 / 加密集过程奖励 / 逐轮进步量奖励）；附一次 AutoDL 2×RTX PRO 6000 完整运行的结果、归因分析和 slime 与 verl 的对比 | slime（Megatron + SGLang 0.5.21）、torch 2.13，NVIDIA GPU（96GB × 2） |
+| [Agentic RL 路线 ②：多工具智能体](agentic_rl_route2_finqa_open/README.md) | Qwen3-4B-Instruct 的 SFT → RL 训练，带过程奖励与三种信用分配的对比：自建的 6 工具财报问答环境 FinQA-Open（测试集 64.5%，基座 14.3%）和长程任务 ScienceWorld（验证集 88.0 分 / 完成率 75.5%，基座 2.8 分）；含离策略、遗忘、稳健性、虚假失败、中途分支等专题，事先写定的评测计划，完整实验报告与过程中的提问记录 | slime（Megatron + SGLang）、NVIDIA GPU（96GB × 2） |
 | [RL 算法实验室](rl_algorithms_lab/README.md) | 从零实现 DP、MC、TD(0)、SARSA、Q-learning、DQN、REINFORCE、PPO、TRPO，用同一套数据管线训练与评估；另有 LLM 风格 RL（REINFORCE / RLOO / GRPO / PPO）的玩具任务、8 个机制小实验（含 TRPO vs PPO、损失解剖）的逐图分析与算法对比、学习路线、自动判题练习，以及从训练曲线和算法内部找 bug 的 Bug Hunt | Python 3.11 / 3.12，CPU 即可；小实验、练习和 Bug Hunt 只需 numpy + matplotlib，完整基准需 PyTorch + Gymnasium |
 
 ## Decoder 从零预训练：结果一览

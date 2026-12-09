@@ -1,0 +1,37 @@
+{
+ "n_sessions": 1528,
+ "accepted": 1521,
+ "template_equal": 1521,
+ "hf_equal": 1521,
+ "hf_checked": 1521,
+ "mismatch": [],
+ "n_fault": 583,
+ "episodes_with_fault": 492,
+ "fault_dropped_budget": 0,
+ "calls_nonsubmit": 11706,
+ "param_inserted": 235,
+ "param_skip_budget": 0,
+ "param_skip_conflict": 0,
+ "param_skip_style": 0,
+ "param_selftest_ok": 235,
+ "masked_tokens": 11297,
+ "param_styles": {
+  "co_dash": 56,
+  "wf_bad_num": 54,
+  "bad_num": 63,
+  "dash": 62
+ },
+ "param_kinds": {
+  "pre": 106,
+  "post": 129
+ },
+ "budget": {
+  "2": 24
+ },
+ "loss_tokens": 823040,
+ "tokens": 4507414,
+ "rejected": {
+  "oracle:search_miss": 7
+ },
+ "time": "2026-12-06 18:19:40"
+}

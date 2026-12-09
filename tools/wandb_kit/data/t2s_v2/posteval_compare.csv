@@ -1,0 +1,17 @@
+set,scope,metric,diff,ci_lo,ci_hi,holm_p,source
+dev_sess3,pooled,acc_pp,0.3,-1.7,2.7,0.766,AGENTIC_RL_V2_报告 §3 / ARL_V2_BRIEF §11
+dev_sess3,pooled,calls,-3.65,-4.34,-3.01,0.001,同上
+test_sess3,pooled,acc_pp,-1.7,-3.3,-0.2,0.034,同上
+test_sess3,pooled,calls,-3.25,-3.54,-2.95,0.001,同上
+dev_single,pooled,acc_pp,-2.5,-4.9,-0.1,0.046,同上
+dev_single,pooled,calls,-1.51,-1.74,-1.30,0.001,同上
+test_single,pooled,acc_pp,-2.9,-4.0,-1.8,0.001,同上
+test_single,pooled,calls,-1.46,-1.58,-1.35,0.001,同上
+dev_sess3,seed1,acc_pp,1.3,-2.1,6.0,,ARL_V2_BRIEF §11（分种子，未做 Holm）
+dev_sess3,seed2,acc_pp,-0.6,-2.8,1.4,,同上
+test_sess3,seed1,acc_pp,-3.2,-5.3,-1.3,,同上
+test_sess3,seed2,acc_pp,-0.2,-2.0,1.6,,同上
+dev_sess3,seed1,calls,-5.19,,,,同上
+dev_sess3,seed2,calls,-2.11,,,,同上
+test_sess3,seed1,calls,-4.11,,,,同上
+test_sess3,seed2,calls,-2.38,,,,同上

@@ -1,0 +1,136 @@
+{
+ "per_task": 60,
+ "rows": 780,
+ "tasks": {
+  "boil": {
+   "variations": 14,
+   "gold_demos": 14,
+   "harvest_available": 41,
+   "rows": 60,
+   "rows_gold": 18,
+   "rows_harvest": 42,
+   "distinct_demos": 55,
+   "max_copies": 2
+  },
+  "change-the-state-of-matter-of": {
+   "variations": 14,
+   "gold_demos": 14,
+   "harvest_available": 38,
+   "rows": 60,
+   "rows_gold": 22,
+   "rows_harvest": 38,
+   "distinct_demos": 52,
+   "max_copies": 4
+  },
+  "chemistry-mix": {
+   "variations": 16,
+   "gold_demos": 16,
+   "harvest_available": 44,
+   "rows": 60,
+   "rows_gold": 18,
+   "rows_harvest": 42,
+   "distinct_demos": 57,
+   "max_copies": 2
+  },
+  "chemistry-mix-paint-secondary-color": {
+   "variations": 18,
+   "gold_demos": 18,
+   "harvest_available": 53,
+   "rows": 60,
+   "rows_gold": 18,
+   "rows_harvest": 42,
+   "distinct_demos": 60,
+   "max_copies": 1
+  },
+  "chemistry-mix-paint-tertiary-color": {
+   "variations": 18,
+   "gold_demos": 18,
+   "harvest_available": 47,
+   "rows": 60,
+   "rows_gold": 23,
+   "rows_harvest": 37,
+   "distinct_demos": 55,
+   "max_copies": 3
+  },
+  "freeze": {
+   "variations": 14,
+   "gold_demos": 13,
+   "harvest_available": 36,
+   "rows": 60,
+   "rows_gold": 20,
+   "rows_harvest": 40,
+   "distinct_demos": 49,
+   "max_copies": 2
+  },
+  "identify-life-stages-1": {
+   "variations": 6,
+   "gold_demos": 6,
+   "harvest_available": 18,
+   "rows": 60,
+   "rows_gold": 18,
+   "rows_harvest": 42,
+   "distinct_demos": 24,
+   "max_copies": 3
+  },
+  "measure-melting-point-known-substance": {
+   "variations": 60,
+   "gold_demos": 60,
+   "harvest_available": 0,
+   "rows": 60,
+   "rows_gold": 60,
+   "rows_harvest": 0,
+   "distinct_demos": 60,
+   "max_copies": 1
+  },
+  "melt": {
+   "variations": 14,
+   "gold_demos": 14,
+   "harvest_available": 36,
+   "rows": 60,
+   "rows_gold": 23,
+   "rows_harvest": 37,
+   "distinct_demos": 50,
+   "max_copies": 4
+  },
+  "power-component-renewable-vs-nonrenewable-energy": {
+   "variations": 10,
+   "gold_demos": 10,
+   "harvest_available": 10,
+   "rows": 60,
+   "rows_gold": 39,
+   "rows_harvest": 21,
+   "distinct_demos": 20,
+   "max_copies": 6
+  },
+  "test-conductivity": {
+   "variations": 60,
+   "gold_demos": 60,
+   "harvest_available": 0,
+   "rows": 60,
+   "rows_gold": 60,
+   "rows_harvest": 0,
+   "distinct_demos": 60,
+   "max_copies": 1
+  },
+  "test-conductivity-of-unknown-substances": {
+   "variations": 60,
+   "gold_demos": 60,
+   "harvest_available": 0,
+   "rows": 60,
+   "rows_gold": 60,
+   "rows_harvest": 0,
+   "distinct_demos": 60,
+   "max_copies": 1
+  },
+  "use-thermometer": {
+   "variations": 96,
+   "gold_demos": 59,
+   "harvest_available": 271,
+   "rows": 60,
+   "rows_gold": 59,
+   "rows_harvest": 1,
+   "distinct_demos": 60,
+   "max_copies": 1
+  }
+ }
+}

@@ -1,0 +1,21 @@
+model,set,acc,calls_per_episode,source
+base,dev_sess3,0.1996,7.91,ARL_V2_BRIEF 巡检15（在线判分，与重判一致）
+base,dev_single,0.4033,4.53,ARL_V2_BRIEF 巡检15
+base,test_sess3,0.1842,7.92,ARL_V2_BRIEF 巡检19
+base,test_single,0.4276,4.64,ARL_V2_BRIEF 巡检19
+cost_s1,dev_sess3,0.7788,7.56,ARL_V2_BRIEF 巡检16
+cost_s1,dev_single,0.7718,3.59,ARL_V2_BRIEF 巡检16
+cost_s1,test_sess3,0.7896,7.78,ARL_V2_BRIEF 巡检19
+cost_s1,test_single,0.7653,3.66,ARL_V2_BRIEF 巡检19
+cost_s2,dev_sess3,0.7896,9.50,ARL_V2_BRIEF 巡检17
+cost_s2,dev_single,0.7921,4.20,ARL_V2_BRIEF 巡检17
+cost_s2,test_sess3,0.7977,9.48,ARL_V2_BRIEF 巡检19
+cost_s2,test_single,0.793,4.2,ARL_V2_BRIEF §11 各模型汇总行（acc）；AGENTIC_RL_V2_报告 §3（调用数，1 位小数）
+nocost_s1,dev_sess3,0.7660,12.75,ARL_V2_BRIEF 巡检18
+nocost_s1,dev_single,0.8104,5.66,ARL_V2_BRIEF 巡检18
+nocost_s1,test_sess3,0.822,11.89,ARL_V2_BRIEF §11 各模型汇总行
+nocost_s1,test_single,0.812,5.6,ARL_V2_BRIEF §11 各模型汇总行（acc）；AGENTIC_RL_V2_报告 §3（调用数，1 位小数）
+nocost_s2,dev_sess3,0.7955,11.61,ARL_V2_BRIEF 巡检18
+nocost_s2,dev_single,0.8037,5.15,ARL_V2_BRIEF 巡检18
+nocost_s2,test_sess3,0.800,11.87,ARL_V2_BRIEF §11 各模型汇总行
+nocost_s2,test_single,0.804,5.1,ARL_V2_BRIEF §11 各模型汇总行（acc）；AGENTIC_RL_V2_报告 §3（调用数，1 位小数）

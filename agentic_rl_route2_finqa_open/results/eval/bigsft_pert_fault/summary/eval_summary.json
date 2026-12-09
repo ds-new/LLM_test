@@ -1,0 +1,103 @@
+{
+ "plan": {
+  "arms": {},
+  "compare": [],
+  "base": "base",
+  "tasks": [
+   "val_k3"
+  ]
+ },
+ "tables": {
+  "val_k3": {
+   "bigsft_best": {
+    "n_sessions": 171,
+    "n_questions": 513,
+    "n_infra_fail_sessions": 0,
+    "acc_q": 0.52046783625731,
+    "acc_q_strict": 0.5146198830409356,
+    "acc_q_ignore_sign": 0.5263157894736842,
+    "acc_q_clean": 0.5472527472527473,
+    "acc_session_all": 0.19298245614035087,
+    "submitted_q": 0.9181286549707602,
+    "calls": 18.47953216374269,
+    "lstar": 14.497076023391813,
+    "excess": 3.982456140350877,
+    "calls_per_tool": {
+     "search_filings": 2.7953216374269005,
+     "read_page": 3.3216374269005846,
+     "table_schema": 2.8362573099415203,
+     "lookup_table": 2.473684210526316,
+     "calculate": 2.719298245614035,
+     "submit_answer": 2.754385964912281
+    },
+    "dup_rate": 0.12025316455696203,
+    "invalid_rate": 0.00569620253164557,
+    "tool_error_rate": 0.0629746835443038,
+    "first_search_hit": 0.9583333333333334,
+    "hit_any": 0.8752436647173489,
+    "phi_final": 0.6378515733778891,
+    "full_info_at_submit": 0.6008492569002123,
+    "correct_without_info": 0.040339702760084924,
+    "unsubmitted_episodes": 0.12280701754385964,
+    "truncated": 0.023391812865497075,
+    "budget_exhausted": 0.09941520467836257,
+    "text_end": 0.0,
+    "tokens_mean": 4264.725146198831,
+    "tokens_p50": 4114,
+    "tokens_p95": 5765,
+    "acc_q_rounded": 0.5224171539961013,
+    "acc_by_evidence": {
+     "both": {
+      "n": 80,
+      "acc": 0.3375
+     },
+     "table": {
+      "n": 325,
+      "acc": 0.5938461538461538
+     },
+     "text": {
+      "n": 108,
+      "acc": 0.4351851851851852
+     }
+    },
+    "acc_by_lstar": {
+     "3": {
+      "n": 3,
+      "acc": 0.3333333333333333
+     },
+     "4": {
+      "n": 109,
+      "acc": 0.44036697247706424
+     },
+     "5": {
+      "n": 348,
+      "acc": 0.5977011494252874
+     },
+     "6": {
+      "n": 49,
+      "acc": 0.20408163265306123
+     },
+     "None": {
+      "n": 4,
+      "acc": 0.0
+     }
+    },
+    "read_use_text_ev": 0.5957446808510638,
+    "read_use_table_ev": 0.12615384615384614,
+    "read_selectivity": 0.46959083469721763,
+    "calc_use_multistep": 0.8962264150943396,
+    "calc_use_onestep": 0.893687707641196,
+    "calc_selectivity": 0.0025387074531436626,
+    "recovered_per_traj": 0.023391812865497075,
+    "traj_with_recovery": 0.023391812865497075,
+    "recovered_truncated_per_traj": 0.023391812865497075,
+    "recovered_text_per_traj": 0.0,
+    "excess_tool_calls": 3.9590643274853803,
+    "cost_overlong": 0.00046783625730994154,
+    "overlong_turn_rate": 0.0025284450063211127
+   }
+  }
+ },
+ "comparisons": [],
+ "vs_base": []
+}

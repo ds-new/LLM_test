@@ -1,0 +1,19 @@
+{
+ "n": 623,
+ "ok": 594,
+ "not_100": {
+  "boil": 1,
+  "change-the-state-of-matter-of": 1,
+  "chemistry-mix": 4,
+  "chemistry-mix-paint-secondary-color": 1,
+  "chemistry-mix-paint-tertiary-color": 7,
+  "freeze": 5,
+  "power-component-renewable-vs-nonrenewable-energy": 9,
+  "use-thermometer": 1
+ },
+ "gold_steps_total": 11600,
+ "invalid_gold_steps": 33,
+ "episodes_with_invalid": 19,
+ "dropped_ok": 3,
+ "steps_mean": 18.603531300160515
+}

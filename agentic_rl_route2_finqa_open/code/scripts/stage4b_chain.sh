@@ -109,7 +109,7 @@ extras(){ # tag run -> perturbed val_k3, val_k1, GSM8K, MMLU v2 for the kept che
   else note "$t mmlu v2 failed (see logs/bench_v2_$t.out)"; fi
 }
 
-for f in $VALFULL $D/big_rlpart_x4_k3.jsonl $D/big_rlseen_x4_k3.jsonl $D/sft_tok_big_short_k3.jsonl $G/replay_cand_900.jsonl \
+for f in $VALFULL $D/big_rlpart_x4_k3.jsonl $D/big_rlseen_x4_k3.jsonl $D/sft_tok_big_short_k3.jsonl $G/replay_cand_1000.jsonl \
          $PC $KEEPER $B/gen_replay.py $B/serve_run.sh $FULL/fin_bigsft.py $FULL/fin_sftfault.py $ROB/run_finrl.sh; do
   [ -s $f ] || stop "missing $f"
 done
@@ -139,7 +139,7 @@ else
   if [ ! -s $G/replay_base_533.jsonl ]; then
     wait_gpu || stop "GPUs not free before the replay generation"
     env MODELS="base=$BASE" MIN_FREE_GB=9 OUT=$E/replay_gen bash $B/serve_run.sh base -- sh -c \
-      "cd $B && python gen_replay.py run --endpoint \$ENDPOINT --model \$SERVED_MODEL --data $G/replay_cand_900.jsonl --out $G/replay_base_533.jsonl" > $R2/logs/replay_run.out 2>&1
+      "cd $B && python gen_replay.py run --endpoint \$ENDPOINT --model \$SERVED_MODEL --data $G/replay_cand_1000.jsonl --out $G/replay_base_533.jsonl" > $R2/logs/replay_run.out 2>&1
     [ -s $G/replay_base_533.jsonl ] || stop "replay generation failed (see logs/replay_run.out)"
   fi
   [ "$(wc -l < $G/replay_base_533.jsonl)" = 533 ] || stop "replay file does not have 533 rows"

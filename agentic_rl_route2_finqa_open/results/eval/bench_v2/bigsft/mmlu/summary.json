@@ -1,0 +1,8 @@
+{
+ "task": "mmlu",
+ "model": "bigsft",
+ "n": 1140,
+ "acc": 0.7105263157894737,
+ "n_parse_fail": 66,
+ "n_http_fail": 0
+}

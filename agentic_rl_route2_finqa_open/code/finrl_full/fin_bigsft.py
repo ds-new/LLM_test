@@ -13,6 +13,13 @@ H-r2-30 (after build; build is unchanged):
       --replay D/sft_tok_replay_533.jsonl [--fault-p 0.05] [--fault-tok D/sft_tok_big_short_fault_k3.jsonl]
   = fin_sftfault.prepare on big_sft_x4_k3.jsonl (made unless --fault-tok exists) + sft_tok_big_harvest_k3.jsonl +
   replay, shuffled (seed) -> sft_big_rob_mix_k3.jsonl, big_rob_stats.json; prints ROBMIX_OK after the leak asserts.
+H-r2-34 (after build; build / robmix unchanged):
+  python fin_bigsft.py varmix --data-dir D --pages D/pages.jsonl --out-dir D --model HF \
+      --replay D/sft_tok_replay_533.jsonl [--fault-p 0.05 --param-p 0.15 --pre-frac 0.5 --param-styles dash=1,...]
+  the SFT part only (big_sftpart_k3.jsonl), re-cut into K=3 x2 (the sftpart sessions + build's g1 regroup), K=2 x1,
+  K=1 x1 (fin_prepare.build_sessions, seeds "<seed>-var-k2" / "<seed>-var-k1"); fin_sftvar demonstrations
+  (transient faults + page-id errors, wrong turn masked) + harvest + replay, shuffled -> sft_big_var_mix.jsonl,
+  big_var_stats.json, var_examples.txt; prints VARMIX_OK, exit 1 on any failed check.
 """
 import argparse
 import re, json, math, os, random, sys  # noqa: E401
@@ -214,9 +221,132 @@ def robmix(a, tok=None):
     return st
 
 
+def varmix(a, tok=None):
+    import fin_sftvar as V
+    from fin_config import FinConfig
+
+    P = lambda n: os.path.join(a.out_dir, n)  # noqa: E731
+    sft = D.read_jsonl(P("big_sftpart_k3.jsonl"))
+    rl = D.read_jsonl(P("big_rlpart_k3.jsonl"))
+    rl_x = D.read_jsonl(P(f"big_rlpart_x{a.regroup + 1}_k3.jsonl"))
+    rl_q = {q for r in rl + rl_x for q in qids(r)}
+    sft_q = [q for r in sft for q in qids(r)]
+    st = {"seed": a.seed, "regroup_seeds": {"k3_rep1": "big_sftpart_k3 sessions", "k3_rep2": f"{a.seed}-g1 (build g1)",
+                                            "k2": f"{a.seed}-var-k2", "k1": f"{a.seed}-var-k1"}}
+    # ---- the SFT part only
+    assert sft and all(r["metadata"]["finrl"]["split"] == "train" and r["label"].startswith("train-") for r in sft)
+    assert len(sft_q) == len(set(sft_q)) and not set(sft_q) & rl_q, "SFT part overlaps the held-out part"
+    assert not {r["label"] for r in sft} & {r["label"] for r in rl}
+    qs = [q for r in sft for q in r["metadata"]["finrl"]["questions"]]
+    sets = {3: list(sft)}
+    rg, left3 = regroup(sft, 1, a.seed, "s")
+    sets[3] += rg
+    left = {"k3_rep2": left3}
+    for k in (2, 1):
+        ss, lk = build_sessions(qs, k, "train", f"{a.seed}-var-k{k}")
+        for s in ss:
+            s["sid"] = f"train-{s['company']}-w{k}-{s['sid'].rsplit('-', 2)[1]}-k{k}"
+        sets[k] = [slime_record(s) for s in ss]
+        left[f"k{k}"] = lk
+    allr = [r for k in (3, 2, 1) for r in sets[k]]
+    sids = [r["label"] for r in allr]
+    assert len(sids) == len(set(sids)) and all(x.startswith("train-") for x in sids)
+    for r in allr:
+        assert set(qids(r)) <= set(sft_q) and r["metadata"]["finrl"]["split"] == "train"
+        assert len(r["metadata"]["finrl"]["questions"]) == int(r["label"][-1])
+    cfg = FinConfig(pages_path=a.pages)
+    st.update(leftover=left, sessions={f"k{k}": len(sets[k]) for k in (3, 2, 1)},
+              budget={f"k{k}": cfg.budget_for(k) for k in (3, 2, 1)}, sft_questions=len(sft_q))
+    for k in (3, 2, 1):
+        D.write_jsonl(P(f"big_var_sessions_k{k}.jsonl"), sets[k])
+    if tok is None:
+        from transformers import AutoTokenizer
+        tok = AutoTokenizer.from_pretrained(a.model)
+    w = V.parse_weights(a.param_styles)
+    st["param"] = {"p": a.param_p, "pre_frac": a.pre_frac, "weights": w, "seed": V.PARAM_SEED, "fault_p": a.fault_p}
+    rows, ex, ok = {}, [], True
+    for k in (3, 2, 1):
+        ks = V.prepare(sets[k], a.pages, tok, P(f"sft_tok_var_k{k}.jsonl"), a.fault_p, a.param_p, w, a.pre_frac,
+                       examples=ex)
+        rows[k] = D.read_jsonl(P(f"sft_tok_var_k{k}.jsonl"))
+        st[f"var_k{k}"] = {x: v for x, v in ks.items() if x not in ("mismatch", "time")}
+        bad = ks["rejected"].get("template_mismatch", 0) or ks["hf_equal"] != ks["hf_checked"] or \
+            ks["param_selftest_ok"] != ks["param_inserted"] or not ks["accepted"]
+        if bad:
+            ok = False
+            print(f"VARMIX_FAIL k={k}: {json.dumps(ks['mismatch'])[:2000]}", file=sys.stderr)
+    harv = D.read_jsonl(P("sft_tok_big_harvest_k3.jsonl"))
+    rep = D.read_jsonl(a.replay)
+    sft_sid = {r["label"] for r in sft}
+    for r in harv:
+        d = r["metadata"]["finrl_sft"]
+        assert d["sid"] in sft_sid and not set(qids(next(x for x in sft if x["label"] == d["sid"]))) & rl_q
+    for r in rep:
+        d = r["metadata"]["finrl_sft"]
+        assert d.get("source") == "replay" and d["sid"].startswith("general-replay-") and d["k"] == 0
+    sid2q = {r["label"]: qids(r) for r in allr}
+    occ = Counter()
+    for k in (3, 2, 1):
+        for r in rows[k]:
+            q = sid2q[r["metadata"]["finrl_sft"]["sid"]]
+            assert not set(q) & rl_q, "held-out question in varmix demonstrations"
+            occ.update(q)
+    occ_all = Counter({q: occ.get(q, 0) for q in sft_q})
+    demo = [r for k in (3, 2, 1) for r in rows[k]]
+    for r in demo + harv + rep:
+        d = r["metadata"]["finrl_sft"]
+        assert len(d["loss_mask"]) == d["response_length"] > 0 and d["response_length"] <= len(d["tokens"])
+    mix = demo + harv + rep
+    random.Random(f"{a.seed}-varmix").shuffle(mix)
+    D.write_jsonl(P("sft_big_var_mix.jsonl"), mix)
+    cls = {f"oracle_k{k}": rows[k] for k in (3, 2, 1)}
+    cls.update(harvest=harv, replay=rep)
+    lt = {c: _loss(v) for c, v in cls.items()}
+    n = len(mix)
+    vk = [st[f"var_k{k}"] for k in (3, 2, 1)]
+    nd = sum(x["accepted"] for x in vk)
+    st.update(rows={c: len(v) for c, v in cls.items()}, rows_total=n,
+              row_frac={c: round(len(v) / n, 4) for c, v in cls.items()}, loss_tokens=lt,
+              loss_token_frac={c: round(v / max(1, sum(lt.values())), 4) for c, v in lt.items()},
+              question_occurrence_hist=dict(sorted(Counter(occ_all.values()).items())),
+              question_occurrence_mean=round(sum(occ_all.values()) / max(1, len(occ_all)), 4),
+              transient_faults=sum(x["n_fault"] for x in vk),
+              transient_fault_per_call=round(sum(x["n_fault"] for x in vk) / max(1, sum(x["calls_nonsubmit"] for x in vk)), 4),
+              episodes_with_fault_frac=round(sum(x["episodes_with_fault"] for x in vk) / max(1, nd), 4),
+              transient_dropped_budget=sum(x["fault_dropped_budget"] for x in vk),
+              param_inserted=sum(x["param_inserted"] for x in vk),
+              param_inserted_frac=round(sum(x["param_inserted"] for x in vk) / max(1, nd), 4),
+              param_skip_budget=sum(x["param_skip_budget"] for x in vk),
+              param_skip_conflict=sum(x["param_skip_conflict"] for x in vk),
+              param_skip_style=sum(x["param_skip_style"] for x in vk),
+              masked_tokens=sum(x["masked_tokens"] for x in vk),
+              template_equal=sum(x["template_equal"] for x in vk), accepted=nd,
+              hf_equal=sum(x["hf_equal"] for x in vk), hf_checked=sum(x["hf_checked"] for x in vk),
+              steps_per_epoch_64=math.ceil(n / 64))
+    picks = []
+    for want in ((1, False, False), (2, True, False), (3, None, True)):
+        e = next((x for x in ex if x["k"] == want[0] and (want[1] is None or (x["n_fault"] > 0) == want[1]) and
+                  (x["ins"] == "inserted") == want[2]), None) or \
+            next((x for x in ex if x["k"] == want[0] and (x["ins"] == "inserted") == want[2]), None)
+        if e:
+            picks.append(V.transcript(e))
+    with open(P("var_examples.txt"), "w") as f:
+        f.write("\n\n".join(picks) + "\n")
+    with open(P("big_var_stats.json"), "w") as f:
+        json.dump(st, f, indent=1)
+    print(json.dumps(st))
+    if not ok:
+        print("VARMIX_FAIL", file=sys.stderr)
+        return 1
+    print("VARMIX_OK")
+    return 0
+
+
 def main(argv=None, tok=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["build", "robmix"])
+    ap.add_argument("cmd", choices=["build", "robmix", "varmix"])
+    ap.add_argument("--param-p", type=float, default=0.15); ap.add_argument("--pre-frac", type=float, default=0.5)
+    ap.add_argument("--param-styles", default="", help="name=weight,... (fin_sftvar.STYLES) or JSON")
     ap.add_argument("--replay", default=""); ap.add_argument("--fault-p", type=float, default=0.05)
     ap.add_argument("--fault-tok", default="")
     ap.add_argument("--data-dir", required=True); ap.add_argument("--pages", required=True)
@@ -226,6 +356,13 @@ def main(argv=None, tok=None):
     ap.add_argument("--styles", default="short,full"); ap.add_argument("--skip-sft", action="store_true")
     ap.add_argument("--limit", type=int, default=0, help="first N sessions only (smoke test)")
     a = ap.parse_args(argv)
+    if a.cmd == "varmix":
+        assert a.replay, "--replay sft_tok_replay_533.jsonl is required"
+        try:
+            return varmix(a, tok)
+        except AssertionError as e:
+            print(f"VARMIX_FAIL: {e!r}", file=sys.stderr)
+            return 1
     if a.cmd == "robmix":
         assert a.replay, "--replay sft_tok_replay_533.jsonl is required"
         return robmix(a, tok)
@@ -233,4 +370,5 @@ def main(argv=None, tok=None):
 
 
 if __name__ == "__main__":
-    main()
+    _r = main()
+    sys.exit(_r if isinstance(_r, int) else 0)

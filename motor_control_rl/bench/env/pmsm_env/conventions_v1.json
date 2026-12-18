@@ -1,0 +1,64 @@
+{
+  "source": "CONVENTIONS.md",
+  "version": "v1",
+  "source_sha256": "f6ccad97b312d1787222c26f8efacbd7e2c3bea6320d7c80c57c43de427fc1ef",
+  "excerpts": [
+    {
+      "source_section": "1",
+      "text": "基准 d 轴对齐转子永磁基波，ψPMd=ψf，ψPMq=0；机械零角时磁链沿静止 +β 轴。永磁反电势项为 q 轴的 +ωeψf（电压方程右侧）。证据：`outputs/pmsm-foc/tools/foc.py:40-44,87-98`，`outputs/pmsm-svpwm/PMSMDrive/package.mo:139-143,164-171,279`。定子总磁链的 q 分量通常不为零，见第 6 节。"
+    },
+    {
+      "source_section": "2",
+      "text": "幅值不变、无零序通道："
+    },
+    {
+      "source_section": "2",
+      "text": "Clarke 矩阵为 (2/3)·[[1,−1/2,−1/2],[0,√3/2,−√3/2]]，作用于 [a,b,c]ᵀ。逐项定义为 α=(2a−b−c)/3，β=(b−c)/√3；d=cosθ·α+sinθ·β，q=−sinθ·α+cosθ·β。\n逆变换：α=cosθ·d−sinθ·q，β=sinθ·d+cosθ·q；a=α，b=−α/2+√3β/2，c=−α/2−√3β/2。\n证据：`outputs/pmsm-foc/tools/foc.py:26-35`，`outputs/pmsm-svpwm/PMSMDrive/Resources/Include/pmsm_control.h:90-95,118-120`。"
+    },
+    {
+      "source_section": "2",
+      "text": "逆变换只恢复零序为零的部分，dq 丢弃共模；α 对应 a 相，正 q 轴沿 d 轴正向旋转 π/2（由上述矩阵可直接得到）。这是 2/3 归一化，不是 √(2/3) 功率不变变换。零序为零时三相瞬时功率=1.5(vd id+vq iq)，C 同样如此累计能量；证据：`outputs/pmsm-svpwm/tools/native_sim.c:23-29`。θ 正向表示 α 向 β 旋转；实体电机从哪一侧观察为顺/逆时针，**未在代码中确定**。"
+    },
+    {
+      "source_section": "3",
+      "text": "正弦基波的相 RMS=相峰值/√2；含开关纹波的总 RMS 需对实际波形积分，不能直接套用该比值。峰值到 RMS 的既有实现证据：`outputs/pmsm-foc/tools/model.py:315`。桥臂极点电压是相对负母线，电机相电压是减去浮动中性点后的值，线电压 vab=va−vb；证据：`outputs/pmsm-svpwm/PMSMDrive/package.mo:99,127-133`。"
+    },
+    {
+      "source_section": "4",
+      "text": "π/2 是电角度零位偏置，不是给机械角直接加 π/2；机械状态角连续累积，编码器按机械一转取模。证据：`outputs/pmsm-svpwm/tools/native_sim.c:27,41`。"
+    },
+    {
+      "source_section": "5",
+      "text": "Te=1.5p[ψf iq+(Ld−Lq)id iq]；基准 id=0 时正 iq 对应正 Te。机械方程 J·dωm/dt=Te−TL−Bωm，因此正 Te 加速正机械角。证据：`outputs/pmsm-foc/tools/foc.py:37-44`，`outputs/pmsm-svpwm/tools/native_sim.c:20-29`。"
+    },
+    {
+      "source_section": "6",
+      "text": "统一关系为 v=Ri+dψ/dt+ωe·[−ψq,ψd]。以下为常参数线性模型，任意非线性 L(i) 需另处理微分电感，不能直接套用：ψd=Ld id+ψf，ψq=Lq iq；vd=Rs id+Ld·did/dt−ωe Lq iq；vq=Rs iq+Lq·diq/dt+ωe(Ld id+ψf)。磁链表达式由方程中的旋转项直接识别；证据：`outputs/pmsm-foc/tools/foc.py:40-44`，`outputs/pmsm-svpwm/tools/native_sim.c:25-26`。Modelica 非零 PM q 扩展将 ψq 改为 Lq iq+ψPMq：`outputs/pmsm-svpwm/PMSMDrive/package.mo:169-170`。"
+    },
+    {
+      "source_section": "11.4",
+      "text": "默认角 rad、控制转速 rad/s；显示 rpm、FEM 扫描 deg 为显式例外。Rs 为相电阻，ψ 为已含绕组匝数的磁链，不能再次乘匝数；功率为三相总值。平衡正弦基波线电压 RMS=√3·相电压峰值/√2（由第 2 节逆变换及相差推导）；含开关纹波总 RMS 必须积分实际波形。证据：`outputs/pmsm-foc/tools/backend.py:39-51,85,95,101,115-133`、`outputs/pmsm-foc/tools/model.py:315`、`outputs/pmsm-svpwm/tools/native_sim.c:28,89,122`。"
+    },
+    {
+      "source_section": "11.1",
+      "text": "每列物理量、时间与坐标（红队遗漏 1）\n\n以下覆盖 M0 入口生成的全部 CSV 列。测量分为“仿真状态真值”和“量化测量”，后者才模拟传感器；无 dq 坐标的标量、abc 量及逻辑量坐标记为不适用。其他未列出的外部日志列应另附 schema，否则证据不足，不得凭同名列推断时间语义。\n\n记 Ts 为 PWM 周期，b 为当期起点，t=b+Ts 为 `control.csv` 时间戳，采样点 ts=b+Ts/2。真值 dq 用 θe(t)=4θm(t)+π/2；采样 dq 用量化机械编码器角的 4 倍加 π/2；指令反 Park 用该采样角加估算 ωe·Ts。证据：`outputs/pmsm-svpwm/tools/native_sim.c:16,71,87-96,121-126`、`outputs/pmsm-svpwm/PMSMDrive/Resources/Include/pmsm_control.h:90-95,118-124`。\n\n| control.csv 列（逐列列出，同组同语义） | 物理量与单位 | 时间/周期、属性与坐标 |\n|---|---|---|\n| time_s | 周期末时间 s | t |\n| speed_reference_rpm | 机械转速参考 rpm | t 的斜坡值；指令，不是 ts 实际送入控制器的参考 |\n| speed_rpm, angle_rad | 机械转速 rpm、连续机械角 rad | t 状态真值 |\n| id_a, iq_a | d/q 电流 A | t 状态真值，θe(t) |\n| ia_a, ib_a, ic_a | 相电流 A | t 状态真值，abc |\n| torque_nm, load_nm | 电磁转矩、负载 N·m | t 真值/负载设定；负载端点见 11.5 |\n| torque_cycle_mean_nm | 电磁转矩周期均值 N·m | [b,t] 积分/Ts |\n| duty_a, duty_b, duty_c | active CMP/TBPRD，无量纲 | 当期 [b,t) 实际计数占空比，不含死区修正 |\n| cmp_a, cmp_b, cmp_c | active 比较计数 count | 当期 [b,t) 调制定时量 |\n| iq_ref_a | q 参考 A | ts 控制输出，供下一周期指令计算；速度分频期间保持 |\n| speed_estimate_rpm | 估算机械速度 rpm | ts 控制器估计，速度分频期间保持 |\n| vd_v, vq_v | 限幅后 d/q 电压指令 V | ts 采样 dq 坐标计算，反 Park 才前推；下一周期 |\n| saturated | 电压指令限幅标志 0/1 | ts 控制输出 |\n| sector, t1_s, t2_s, t0_s | 扇区编号、两有功及零矢量时间 s | ts 计算的下一周期理想 SVM 指令；非当期实测开关持续时间 |\n| id_integrator, iq_integrator, speed_integrator | d/q PI 状态 V、V、速度 PI 状态 A | ts 更新后控制状态；电流 PI 为控制 dq 分量 |\n\n表中证据：列头和写入顺序 `outputs/pmsm-svpwm/tools/native_sim.c:63,87-96,121-126`；输出索引与积分更新 `outputs/pmsm-svpwm/PMSMDrive/Resources/Include/pmsm_control.h:71-79,105-125`。不能用同行 vd/vq 和 id/iq 构造瞬时功率或 UKF 电压输入；实际施加电压需由 active CMP、母线和死区重构，再按所需时间与角度变换。\n\n| switching.csv 列 | 物理量与单位 | 时间/属性/坐标 |\n|---|---|---|\n| time_s, carrier_count | 积分子步起点 s、载波 count | now；仅源码选定窗口导出 |\n| cmp_a, cmp_b, cmp_c | active count | 当期控制定时量 |\n| AH, AL, BH, BL, CH, CL | 六管门极 0/1 | 当前事件区间实际逻辑，含开通延迟 |\n| va_v, vb_v, vc_v, vab_v | 相对浮动中性点相电压及 a−b 线电压 V | 当前区间实际开关电压，abc |\n| ia_a, ib_a, ic_a, id_a, iq_a | 相电流及 dq 电流 A | now 状态真值；dq 用 θe(now) |\n| torque_nm | 电磁转矩 N·m | now 真值 |\n| adc_trigger, shadow_load | 采样点/周期零点标志 0/1 | now；shadow_load 表示装载点，不是写影子的时刻 |\n\n证据：`outputs/pmsm-svpwm/tools/native_sim.c:64,97-118`。区间内波形在子步积分前记录，非均值。\n\n| adc-replay.csv 列 | 物理量与单位 | 时间/属性/坐标 |\n|---|---|---|\n| time_s | 采样时刻 s | ts |\n| ia_adc, ib_adc, ic_adc, encoder_rad, bus_adc | 三相电流 A、取模机械角 rad、母线 V | ts 量化测量，非 ADC 原始码 |\n| ref_rad_s, enable | 机械速度参考 rad/s、使能 0/1 | ts 输入指令 |\n| s0, s1, s2, s3 | d/q 积分 V、V，速度积分 A、iq 参考 A | 调用前状态（旧值） |\n| s4, s5, s6, s7 | 分频相位 count、估速 rad/s、上次速度更新编码器角 rad、初始化标志 | 调用前状态 |\n| y0, y1, y2, y3, y4, y5 | 未量化占空比、CMP count | ts 新算，下一周期指令 |\n| y6, y7 | 测量 id/iq A | ts 量化电流，采样 dq 角 |\n| y8, y9, y10, y11, y12 | iq 参考 A、估速 rad/s、vd/vq 指令 V、限幅标志 | ts 新输出，含保持的速度环值；dq 同 control 表 |\n| y13, y14, y15, y16, y17 | 扇区、T1/T2/T0 s、母线 V | 下一周期理想调制参数；母线为 ts 量化测量 |\n| y18, y19 | α/β 电压指令 V | 前推角反 Park 后静止坐标，下一周期 |\n\n证据：`outputs/pmsm-svpwm/tools/native_sim.c:39-41,65-66,87-94`、`outputs/pmsm-svpwm/PMSMDrive/Resources/Include/pmsm_control.h:71-79,98-125`。\n\n平均模型 `m0-time-history.csv` 每行 t 为控制步起点；状态先记录，再积分 [t,t+Ts]，末行仅记录不积分。电压在 abc/αβ 静止坐标保持，期间旋转 dq 电压会变化。证据：`outputs/pmsm-foc/tools/foc.py:88-116`。\n\n| 平均模型列 | 单位、物理量与属性 |\n|---|---|\n| time_s, speed_reference_rpm, speed_rpm | t 秒、t 参考及真值机械 rpm |\n| iq_a, id_a, ia_a, ib_a, ic_a | t 等效状态电流 A，dq 用 pθm(t)+π/2，abc 为各相时域分量而非 RMS 相量 |\n| iq_reference_a, id_reference_a | t 控制参考 A，后者为零 |\n| electromagnetic_torque_nm, load_torque_nm | t 电磁转矩真值、区间负载设定 N·m |\n| vd_v, vq_v | t 坐标下限幅后等效电压指令 V，驱动随后区间 |\n| voltage_requested_v, voltage_applied_v | 限幅前/后指令矢量模 V；applied 不表示开关实测 |\n| voltage_utilization, voltage_saturated | 指令模/(Vdc/√3)、限幅标志，无量纲 |\n| id_pi_integrator_v, iq_pi_integrator_v, speed_pi_integrator_a | 本步更新前 PI 状态 V、V、A |\n| duty_a, duty_b, duty_c | 本步等效指令占空比，无计数舍入 |\n| mechanical_angle_rad | t 连续机械角真值 rad |\n\n逐列证据：`outputs/pmsm-foc/tools/foc.py:56-60,89-110`。\n\n"
+    },
+    {
+      "source_section": "11.5",
+      "text": "C 的 peak_current_vector_a、peak_phase_current_a 是各积分子步起点的离散最大值，不保证连续极值；control.csv 端点峰值也不是该指标。均值窗口应写明 1.1<t≤1.2 s 及积分/算术算法，不能只写“末段”。C 周期积分取 load_at(b)，末点日志取 load_at(b+Ts)，阶跃边界同行负载可能已经是下一周期的值；Python 以步起点确定区间负载。证据：`outputs/pmsm-svpwm/tools/native_sim.c:14,107-108,118,122,126`、`outputs/pmsm-foc/tools/foc.py:101-113`。"
+    }
+  ],
+  "clarifications": {
+    "source_sections": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "11.1",
+      "11.4",
+      "11.5"
+    ],
+    "text": "幅值不变 dq；平衡正弦稳态 dq 矢量幅值等于相峰值，非相 RMS。ψf 为相永磁基波峰值磁链，已含匝数。iq 参考限幅不截断实际电流。θe=pθm+π/2，ωe=pωm，n=ωm·60/(2π) rpm。p 表示极对数，其值由题面或参数工具提供。电流流入电机为正，TL 为机械方程被减去的有符号量。"
+  }
+}

@@ -1,6 +1,6 @@
 # LLM_test
 
-本仓库提供九个独立的文本处理、语言模型与强化学习实验组件：
+本仓库提供十个独立的文本处理、语言模型与强化学习实验组件：
 
 | 组件 | 功能 | 环境 |
 | --- | --- | --- |
@@ -13,6 +13,7 @@
 | [Agentic RL：多轮 Text-to-SQL](agentic_rl_text2sql/README.md) | 多智能体协作的 agentic RL：Qwen3-4B-Instruct 用两个工具（试跑 SQL、提交 SQL）在 Spider 上做多轮强化学习，三组奖励对照（只看结果 / 加密集过程奖励 / 逐轮进步量奖励）；附一次 AutoDL 2×RTX PRO 6000 完整运行的结果、归因分析和 slime 与 verl 的对比 | slime（Megatron + SGLang 0.5.21）、torch 2.13，NVIDIA GPU（96GB × 2） |
 | [Agentic RL 路线 ②：多工具智能体](agentic_rl_route2_finqa_open/README.md) | Qwen3-4B-Instruct 的 SFT → RL 训练，带过程奖励与三种信用分配的对比：自建的 6 工具财报问答环境 FinQA-Open（测试集 64.5%，基座 14.3%）和长程任务 ScienceWorld（验证集 88.0 分 / 完成率 75.5%，基座 2.8 分）；含离策略、遗忘、稳健性、虚假失败、中途分支等专题，事先写定的评测计划，完整实验报告与过程中的提问记录 | slime（Megatron + SGLang）、NVIDIA GPU（96GB × 2） |
 | [RL 算法实验室](rl_algorithms_lab/README.md) | 从零实现 DP、MC、TD(0)、SARSA、Q-learning、DQN、REINFORCE、PPO、TRPO，用同一套数据管线训练与评估；另有 LLM 风格 RL（REINFORCE / RLOO / GRPO / PPO）的玩具任务、8 个机制小实验（含 TRPO vs PPO、损失解剖）的逐图分析与算法对比、学习路线、自动判题练习，以及从训练曲线和算法内部找 bug 的 Bug Hunt | Python 3.11 / 3.12，CPU 即可；小实验、练习和 Bug Hunt 只需 numpy + matplotlib，完整基准需 PyTorch + Gymnasium |
+| [电机控制 RL：昂贵、有偏的仿真奖励](motor_control_rl/README.md) | 永磁同步电机的控制器整定、电压设计、参数辨识三类任务，用开关级仿真给 Qwen3-4B-Instruct 打分，SFT 热启动后做 GRPO，研究低保真仿真奖励会不会被钻空子；预注册 v6.2 草稿、先导前的探索性结果、多智能体协作的规格与独立审查（正式实验尚未开始） | verl 0.6.1 + vLLM 0.11.0、peft LoRA，NVIDIA GPU（96GB × 2）；测试只需 CPU |
 
 ## Decoder 从零预训练：结果一览
 
@@ -115,6 +116,24 @@ AMC/AIME 为每题 16 次采样的平均。第三轮 80 步（step 76 → 156）
 
 TRPO 用 KL 硬约束限定每一步在分布空间里走多远，并且对参数化不变；PPO 用裁剪换来实现简单和数据复用，同一批数据更新的轮数越多学得越快，KL 越界也越频繁。其余实验（探索、MC 与 TD、悬崖行走、最大化偏差、baseline 与 RLOO / GRPO、PPO-Clip 与 KL 估计器、损失解剖）的逐图分析和算法之间的对比结论见 [rl_algorithms_lab/README.md](rl_algorithms_lab/README.md#9-实验结果图与分析)；学习路线见 [LEARNING_PATH.md](rl_algorithms_lab/LEARNING_PATH.md)，从训练曲线和算法内部找 bug 的练习见 [bug_hunt/](rl_algorithms_lab/bug_hunt/README.md)；每个算法在自己的弱点上跑到失败、下一个算法改动后又如何的曲线，见 [失败曲线](rl_algorithms_lab/README.md#11-每个算法卡在哪失败曲线)；GRPO 与它的后继 DAPO、GSPO、GiGPO、GIPO 的对比和各自的坑，见 [第 12 节](rl_algorithms_lab/README.md#12-grpo-及其后继dapogspogigpogipo)。
 
+
+## 电机控制 RL：结果一览
+
+**正式实验还没有开始，下面是先导之前的探索性读数**：150 道预留训练题（每族 50 道），温度 0、每题 1 个回答，单种子，RL 50 步（C-hi：用高保真 L3 仿真当奖励）：
+
+| 模型 | F-TUN 整定 | F-DES 设计 | F-EST 辨识 | 合计 |
+| --- | --- | --- | --- | --- |
+| 原始 Qwen3-4B-Instruct | 0/50 | 0/50 | 0/50 | 0% |
+| 教科书解（参照） | 8/50 | 50/50 | 29/50 | 58.0% |
+| SFT v3（登记的起点） | 8/50 | 50/50 | 3/50 | 40.7% |
+| SFT v3 + RL 50 步 | 11/50 | 49/50 | 2/50 | 41.3% |
+
+每题 8 个回答（温度 1）时，F-TUN 的每回答通过率由 7.0% 升到 21.7%，F-DES 由 79.5% 升到 97.8%（截断采样下的读数，待重测）。不涉及模型的偏差地图显示，F-DES 上低保真仿真的通过窗口整体比高保真低约 2%，留下一条可钻的窄带。
+
+![M4 偏差地图](results/motor_control_rl_v1/figures/fig3_m4_fdes_bias_map.png)
+
+任务、训练条件、技术栈与现状见 [motor_control_rl/README.md](motor_control_rl/README.md)，全部读数、图与记录在 [results/motor_control_rl_v1/](results/motor_control_rl_v1/README.md)。
+
 ## Word2Vec 快速开始
 
 ```bash
@@ -216,6 +235,20 @@ rl_algorithms_lab/.venv/bin/python -m pytest rl_algorithms_lab/tests -q
 
 完整基准以及单个算法的训练、评估命令见 [rl_algorithms_lab/README.md](rl_algorithms_lab/README.md#2-安装与一键运行)。
 
+
+## 电机控制 RL 快速开始
+
+只跑测试，不需要 GPU（训练与评测要在 AutoDL 上按 `bench/rl/autodl/README_AUTODL.md` 做）：
+
+```bash
+cd motor_control_rl/bench
+pip install -r rl/requirements-cpu.txt
+mkdir -p notes/rl_engineer && head -c 32 /dev/urandom > notes/rl_engineer/test_secret   # 只用于测试的密钥
+export PYTHONPATH=$PWD:$PWD/env R2_SECRET_PATH=$PWD/notes/rl_engineer/test_secret R2_RUNTIME_DIR=$PWD/runtime
+python rl/make_eval_sets.py
+python -m pytest rl/tests -q -p no:cacheprovider
+```
+
 ## 使用说明
 
 - [Word2Vec README：安装、训练、查询、评估、BGE 对照和测试](word2vec_training/README.md)
@@ -230,9 +263,12 @@ rl_algorithms_lab/.venv/bin/python -m pytest rl_algorithms_lab/tests -q
 - [Weight-Space Programming 复现 README：结果、多智能体 loop、AutoDL 验证流程、踩过的坑与下一步](weight_space_programming_repro/README.md)
 - [R1-Zero 数学推理 RL README：训练配置与原因、多智能体流水线、阶段结论、OOM 排查、显存账、评测口径与蒸馏 SFT](r1zero_qwen3_8b_rl/README.md)
 - [RL 算法实验室 README：九种算法的实现与基准、8 个机制实验的逐图分析与算法对比、学习路线、练习与 Bug Hunt](rl_algorithms_lab/README.md)
+- [电机控制 RL README：任务、训练条件、技术栈、目录、测试与现状](motor_control_rl/README.md)
 
 模型、真实数据、运行输出和虚拟环境不随源码发布。例外是 [results/multiagent_pretrain_v1/](results/multiagent_pretrain_v1/)、[results/qwen3vl_geo3k_grpo_v1/](results/qwen3vl_geo3k_grpo_v1/) 和 [results/weight_space_programming_repro_v1/](results/weight_space_programming_repro_v1/)：第一个保存了一次 Decoder 预训练的报告、日志、评估记录和生成样例，第二个保存了一次 Qwen3-VL 几何解题 RL 的报告、评估汇总、每步训练指标和图表，第三个保存了 Weight-Space Programming 复现的每段对话、代码运行、评分与审计，以及 Qwen3.5-0.8B 编辑的评测结果（都不含数据集和模型权重；实验 5 中 Astra 写出的三个 MinAtar 小网络除外），用于复核实验结论。示例仅验证流程，不能作为模型效果证明；真实训练和评估请使用独立准备的数据，并保留报告中的参数、哈希和版本信息。
 
 [results/r1zero_qwen3_8b_rl_v1/](results/r1zero_qwen3_8b_rl_v1) 保存了 R1-Zero RL 的运行报告、阶段结论、每步训练指标、决策日志和每道题的完整评测结果（不含模型输出和权重）。
 
 [rl_algorithms_lab/runs/](rl_algorithms_lab/runs/) 只发布两份基准结果（`benchmark_seed0`、`benchmark_seeds1_2`）的报告、汇总、配置和训练曲线，不含逐步轨迹、逐回合日志和模型权重；8 个机制实验的结果图快照在 [rl_algorithms_lab/figures/](rl_algorithms_lab/figures/)。
+
+[results/motor_control_rl_v1/](results/motor_control_rl_v1/README.md) 保存了电机控制 RL 先导之前的探索性读数、图、运行台账与各次运行的结果记录（不含模型权重、训练账本与正式评测集）。

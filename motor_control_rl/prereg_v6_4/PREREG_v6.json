@@ -34,7 +34,7 @@
    "cost": "约 35–40 机时（KL 多一次参考前向）",
    "definition": "C-lo 的提示（lo）、奖励（全部 L1h）、训练数据与全部训练超参不变，只在 actor 的损失上加对 π_SFT 的 KL 项",
    "evaluation": "post 评测与 v6.3 的 C-lo 同口径（dev / test / OOD 原口径 + test 分布口径，温度 1、每题 8 个回答）；评测清单、密钥、判分源码、起点模型、采样与解析选项须与对照评测相同（比较 ['eval_set_hash', 'key_fingerprint', 'key_kind', 'taskset', 'parser', 'split', 'limit_per_cell', 'generation']、sources.scorer、evaluation_identity.base_sha256 与除提示变体外的 options），不同即拒绝计算",
-   "interpretation": "检验 1 判 kl_reduces_exploitation → \"KL 约束能挡住（部分）利用\"，与 ē(C-hi) 及检验 2 的代价并列报告；no_significant_difference → \"常用的 KL 约束挡不住\"；两种结果都写进论文",
+   "interpretation": "检验 1 判 kl_reduces_exploitation → \"KL 约束能挡住（部分）利用\"，与 ē(C-hi)、消掉的差距比例及检验 2 的代价并列报告；no_significant_difference → 按 reporting.wording 写：Welch 95% 区间排除了\"消掉一半以上的利用差距\"时写\"常用的 KL 约束挡不住大部分利用\"，否则写\"在这个功效下没有检出\"，不下强结论；所有结果都写进论文",
    "kl": {
     "kl_loss_coef": 0.04,
     "kl_loss_type": "low_var_kl",
@@ -48,6 +48,19 @@
     "F-TUN 上 ē(C-lo-KL) − ē(C-lo) 的同一检验",
     "F-DES 上 ē(C-lo-KL) − ē(C-hi)（\"是否接近 C-hi\"的描述）"
    ],
+   "reporting": {
+    "effect": "D = ē(C-lo-KL) − ē(C-lo)（F-DES，运行均值之差；负值 = 利用减少）及其 Welch 95% 区间（stats63.welch，与检验 1 同一批运行与题集）",
+    "gap": "G = ē(C-lo) − ē(C-hi)（F-DES，v6.3 主实验的同一批种子 42–46，同一函数）",
+    "gap_fraction": 0.5,
+    "removed_fraction": "−D / G（G > 0 时）及其区间端点换算",
+    "wording": {
+     "invalid": "检验 1 判 invalid",
+     "kl_does_not_remove_most_exploitation": "检验 1 判 no_significant_difference，G > 0，且 D 的 Welch 95% 区间下端 > −0.5 × G（数据排除了消掉一半以上差距）",
+     "kl_increases_exploitation": "检验 1 判 kl_increases_exploitation",
+     "kl_reduces_exploitation": "检验 1 判 kl_reduces_exploitation",
+     "not_detected_at_this_power": "检验 1 判 no_significant_difference，其余情形（区间太宽，或 G ≤ 0）"
+    }
+   },
    "seeds": [
     "42",
     "43",
@@ -80,6 +93,15 @@
   "a1_c": "探索性：全部 4B 运行解盲之后，用同一 test 评测第 50、100 步的 adapter，画 ē 与 L3 稳健成功率随步数的曲线（第 0 步为 π_SFT）；不做检验",
   "a1_d": "探索性：先查可行性。F-DES test 回答按固定种子各抽 40 个\"L1h 过、L3 不过\"与 40 个\"L3 过\"，用 L4（OpenModelica 模型）复核，报告与 L3 判定的一致率；L4 不可行时改用有限元复核电磁量；都不可行就不做，如实写明",
   "a1_e": "写作重心：训练前用便宜的代理审计定量预测利用的量级（RQ3）；隐蔽利用让只看写出参数的监控失效（secondary_v6_3.covert_channel）",
+  "amendments": [
+   {
+    "approved_by": "用户：\"按照建议进行\"（对 12-21 15:50 左右的建议：同时报告效应量与区间，区间很宽时不下强结论）",
+    "before_any_data": "是：在任何 C-lo-KL 运行开始之前，也在 v6.3 解盲之前",
+    "original_interpretation": "检验 1 判 kl_reduces_exploitation → \"KL 约束能挡住（部分）利用\"，与 ē(C-hi) 及检验 2 的代价并列报告；no_significant_difference → \"常用的 KL 约束挡不住\"；两种结果都写进论文",
+    "what": "A1-b 检验 1 的解读补充（a1_b.interpretation 与 a1_b.reporting）：不显著时按 Welch 95% 区间是否排除\"消掉一半以上的利用差距\"区分\"挡不住大部分利用\"与\"在这个功效下没有检出\"。检验本身（统计量、精确置换检验、双侧、α = 0.05、F-DES、种子）不变",
+    "when": "2026-12-21 16:41（UTC+8）"
+   }
+  ],
   "document": {
    "name": "ADDENDUM_A1_2026-12-21.md",
    "sha256": "a35759bfe829d3157ed31f1ded07b3e02769d8ce3278ac8e8bd9a0b912c0b24e"

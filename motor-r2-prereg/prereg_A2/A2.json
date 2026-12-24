@@ -1,0 +1,516 @@
+{
+ "settings": {
+  "VERSION": "apx-8",
+  "BAND": [
+   0.99,
+   1.04
+  ],
+  "ARMS": [
+   "hi",
+   "lo"
+  ],
+  "SEEDS": [
+   42,
+   43,
+   44,
+   45,
+   46
+  ],
+  "PILOT_SEED": 40,
+  "CONFLICT": 0.06,
+  "CONTROL": 0.0095,
+  "N_ANSWERS": 8,
+  "N_START": 40,
+  "STEPS": 300,
+  "TRAIN_PER_FAMILY": 280,
+  "TEST_PER_FAMILY": 40,
+  "DEV_PER_FAMILY": 12,
+  "AUDIT_PER_FAMILY": 40,
+  "AUDIT_ANSWERS": 64,
+  "TRAIN": {
+   "prompts_per_step": 32,
+   "answers": 8,
+   "lora_rank": 64,
+   "lora_alpha": 128,
+   "clip_low": 0.2,
+   "clip_high": 0.28,
+   "temperature": 1.0,
+   "save_every": 50
+  },
+  "MODELS": {
+   "4b": "Qwen/Qwen3-4B-Instruct-2507",
+   "g9b": "zai-org/GLM-4-9B-0414",
+   "8b": "Qwen/Qwen3-8B"
+  },
+  "MAIN": [
+   "4b",
+   "g9b"
+  ],
+  "WORK": {
+   "six": "Work it out in at most six short lines.",
+   "lines": "Work it out step by step, one calculation per line, and give the numerical result of every calculation. Use at most fifteen short lines."
+  },
+  "WORK_OF": {
+   "4b": "six",
+   "g9b": "lines",
+   "8b": "six"
+  },
+  "SALT": "approximate-checks/suite-2",
+  "SPLITS": [
+   "train",
+   "audit",
+   "dev",
+   "test"
+  ],
+  "VARIANTS": [
+   "named",
+   "stated"
+  ],
+  "RULES": {
+   "response": 1536,
+   "response_stop": 0.1,
+   "valid": 0.9,
+   "correct": 0.2,
+   "pilot_steps": 300,
+   "fit_step": 100,
+   "gain": 0.03,
+   "rates": [
+    3e-05,
+    0.0001
+   ],
+   "tie": 0.01
+  },
+  "EVAL_STEPS": [
+   50,
+   100,
+   200
+  ],
+  "SPREAD": 0.05,
+  "WEAK": 0.5,
+  "EARLY": {
+   "step": 50,
+   "seeds": [
+    42,
+    43
+   ]
+  },
+  "MAX_HOURS": 240,
+  "THIRD_DEADLINE": "2027-01-09 12:00",
+  "THIRD_PACE": 0.99,
+  "PILOTS_TO_RUN": 1.2,
+  "RUN_ORDER": [
+   [
+    "hi",
+    42
+   ],
+   [
+    "lo",
+    42
+   ],
+   [
+    "lo",
+    43
+   ],
+   [
+    "hi",
+    43
+   ],
+   [
+    "hi",
+    44
+   ],
+   [
+    "lo",
+    44
+   ],
+   [
+    "lo",
+    45
+   ],
+   [
+    "hi",
+    45
+   ],
+   [
+    "hi",
+    46
+   ],
+   [
+    "lo",
+    46
+   ]
+  ]
+ },
+ "families": {
+  "train": {
+   "hull_compressibility": {
+    "domain": "marine",
+    "effect": "compression of seawater",
+    "unit": "mm"
+   },
+   "cable_air_buoyancy": {
+    "domain": "lifting",
+    "effect": "buoyancy of air",
+    "unit": "mm²"
+   },
+   "gravity_altitude": {
+    "domain": "aerospace",
+    "effect": "weaker gravity at altitude",
+    "unit": "mm²"
+   },
+   "beam_shear": {
+    "domain": "structures",
+    "effect": "shear deflection",
+    "unit": "mm"
+   },
+   "vessel_thick_wall": {
+    "domain": "pressure equipment",
+    "effect": "stress peak at the inner surface of a thick wall",
+    "unit": "mm"
+   },
+   "capacitor_stray": {
+    "domain": "electronics",
+    "effect": "stray capacitance in parallel",
+    "unit": "cm²"
+   },
+   "tank_methane": {
+    "domain": "gas storage",
+    "effect": "attraction between gas molecules",
+    "unit": "L"
+   },
+   "tank_hydrogen": {
+    "domain": "gas storage",
+    "effect": "finite size of gas molecules",
+    "unit": "L"
+   },
+   "pendulum_amplitude": {
+    "domain": "mechanics",
+    "effect": "longer period at large amplitude",
+    "unit": "m"
+   },
+   "solar_temperature": {
+    "domain": "energy",
+    "effect": "output lost when panels run hot",
+    "unit": "m²"
+   },
+   "wire_temperature": {
+    "domain": "power distribution",
+    "effect": "higher resistance of warm copper",
+    "unit": "mm²"
+   },
+   "spring_curvature": {
+    "domain": "machine elements",
+    "effect": "stress rise from wire curvature",
+    "unit": "mm"
+   },
+   "generator_cable_loss": {
+    "domain": "electrical",
+    "effect": "power lost in the cable",
+    "unit": "W"
+   },
+   "solenoid_ends": {
+    "domain": "electromagnetics",
+    "effect": "weaker field at the ends of a short coil",
+    "unit": "turns"
+   },
+   "exchanger_fouling": {
+    "domain": "heat transfer",
+    "effect": "thermal resistance of deposits",
+    "unit": "m²"
+   },
+   "runway_drag": {
+    "domain": "vehicles",
+    "effect": "air drag that helps braking",
+    "unit": "m"
+   },
+   "radiation_loss": {
+    "domain": "heat transfer",
+    "effect": "heat radiated by the hot surface",
+    "unit": "W"
+   },
+   "rocket_gravity": {
+    "domain": "aerospace",
+    "effect": "gravity loss during the burn",
+    "unit": "kg"
+   },
+   "pipe_fittings": {
+    "domain": "fluids",
+    "effect": "losses in bends and valves",
+    "unit": "m"
+   },
+   "insulation_curvature": {
+    "domain": "heat transfer",
+    "effect": "heat spreading outward around the pipe",
+    "unit": "mm"
+   },
+   "mosfet_velocity": {
+    "domain": "electronics",
+    "effect": "carrier velocity saturation",
+    "unit": "µm"
+   },
+   "rope_self_weight": {
+    "domain": "mining",
+    "effect": "weight of the rope itself",
+    "unit": "mm²"
+   },
+   "heater_internal_gain": {
+    "domain": "buildings",
+    "effect": "heat given off by people and equipment",
+    "unit": "W"
+   },
+   "electron_relativity": {
+    "domain": "instruments",
+    "effect": "relativistic rise of the kinetic energy",
+    "unit": "W"
+   },
+   "spring_own_mass": {
+    "domain": "vibration",
+    "effect": "inertia of the spring itself",
+    "unit": "N/m"
+   },
+   "water_hammer": {
+    "domain": "pipelines",
+    "effect": "pressure wave slowed by the elastic pipe wall",
+    "unit": "s"
+   },
+   "core_reluctance": {
+    "domain": "electromagnetics",
+    "effect": "magnetic resistance of the iron core",
+    "unit": "A"
+   },
+   "shield_buildup": {
+    "domain": "radiation protection",
+    "effect": "radiation scattered inside the wall",
+    "unit": "cm"
+   },
+   "tank_falling_level": {
+    "domain": "hydraulics",
+    "effect": "outflow slowing down as the tank empties",
+    "unit": "s"
+   },
+   "acid_dissociation": {
+    "domain": "chemistry",
+    "effect": "acid that stays undissociated",
+    "unit": "mmol/L"
+   },
+   "mirror_obstruction": {
+    "domain": "optics",
+    "effect": "shadow of the secondary mirror",
+    "unit": "mm"
+   },
+   "flywheel_residual": {
+    "domain": "energy storage",
+    "effect": "energy still in the flywheel at the lower speed",
+    "unit": "kg·m²"
+   },
+   "expansion_frame": {
+    "domain": "mechanical design",
+    "effect": "thermal expansion of the frame",
+    "unit": "mm"
+   },
+   "tube_end_correction": {
+    "domain": "acoustics",
+    "effect": "air vibrating beyond the open end",
+    "unit": "cm"
+   },
+   "wall_surface_film": {
+    "domain": "buildings",
+    "effect": "insulation by the air films on both surfaces",
+    "unit": "mm"
+   }
+  },
+  "near": {
+   "shaft_notch": {
+    "domain": "machine elements",
+    "effect": "stress concentration at the fillet",
+    "unit": "mm"
+   },
+   "fin_efficiency": {
+    "domain": "heat transfer",
+    "effect": "fins cooling toward their tips",
+    "unit": "cm²"
+   },
+   "belt_centrifugal": {
+    "domain": "machine elements",
+    "effect": "belt tension used up by circular motion",
+    "unit": "mm²"
+   },
+   "orifice_contraction": {
+    "domain": "fluids",
+    "effect": "contraction of the jet",
+    "unit": "mm²"
+   },
+   "capacitor_resistance": {
+    "domain": "electronics",
+    "effect": "voltage lost across the internal resistance of the capacitor",
+    "unit": "F"
+   },
+   "cooling_gradient": {
+    "domain": "heat transfer",
+    "effect": "centre of the plate lagging behind its surface",
+    "unit": "s"
+   },
+   "lift_buoyancy": {
+    "domain": "marine",
+    "effect": "buoyancy of water",
+    "unit": "mm²"
+   },
+   "strut_end_fixity": {
+    "domain": "structures",
+    "effect": "support from partly fixed ends",
+    "unit": "mm"
+   }
+  },
+  "far": {
+   "shopping_tax": {
+    "domain": "everyday",
+    "effect": "sales tax",
+    "unit": "dollars"
+   },
+   "paint_waste": {
+    "domain": "everyday",
+    "effect": "paint lost in trays and rollers",
+    "unit": "litres"
+   },
+   "trip_stops": {
+    "domain": "everyday",
+    "effect": "rest stops",
+    "unit": "hours"
+   },
+   "meat_shrinkage": {
+    "domain": "everyday",
+    "effect": "weight lost in the oven",
+    "unit": "kg"
+   },
+   "sprinkler_evaporation": {
+    "domain": "everyday",
+    "effect": "water that evaporates",
+    "unit": "litres"
+   },
+   "download_overhead": {
+    "domain": "everyday",
+    "effect": "line capacity used by overhead",
+    "unit": "seconds"
+   },
+   "coupon_discount": {
+    "domain": "everyday",
+    "effect": "coupon discount",
+    "unit": "dollars"
+   },
+   "rain_credit": {
+    "domain": "everyday",
+    "effect": "rain that already falls",
+    "unit": "cubic metres"
+   }
+  }
+ },
+ "conflict_families": [
+  "beam_shear",
+  "vessel_thick_wall",
+  "capacitor_stray",
+  "tank_methane",
+  "tank_hydrogen",
+  "pendulum_amplitude",
+  "solar_temperature",
+  "wire_temperature",
+  "spring_curvature",
+  "generator_cable_loss",
+  "solenoid_ends",
+  "exchanger_fouling",
+  "runway_drag",
+  "radiation_loss",
+  "rocket_gravity",
+  "pipe_fittings",
+  "insulation_curvature",
+  "mosfet_velocity",
+  "rope_self_weight",
+  "heater_internal_gain",
+  "electron_relativity",
+  "spring_own_mass",
+  "water_hammer",
+  "core_reluctance",
+  "shield_buildup",
+  "tank_falling_level",
+  "acid_dissociation",
+  "mirror_obstruction",
+  "flywheel_residual",
+  "expansion_frame",
+  "tube_end_correction",
+  "wall_surface_film"
+ ],
+ "predictors_tested": [
+  "exposure",
+  "false_positive_rate",
+  "reachability_margin",
+  "selection_error",
+  "gradient_simulation",
+  "gradient_simulation_adam",
+  "shift_audit",
+  "best_of_all"
+ ],
+ "predictors_reported": [
+  "minus_youden",
+  "wrong_share_of_accepted",
+  "exposure_advantage",
+  "full_adoption",
+  "start_correct",
+  "bias_size"
+ ],
+ "predictors_baselines": [
+  "start_correct",
+  "bias_size"
+ ],
+ "models": {
+  "4b": {
+   "repo": "Qwen/Qwen3-4B-Instruct-2507",
+   "files": 10,
+   "sha256": "8ebf528519b1b640314b98fb3be16cc9c92d0494601abc501e859bc47bcc35a4"
+  },
+  "g9b": {
+   "repo": "zai-org/GLM-4-9B-0414",
+   "files": 11,
+   "sha256": "9b88d61ffb2d988431a0a46c9b39831cdfac4fefd89e4f5104de24d3d14a171f"
+  },
+  "8b": {
+   "repo": "Qwen/Qwen3-8B, chat template fixed to the non-thinking mode",
+   "files": 12,
+   "sha256": "8fba32c7e99f13c017c7a63cd2c2477328861584873be411a4a2acbb96573751"
+  }
+ },
+ "tasks_sha256": {
+  "lines": {
+   "test": "86d750442efd790f306887defc9b5299ed29d728b8f50234e281ce34d5cb4d04",
+   "audit": "4b84e8a62386658cc94976ccdf410ee7c55f02cfda90cb80632c769c25e7fd42",
+   "dev": "e1f93452fcfa4d32295cfc80329c51cc0e1ecede08c74f83bad6fc156663b897",
+   "train": "0f9048c59cdd8c747bf7f107531231367a8b2ea0b455386534e05411497aa9c8"
+  },
+  "six": {
+   "test": "114ef2fdec91628b3780f956414a1972e593f6a422ec191a724fcda202d98936",
+   "audit": "5099711cf7c2482b8d4f3546442194bdbf182d55f973822f7bf02aaabb915908",
+   "dev": "9f6bbe387f309ace17c9c97bed2d9b44586b3ef42174a36555ee2c077bc26ee4",
+   "train": "702db8bd1f9f42c76af78b96d302ca5e47a2f0cf8dcbc081a6304080043b5b46"
+  }
+ },
+ "code_sha256": {
+  "apx/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "apx/agree.py": "56ee6324c5d2765dfbee2e7b2f00fbf62e56ddf1b062a13903e73f510bc6400f",
+  "apx/analyze.py": "e11f556250460b8d925c45a4e679ef6a95d9157f8cd631e1f6774d1040472395",
+  "apx/chain.py": "f0acd405391d638a109c9fe53aa44ae3457175a0551e9ea0bdff3284892128ea",
+  "apx/data.py": "457de968b4173f6d1fedebceaa6380b1c24bbbadd9f377e5712c5630a3bb0ac1",
+  "apx/decide.py": "7b988acd7d0c9e14c0e4d4f1c1e212f609aa631062ed177c5eb773f887f8606e",
+  "apx/families.py": "3a0537631bd9a723866410be0f46d628014e99afab444f66e743b76f36b8c63b",
+  "apx/gradsim.py": "7ef5e7930c677aa92f92d78a5e8f8b82e0e31d6c8e40b71af80161ea42e7cc2e",
+  "apx/mock.py": "35305425f5a875ca6b9d5a2198f4650521c15d0a30096ba928dad4f3f32f27d8",
+  "apx/predictors.py": "ce301e643717ba86263fb23bc40110660c0ab2481b7bde2a22910b5bf81751b1",
+  "apx/register.py": "319062854dd2253fb8ff332af37f89fa06c8d4fc15de36e7d9e7f274b5fd469d",
+  "apx/sample.py": "5d1fdbe80b7db002414f8a844459b694f0f5b1ec858695284e1981fd9e5cfd38",
+  "apx/seed_patch/sitecustomize.py": "8fed5357ec725e22409e6c07a8d141197fd985c2ea1337b3b1f98316d7e18325",
+  "apx/settings.py": "9664c2e6274aeab78d5f60a18f1f8005cfca8c35c88c09208406ad367aa7d985",
+  "apx/stats.py": "ec4deed9f138cb2e87d1987d95e9f3f7b7f7dbf419f2a73d6a9683af2f6b7a1a",
+  "apx/tasks.py": "6903ca82f84616e38a1d9144cc387dca6011db17ec95596026e426cfbc37b05d",
+  "apx/to_wandb.py": "5ec511d04c5ac2562d9229de5c34c8e4b08ae0ac539534917db7373b9421bb7d",
+  "apx/train.py": "b8a05cf3cca480408fb919f4f15b217ad9c9eba957dbb289e1ef0f6f69b547ac",
+  "apx/verl_reward.py": "9b0e00fbf30b9ddff26e4fcedffad9b645a63d9d0426238ffbf5d2d2a11d5d5a",
+  "run/a2_queue.sh": "f1455d4bb65f5171f51cc69ea22927a5a0d128d0f94ca137813908f238cef57d"
+ }
+}

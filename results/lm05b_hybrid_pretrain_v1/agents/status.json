@@ -1,0 +1,99 @@
+{
+ "time": "2026-12-25 14:59:20",
+ "gpus": [
+  {
+   "index": 0,
+   "util": 0.0,
+   "mem_used_mb": 0.0,
+   "mem_total_mb": 81920.0,
+   "temp_c": 32.0,
+   "power_w": 44.14
+  },
+  {
+   "index": 1,
+   "util": 0.0,
+   "mem_used_mb": 0.0,
+   "mem_total_mb": 81920.0,
+   "temp_c": 34.0,
+   "power_w": 43.45
+  }
+ ],
+ "disk": {
+  "/root/autodl-tmp": {
+   "free_gb": 113.5,
+   "used_pct": 18.7
+  },
+  "/": {
+   "free_gb": 4.0,
+   "used_pct": 87.4
+  }
+ },
+ "jobs": [
+  {
+   "pid": 21455,
+   "cmd": "bash scripts/prepare_data.sh",
+   "age_s": 3302
+  },
+  {
+   "pid": 23736,
+   "cmd": "bash scripts/prepare_data.sh",
+   "age_s": 1801
+  },
+  {
+   "pid": 23739,
+   "cmd": "python -m lm05b.data.fetch prepare --tokenizer /root/autodl-tmp/tokenizer --raw /root/autodl-tmp/raw --workers 4 --tok_threads 2 --batch_bytes 5e9 --hub modelscope --repo HuggingFaceFW/fineweb-edu --p",
+   "age_s": 1826
+  },
+  {
+   "pid": 26434,
+   "cmd": "bash scripts/prepare_data.sh",
+   "age_s": 690
+  },
+  {
+   "pid": 26440,
+   "cmd": "bash scripts/prepare_data.sh",
+   "age_s": 690
+  },
+  {
+   "pid": 26442,
+   "cmd": "python -m lm05b.data.fetch prepare --tokenizer /root/autodl-tmp/tokenizer --raw /root/autodl-tmp/raw --workers 4 --tok_threads 2 --batch_bytes 5e9 --hub modelscope --repo opencsg/Fineweb-Edu-Chinese-V",
+   "age_s": 698
+  }
+ ],
+ "data": [
+  {
+   "dir": "fineweb_edu",
+   "repo": "HuggingFaceFW/fineweb-edu",
+   "files_done": 2,
+   "files_total": 140,
+   "tokens_b": {
+    "fineweb_edu": 1.578,
+    "fineweb_edu_score4": 0.11
+   },
+   "frozen_for_ablation": false,
+   "updated_min_ago": 8.7
+  }
+ ],
+ "train": [],
+ "logs": {
+  "prepare_lane_b.log": [
+   "[fetch] 3_4/000038.parquet: 125 MB in 17s (7.4 MB/s)",
+   "[fetch] 3_4/000039.parquet: 124 MB in 17s (7.4 MB/s)"
+  ],
+  "data_resume.log": [
+   "[fetch] 3_4/000038.parquet: 125 MB in 17s (7.4 MB/s)",
+   "[fetch] 3_4/000039.parquet: 124 MB in 17s (7.4 MB/s)"
+  ],
+  "data_main.log": [
+   "[fetch] batch 0: 2 files, 4.31 GB raw | fineweb_edu 1.58/0.60B | fineweb_edu_score4 0.11/0.12B | 116.7 GB free | 1303s",
+   "[fetch] sample/100BT/000_00002.parquet: 2153 MB in 438s (4.9 MB/s)"
+  ],
+  "prepare_lane_a.log": [
+   "[fetch] batch 0: 2 files, 4.31 GB raw | fineweb_edu 1.58/0.60B | fineweb_edu_score4 0.11/0.12B | 116.7 GB free | 1303s",
+   "[fetch] sample/100BT/000_00002.parquet: 2153 MB in 438s (4.9 MB/s)"
+  ]
+ },
+ "alerts": [],
+ "idle_min": 0,
+ "idle_shutdown_armed": false
+}

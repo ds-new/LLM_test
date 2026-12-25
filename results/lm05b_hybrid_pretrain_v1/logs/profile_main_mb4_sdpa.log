@@ -1,0 +1,36 @@
+nohup: ignoring input
+[model] attention backend sdpa, GDN backend fla
+[profile] main_hybrid: 955 ms per micro-step of 16384 tokens, 17.2k tok/s, MFU 19.6%, peak mem 61.2 GB
+[profile] optimizer step 134 ms
+[profile] GPU kernel time 938 ms in one micro-step
+  attention                     340.0 ms   36.2%
+  matmul                        223.9 ms   23.9%
+  other                         178.1 ms   19.0%
+  triton (inductor fused)       138.3 ms   14.7%
+  gdn (fla)                      58.0 ms    6.2%
+[profile] top kernels:
+     294.1 ms  x6     fmha_cutlassB_bf16_aligned_128x64_k65536_sm80(PyTorchMemEffAttention::AttentionBackwardKernel<cutlass::arch::S
+      45.9 ms  x6     fmha_cutlassF_bf16_aligned_32x128_gmem_sm80(PyTorchMemEffAttention::AttentionKernel<cutlass::bfloat16_t, cutla
+      44.8 ms  x66    ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_32x5_tn
+      40.5 ms  x60    ampere_bf16_s16816gemm_bf16_128x256_ldg8_f2f_stages_64x3_nt
+      37.6 ms  x64    ampere_bf16_s16816gemm_bf16_128x256_ldg8_f2f_stages_64x3_tn
+      36.5 ms  x48    ampere_bf16_s16816gemm_bf16_128x256_ldg8_f2f_stages_64x3_nn
+      32.2 ms  x152   void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float
+      29.6 ms  x18    triton_poi_fused__to_copy_add_cat_fill_mul_select_sigmoid_slice_sub_view_3
+      28.0 ms  x112   void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >
+      28.0 ms  x56    ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_64x3_nt
+      21.3 ms  x18    chunk_gated_delta_rule_bwd_kernel_wy_dqkg
+      18.6 ms  x47    void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{la
+      17.9 ms  x60    ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_32x5_nn
+      17.2 ms  x6     void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<flo
+      15.3 ms  x18    triton_poi_fused__to_copy__unsafe_view_add_ge_mul_select_silu_slice_unsqueeze_6
+      15.1 ms  x6     void at::native::vectorized_elementwise_kernel<4, at::native::exp_kernel_cuda(at::TensorIteratorBase&)::{lambd
+      14.8 ms  x116   void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::b
+      13.4 ms  x81    void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase
+      12.9 ms  x81    void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::nativ
+      10.2 ms  x18    triton_poi_fused__to_copy_add_constant_pad_nd_mul_slice_backward_8
+      10.1 ms  x36    chunk_gated_delta_rule_fwd_kernel_h_blockdim64
+       8.0 ms  x2     ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_64x3_nn
+       7.7 ms  x18    triton_red_fused_add_cat_fill_mul_sigmoid_sub_sum_view_9
+       7.6 ms  x54    triton_red_fused_sum_7
+       7.5 ms  x18    chunk_gated_delta_rule_bwd_kernel_dhu_blockdim64

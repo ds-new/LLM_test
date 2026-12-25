@@ -1,0 +1,61 @@
+{
+ "vocab": {
+  "lm05b_64k": 65536,
+  "qwen3_151k": 151669
+ },
+ "sources": {
+  "zh_fineweb_edu": {
+   "file": "opencsg__Fineweb-Edu-Chinese-V2.1/3_4/000023.parquet",
+   "docs": 2000,
+   "bytes": 11838541,
+   "lm05b_64k": {
+    "tokens": 2346719,
+    "bytes_per_token": 5.0447
+   },
+   "qwen3_151k": {
+    "tokens": 2727260,
+    "bytes_per_token": 4.3408
+   }
+  },
+  "code_web": {
+   "file": "OpenCoder-LLM__opc-fineweb-code-corpus/data/train-00002-of-00510.parquet",
+   "docs": 2000,
+   "bytes": 4468985,
+   "lm05b_64k": {
+    "tokens": 1055389,
+    "bytes_per_token": 4.2344
+   },
+   "qwen3_151k": {
+    "tokens": 991006,
+    "bytes_per_token": 4.5095
+   }
+  },
+  "math": {
+   "file": "HuggingFaceTB__finemath/finemath-3plus/train-00000-of-00128.parquet",
+   "docs": 2000,
+   "bytes": 13735381,
+   "lm05b_64k": {
+    "tokens": 5415036,
+    "bytes_per_token": 2.5365
+   },
+   "qwen3_151k": {
+    "tokens": 5334987,
+    "bytes_per_token": 2.5746
+   }
+  },
+  "zh_wiki": {
+   "file": "wikimedia__wikipedia/20231101.zh/train-00001-of-00006.parquet",
+   "docs": 2000,
+   "bytes": 2213913,
+   "lm05b_64k": {
+    "tokens": 565805,
+    "bytes_per_token": 3.9129
+   },
+   "qwen3_151k": {
+    "tokens": 650273,
+    "bytes_per_token": 3.4046
+   }
+  }
+ },
+ "note": "Documents: the first 2000 of the last file of each source at audit time (as fertility.json). en_fineweb_edu is missing: its audit file (000_00000) and the next one had already been consumed by the data pass when this comparison ran; English is still to be compared."
+}

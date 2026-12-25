@@ -1,0 +1,16 @@
+# Ablation data: the stage-1 mixture read through meta_abl.json, the shard lists frozen after the first data pass
+# (PRESET=abl bash scripts/prepare_data.sh). Every ablation run sees the same tokens even while later passes keep
+# adding shards to the same directories.
+tokenizer: /root/autodl-tmp/tokenizer
+sources:
+  - {name: en_web_edu, path: /root/autodl-tmp/data/tok/fineweb_edu/meta_abl.json,    weight: 0.42}
+  - {name: zh_web_edu, path: /root/autodl-tmp/data/tok/zh_fineweb_edu/meta_abl.json, weight: 0.25}
+  - {name: code,       path: /root/autodl-tmp/data/tok/code/meta_abl.json,           weight: 0.15}
+  - {name: math,       path: /root/autodl-tmp/data/tok/finemath/meta_abl.json,       weight: 0.10}
+  - {name: wiki,       path: /root/autodl-tmp/data/tok/wiki/meta_abl.json,           weight: 0.08}
+val:
+  - {name: en_web,  path: /root/autodl-tmp/data/tok/fineweb_edu/meta_abl.json}
+  - {name: zh_web,  path: /root/autodl-tmp/data/tok/zh_fineweb_edu/meta_abl.json}
+  - {name: code,    path: /root/autodl-tmp/data/tok/code/meta_abl.json}
+  - {name: math,    path: /root/autodl-tmp/data/tok/finemath/meta_abl.json}
+  - {name: wiki,    path: /root/autodl-tmp/data/tok/wiki/meta_abl.json}

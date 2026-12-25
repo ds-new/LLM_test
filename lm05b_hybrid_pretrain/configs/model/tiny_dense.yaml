@@ -1,0 +1,11 @@
+name: tiny_dense
+vocab_size: 65536
+d_model: 512
+n_layers: 8
+layer_pattern: A
+n_heads: 4
+n_kv_heads: 2
+head_dim: 256
+d_ff: 1792
+max_seq_len: 4096
+sep_token_id: 0

@@ -1,0 +1,7 @@
+[fetch] HuggingFaceFW/fineweb-edu (modelscope) ['sample/100BT']: 140 files; target 0.60B tokens; slice fineweb_edu_score4 (int_score >= 4) 0.12B
+[fetch] sample/100BT/000_00001.parquet: 2153 MB in 380s (5.7 MB/s)
+[prepare] 1/2 files, 0.792B tokens, 797s
+[prepare] 2/2 files, 1.584B tokens, 800s
+[prepare] 1/1 files, 0.110B tokens, 122s
+[fetch] batch 0: 2 files, 4.31 GB raw | fineweb_edu 1.58/0.60B | fineweb_edu_score4 0.11/0.12B | 116.7 GB free | 1303s
+[fetch] sample/100BT/000_00002.parquet: 2153 MB in 438s (4.9 MB/s)

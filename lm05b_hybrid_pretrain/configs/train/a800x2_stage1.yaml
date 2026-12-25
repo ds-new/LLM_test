@@ -1,0 +1,39 @@
+# 2 x A800-80G, ~60 GB free data disk: stage 1 (warmup + stable) of a 30B-token WSD run = 24B tokens at peak LR.
+#   NGPU=2 bash scripts/run_train.sh configs/model/main_hybrid.yaml configs/train/a800x2_stage1.yaml configs/data/stage1_mix.yaml
+# Data: PRESET=lean60 bash scripts/prepare_data.sh (12B unique stage-1 tokens, so each source is seen about twice).
+# Disk (117 GB free after the 2026-12-25 cleanup): the newest 2 checkpoints are full (~4.5 GB, resumable); the third
+# and the 5k-step milestones keep weights only (~2.1 GB, for averaging and evaluation): ~24 GB at the peak.
+# 20B-token variant: train_tokens 16000000000 here, 4000000000 in the anneal, init_from step_00015259.
+run_name: a800x2_s1
+out_dir: /root/autodl-tmp/runs
+seed: 1234
+seq_len: 4096
+micro_batch_size: 8            # per GPU. Bench 2026-12-25 with the fla short conv: mb 8 = 1965 ms/step, 38.1% MFU, 67.4 GB
+                               # peak; mb 4 = 2023 ms, 37.0%, 40.3 GB. Back to 4 if real data peaks above ~74 GB.
+global_batch_tokens: 1048576   # unchanged from the 8-GPU plan: 2 GPUs x 8 x 4096 x 16 accumulation steps
+train_tokens: 24000000000      # 22,889 steps; ~4.2 days at the measured 38% MFU (66.6k tokens/s on 2 GPUs)
+optim:
+  lr: 2.0e-3                   # take the winner of the proxy sweep (plan section 8)
+  weight_decay: 0.1
+  muon_rms: 0.2
+  muon_split: head
+  normuon: true
+  cautious_wd: true
+  adam_beta2: 0.95
+  grad_clip: 1.0
+  zclip: true
+schedule:
+  warmup_steps: 1000
+  decay_steps: 0               # stable phase only: the anneal branches from the last checkpoint
+z_loss: 0.0
+compile: true
+log_interval: 10
+eval_interval: 1000
+eval_tokens_per_domain: 4194304
+diag_interval: 1000
+ckpt_interval: 1000            # ~4.2 h of training between checkpoints
+keep_last_ckpts: 3             # rollback points for a loss spike
+keep_every_ckpt: 5000          # milestones 5k / 10k / 15k / 20k
+ckpt_keep_optim: 2             # only the newest 2 keep optim.pt (resumable)
+wandb_project: lm05b
+wandb_mode: auto               # online when WANDB_API_KEY / ~/.netrc exists, offline otherwise

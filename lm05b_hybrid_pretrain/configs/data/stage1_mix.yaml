@@ -1,0 +1,14 @@
+# Stage-1 mixture by token share. Paths are outputs of lm05b.data.prepare (see scripts/prepare_data.sh).
+tokenizer: /root/autodl-tmp/tokenizer
+sources:
+  - {name: en_web_edu, path: /root/autodl-tmp/data/tok/fineweb_edu, weight: 0.42}
+  - {name: zh_web_edu, path: /root/autodl-tmp/data/tok/zh_fineweb_edu, weight: 0.25}
+  - {name: code,       path: /root/autodl-tmp/data/tok/code,           weight: 0.15}
+  - {name: math,       path: /root/autodl-tmp/data/tok/finemath,       weight: 0.10}
+  - {name: wiki,       path: /root/autodl-tmp/data/tok/wiki,           weight: 0.08}
+val:
+  - {name: en_web,  path: /root/autodl-tmp/data/tok/fineweb_edu}
+  - {name: zh_web,  path: /root/autodl-tmp/data/tok/zh_fineweb_edu}
+  - {name: code,    path: /root/autodl-tmp/data/tok/code}
+  - {name: math,    path: /root/autodl-tmp/data/tok/finemath}
+  - {name: wiki,    path: /root/autodl-tmp/data/tok/wiki}

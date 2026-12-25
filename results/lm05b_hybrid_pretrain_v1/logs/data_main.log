@@ -1,0 +1,118 @@
+nohup: ignoring input
+[data] start 2026-12-25 13:23:41
+[fetch] sample/100BT/000_00000.parquet: 2153 MB in 280s (7.7 MB/s)
+[fetch] downloaded 1 files (2.15 GB) of HuggingFaceFW/fineweb-edu -> /root/autodl-tmp/raw/HuggingFaceFW__fineweb-edu
+[fetch] 3_4/000000.parquet: 124 MB in 17s (7.5 MB/s)
+[fetch] 3_4/000001.parquet: 126 MB in 17s (7.5 MB/s)
+[fetch] 3_4/000002.parquet: 126 MB in 17s (7.5 MB/s)
+[fetch] 3_4/000003.parquet: 124 MB in 17s (7.5 MB/s)
+[fetch] 3_4/000004.parquet: 124 MB in 17s (7.4 MB/s)
+[fetch] 3_4/000005.parquet: 124 MB in 17s (7.5 MB/s)
+[fetch] 3_4/000006.parquet: 125 MB in 17s (7.4 MB/s)
+[fetch] 3_4/000007.parquet: 125 MB in 17s (7.4 MB/s)
+[fetch] 3_4/000008.parquet: 125 MB in 17s (7.5 MB/s)
+[fetch] 3_4/000009.parquet: 125 MB in 17s (7.4 MB/s)
+[fetch] 3_4/000010.parquet: 125 MB in 17s (7.4 MB/s)
+[fetch] 3_4/000011.parquet: 125 MB in 17s (7.4 MB/s)
+[fetch] 3_4/000012.parquet: 126 MB in 17s (7.3 MB/s)
+[fetch] 3_4/000013.parquet: 127 MB in 17s (7.4 MB/s)
+[fetch] 3_4/000014.parquet: 125 MB in 17s (7.4 MB/s)
+[fetch] 3_4/000015.parquet: 123 MB in 17s (7.4 MB/s)
+[fetch] 3_4/000016.parquet: 125 MB in 17s (7.5 MB/s)
+[fetch] 3_4/000017.parquet: 126 MB in 17s (7.5 MB/s)
+[fetch] 3_4/000018.parquet: 125 MB in 17s (7.4 MB/s)
+[fetch] 3_4/000019.parquet: 124 MB in 17s (7.5 MB/s)
+[fetch] 3_4/000020.parquet: 125 MB in 17s (7.5 MB/s)
+[fetch] 3_4/000021.parquet: 125 MB in 17s (7.4 MB/s)
+[fetch] 3_4/000022.parquet: 124 MB in 17s (7.5 MB/s)
+[fetch] 3_4/000023.parquet: 123 MB in 17s (7.4 MB/s)
+[fetch] downloaded 24 files (3.00 GB) of opencsg/Fineweb-Edu-Chinese-V2.1 -> /root/autodl-tmp/raw/opencsg__Fineweb-Edu-Chinese-V2.1
+[fetch] data/train-00000-of-00510.parquet: 291 MB in 62s (4.7 MB/s)
+[fetch] data/train-00001-of-00510.parquet: 289 MB in 46s (6.3 MB/s)
+[fetch] data/train-00002-of-00510.parquet: 290 MB in 53s (5.5 MB/s)
+[fetch] downloaded 3 files (0.87 GB) of OpenCoder-LLM/opc-fineweb-code-corpus -> /root/autodl-tmp/raw/OpenCoder-LLM__opc-fineweb-code-corpus
+[fetch] finemath-3plus/train-00000-of-00128.parquet: 508 MB in 68s (7.5 MB/s)
+[fetch] downloaded 1 files (0.51 GB) of HuggingFaceTB/finemath -> /root/autodl-tmp/raw/HuggingFaceTB__finemath
+[fetch] 20231101.zh/train-00000-of-00006.parquet: 587 MB in 77s (7.6 MB/s)
+[fetch] 20231101.zh/train-00001-of-00006.parquet: 264 MB in 35s (7.6 MB/s)
+[fetch] downloaded 2 files (0.85 GB) of wikimedia/wikipedia -> /root/autodl-tmp/raw/wikimedia__wikipedia
+[data] restart 13:49:23: tokenizer training now multi-threaded
+nohup: ignoring input
+[data] start 2026-12-25 13:49:23
+[fetch] downloaded 1 files (2.15 GB) of HuggingFaceFW/fineweb-edu -> /root/autodl-tmp/raw/HuggingFaceFW__fineweb-edu
+[fetch] downloaded 24 files (3.00 GB) of opencsg/Fineweb-Edu-Chinese-V2.1 -> /root/autodl-tmp/raw/opencsg__Fineweb-Edu-Chinese-V2.1
+[fetch] downloaded 3 files (0.87 GB) of OpenCoder-LLM/opc-fineweb-code-corpus -> /root/autodl-tmp/raw/OpenCoder-LLM__opc-fineweb-code-corpus
+[fetch] downloaded 1 files (0.51 GB) of HuggingFaceTB/finemath -> /root/autodl-tmp/raw/HuggingFaceTB__finemath
+[fetch] downloaded 2 files (0.85 GB) of wikimedia/wikipedia -> /root/autodl-tmp/raw/wikimedia__wikipedia
+
+[data] restart 14:04:02: tokenizer sample 1.5e9 chars, threaded tokenization
+nohup: ignoring input
+[data] start 2026-12-25 14:04:02
+[fetch] downloaded 1 files (2.15 GB) of HuggingFaceFW/fineweb-edu -> /root/autodl-tmp/raw/HuggingFaceFW__fineweb-edu
+[fetch] downloaded 24 files (3.00 GB) of opencsg/Fineweb-Edu-Chinese-V2.1 -> /root/autodl-tmp/raw/opencsg__Fineweb-Edu-Chinese-V2.1
+[fetch] downloaded 3 files (0.87 GB) of OpenCoder-LLM/opc-fineweb-code-corpus -> /root/autodl-tmp/raw/OpenCoder-LLM__opc-fineweb-code-corpus
+[fetch] downloaded 1 files (0.51 GB) of HuggingFaceTB/finemath -> /root/autodl-tmp/raw/HuggingFaceTB__finemath
+[fetch] downloaded 2 files (0.85 GB) of wikimedia/wikipedia -> /root/autodl-tmp/raw/wikimedia__wikipedia
+
+
+
+[tokenizer] /root/autodl-tmp/raw/HuggingFaceFW__fineweb-edu/sample/100BT/*.parquet: sampled 600.0M chars (target 600.0M)
+[tokenizer] /root/autodl-tmp/raw/opencsg__Fineweb-Edu-Chinese-V2.1/3_4/*.parquet: sampled 450.0M chars (target 450.0M)
+[tokenizer] /root/autodl-tmp/raw/OpenCoder-LLM__opc-fineweb-code-corpus/data/*.parquet: sampled 180.0M chars (target 180.0M)
+[tokenizer] /root/autodl-tmp/raw/HuggingFaceTB__finemath/finemath-3plus/*.parquet: sampled 150.0M chars (target 150.0M)
+[tokenizer] /root/autodl-tmp/raw/wikimedia__wikipedia/20231101.zh/*.parquet: sampled 120.0M chars (target 120.0M)
+[fertility] /root/autodl-tmp/raw/HuggingFaceFW__fineweb-edu/sample/100BT/*.parquet: 4.328 bytes/token over 2000 docs
+[fertility] /root/autodl-tmp/raw/opencsg__Fineweb-Edu-Chinese-V2.1/3_4/*.parquet: 5.045 bytes/token over 2000 docs
+[fertility] /root/autodl-tmp/raw/OpenCoder-LLM__opc-fineweb-code-corpus/data/*.parquet: 4.234 bytes/token over 2000 docs
+[fertility] /root/autodl-tmp/raw/HuggingFaceTB__finemath/finemath-3plus/*.parquet: 2.537 bytes/token over 2000 docs
+[fertility] /root/autodl-tmp/raw/wikimedia__wikipedia/20231101.zh/*.parquet: 3.913 bytes/token over 2000 docs
+[tokenizer] saved 65536 tokens to /root/autodl-tmp/tokenizer
+[prepare] 28 cores: 4 workers x 2 tokenizer threads per lane
+[fetch] HuggingFaceFW/fineweb-edu (modelscope) ['sample/100BT']: 140 files; target 0.60B tokens; slice fineweb_edu_score4 (int_score >= 4) 0.12B
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/root/autodl-tmp/lm05b/lm05b/data/fetch.py", line 506, in <module>
+    main()
+  File "/root/autodl-tmp/lm05b/lm05b/data/fetch.py", line 502, in main
+    (cmd_download if args.cmd == "download" else cmd_prepare)(args)
+  File "/root/autodl-tmp/lm05b/lm05b/data/fetch.py", line 394, in cmd_prepare
+    state["files"] = [[rf.path, rf.size] for rf in list_files(args.repo, args.path, args.revision)[args.skip_files:]]
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/autodl-tmp/lm05b/lm05b/data/fetch.py", line 141, in list_files
+    items = _ms_tree(repo, p, revision) if HUB == "modelscope" else _hf_tree(repo, p, revision)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/autodl-tmp/lm05b/lm05b/data/fetch.py", line 108, in _ms_tree
+    d = http_json(f"{MS_ENDPOINT}/api/v1/datasets/{repo}/repo/tree?{q}")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/autodl-tmp/lm05b/lm05b/data/fetch.py", line 99, in http_json
+    return json.loads(r.read().decode("utf-8"))
+                      ^^^^^^^^
+  File "/root/miniconda3/lib/python3.12/http/client.py", line 473, in read
+    return self._read_chunked(amt)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/miniconda3/lib/python3.12/http/client.py", line 595, in _read_chunked
+    while (chunk_left := self._get_chunk_left()) is not None:
+                         ^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/miniconda3/lib/python3.12/http/client.py", line 579, in _get_chunk_left
+    chunk_left = self._read_next_chunk_size()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/miniconda3/lib/python3.12/http/client.py", line 539, in _read_next_chunk_size
+    line = self.fp.readline(_MAXLINE + 1)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/miniconda3/lib/python3.12/socket.py", line 707, in readinto
+    return self._sock.recv_into(b)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/miniconda3/lib/python3.12/ssl.py", line 1252, in recv_into
+    return self.read(nbytes, buffer)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/miniconda3/lib/python3.12/ssl.py", line 1104, in read
+    return self._sslobj.read(len, buffer)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: The read operation timed out
+[fetch] sample/100BT/000_00001.parquet: 2153 MB in 380s (5.7 MB/s)
+[prepare] 1/2 files, 0.792B tokens, 797s
+[prepare] 2/2 files, 1.584B tokens, 800s
+[prepare] 1/1 files, 0.110B tokens, 122s
+[fetch] batch 0: 2 files, 4.31 GB raw | fineweb_edu 1.58/0.60B | fineweb_edu_score4 0.11/0.12B | 116.7 GB free | 1303s
+[fetch] sample/100BT/000_00002.parquet: 2153 MB in 438s (4.9 MB/s)

@@ -1,0 +1,33 @@
+# 2 x A800-80G, ~60 GB free data disk: stage 2 of the 30B-token run. Branch from the last stage-1 checkpoint and
+# decay LR to 0 over 6B tokens (20% of the run) on the anneal mix.
+#   rm -rf /root/autodl-tmp/runs/a800x2_s1/ckpt/step_00022000     # keep only the branch point (frees ~4.5 GB)
+#   NGPU=2 AUTO_SHUTDOWN=1 bash scripts/run_train.sh configs/model/main_hybrid.yaml configs/train/a800x2_anneal.yaml configs/data/anneal_mix.yaml
+# Disk: the newest checkpoint is full (resumable); the 3 before it keep weights only (2.1 GB each) for
+# tools/avg_ckpt.py. Peak ~20 GB including the stage-1 branch point.
+run_name: a800x2_anneal
+out_dir: /root/autodl-tmp/runs
+init_from: /root/autodl-tmp/runs/a800x2_s1/ckpt/step_00022889   # 24e9 / 1048576 rounded up
+seed: 1234
+seq_len: 4096
+micro_batch_size: 8             # as in stage 1 (67.4 GB peak in the bench; 4 if real data peaks above ~74 GB)
+global_batch_tokens: 1048576
+train_tokens: 6000000000       # 5,723 steps; ~1.0 day at the measured 38% MFU
+optim:
+  lr: 2.0e-3                   # same peak as stage 1
+  weight_decay: 0.1
+schedule:
+  warmup_steps: 0
+  decay_steps: -1              # decay over this whole stage
+  decay_type: 1-sqrt
+  min_lr_ratio: 0.0
+compile: true
+log_interval: 10
+eval_interval: 500
+eval_tokens_per_domain: 4194304
+diag_interval: 1000
+ckpt_interval: 500
+keep_last_ckpts: 4             # average the last 4 with tools/avg_ckpt.py --last 4
+keep_every_ckpt: 0
+ckpt_keep_optim: 1             # only the newest keeps optim.pt
+wandb_project: lm05b
+wandb_mode: auto

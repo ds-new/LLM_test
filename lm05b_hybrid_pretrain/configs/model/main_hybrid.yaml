@@ -1,0 +1,27 @@
+# 0.53B Qwen3.5-style hybrid: 18 Gated DeltaNet + 6 gated full-attention layers (3:1), tied 64K vocab.
+# Exports 1:1 to HF Qwen3_5ForCausalLM (lm05b.tools.export_hf).
+name: main_hybrid
+vocab_size: 65536
+d_model: 1024
+n_layers: 24
+layer_pattern: GGGA
+n_heads: 8
+n_kv_heads: 2
+head_dim: 256
+attn_gate: elementwise
+qk_norm: true
+rope_theta: 1000000.0
+rope_fraction: 0.25
+gdn_n_heads: 16
+gdn_n_v_heads: 16
+gdn_head_k_dim: 128
+gdn_head_v_dim: 128
+gdn_conv_size: 4
+mlp_type: swiglu
+d_ff: 3072
+norm_eps: 1.0e-6
+tie_embeddings: true
+init_std: 0.02
+out_proj_init: scaled
+max_seq_len: 4096
+sep_token_id: 0

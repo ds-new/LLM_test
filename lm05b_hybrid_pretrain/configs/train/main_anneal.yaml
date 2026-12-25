@@ -1,0 +1,27 @@
+# Stage 2: branch from the stage-1 checkpoint, decay LR to 0 over 10B tokens (20% of the run) on the anneal mix.
+run_name: main_hybrid_anneal
+out_dir: /root/autodl-tmp/runs
+init_from: /root/autodl-tmp/runs/main_hybrid_s1/ckpt/step_00038147   # 40e9 / 1048576 rounded up
+seed: 1234
+seq_len: 4096
+micro_batch_size: 4
+global_batch_tokens: 1048576
+train_tokens: 10000000000
+optim:
+  lr: 2.0e-3
+  weight_decay: 0.1
+schedule:
+  warmup_steps: 0
+  decay_steps: -1              # decay over this whole stage
+  decay_type: 1-sqrt
+  min_lr_ratio: 0.0
+compile: true
+log_interval: 10
+eval_interval: 500
+eval_tokens_per_domain: 4194304
+diag_interval: 1000
+ckpt_interval: 500
+keep_last_ckpts: 12            # last checkpoints feed tools/avg_ckpt.py
+keep_every_ckpt: 0
+wandb_project: lm05b
+wandb_mode: auto

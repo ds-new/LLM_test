@@ -1,0 +1,25 @@
+# Screening run for the ~40M-body model: 1B tokens, 20% cooldown. Use for fast A/B screens and LR sweeps.
+run_name: tiny
+out_dir: /root/autodl-tmp/runs
+seed: 1234
+seq_len: 4096
+micro_batch_size: 16
+global_batch_tokens: 131072
+train_tokens: 1000000000
+optim:
+  lr: 2.0e-3
+  weight_decay: 0.1
+schedule:
+  warmup_steps: 200
+  decay_fraction: 0.2
+  decay_type: 1-sqrt
+compile: true
+log_interval: 10
+eval_interval: 500
+eval_tokens_per_domain: 1048576
+diag_interval: 1000
+ckpt_interval: 1000
+keep_last_ckpts: 1
+keep_every_ckpt: 0
+wandb_project: lm05b-ablations
+wandb_mode: auto

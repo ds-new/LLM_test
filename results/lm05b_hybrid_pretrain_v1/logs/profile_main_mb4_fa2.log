@@ -1,0 +1,50 @@
+nohup: ignoring input
+[model] attention backend flash, GDN backend fla
+[profile] main_hybrid: 566 ms per micro-step of 16384 tokens, 28.9k tok/s, MFU 33.1%, peak mem 54.9 GB
+[profile] optimizer step 137 ms
+[profile] GPU kernel time 553 ms in one micro-step
+  matmul                        233.5 ms   42.2%
+  triton (inductor fused)       139.3 ms   25.2%
+  other                          96.7 ms   17.5%
+  gdn (fla)                      83.5 ms   15.1%
+[profile] top kernels:
+      45.6 ms  x66    ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_32x5_tn
+      43.0 ms  x60    ampere_bf16_s16816gemm_bf16_128x256_ldg8_f2f_stages_64x3_nt
+      38.9 ms  x48    ampere_bf16_s16816gemm_bf16_128x256_ldg8_f2f_stages_64x3_nn
+      38.3 ms  x64    ampere_bf16_s16816gemm_bf16_128x256_ldg8_f2f_stages_64x3_tn
+      29.6 ms  x18    triton_poi_fused__to_copy_add_cat_fill_mul_select_sigmoid_slice_sub_view_3
+      29.3 ms  x56    ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_64x3_nt
+      22.7 ms  x18    chunk_gated_delta_rule_bwd_kernel_wy_dqkg
+      19.0 ms  x60    ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_32x5_nn
+      17.2 ms  x6     void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<flo
+      15.9 ms  x6     void pytorch_flash::flash_bwd_dq_dk_dv_loop_seqk_parallel_kernel<Flash_bwd_kernel_traits<256, 64, 64, 8, 4, 2,
+      15.6 ms  x18    triton_poi_fused__to_copy__unsafe_view_add_ge_mul_select_silu_slice_unsqueeze_6
+      15.2 ms  x6     void at::native::vectorized_elementwise_kernel<4, at::native::exp_kernel_cuda(at::TensorIteratorBase&)::{lambd
+      12.2 ms  x11    void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{la
+      11.0 ms  x40    void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >
+      10.4 ms  x36    chunk_gated_delta_rule_fwd_kernel_h_blockdim64
+      10.2 ms  x18    triton_poi_fused__to_copy_add_constant_pad_nd_mul_slice_backward_8
+       8.0 ms  x54    void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_
+       8.0 ms  x2     ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_64x3_nn
+       7.8 ms  x18    chunk_gated_delta_rule_bwd_kernel_dhu_blockdim64
+       7.8 ms  x18    triton_red_fused_add_cat_fill_mul_sigmoid_sub_sum_view_9
+       7.7 ms  x54    triton_red_fused_sum_7
+       7.7 ms  x24    triton_poi_fused__unsafe_view_add_cat_fill_mul_sigmoid_silu_split_sub_view_2
+       6.1 ms  x8     void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float
+       6.0 ms  x18    chunk_fwd_kernel_o
+       5.5 ms  x6     void pytorch_flash::flash_fwd_kernel<Flash_fwd_kernel_traits<256, 128, 64, 8, false, false, cutlass::bfloat16_
+       5.4 ms  x18    ampere_bf16_s16816gemm_bf16_256x128_ldg8_f2f_stages_32x3_nn
+       4.9 ms  x9     void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::nativ
+       4.8 ms  x4     void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::func_wrapper_t<float, at::nativ
+       4.6 ms  x9     void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase
+       4.3 ms  x24    triton_poi_fused__unsafe_view_mul_silu_split_3
+       4.3 ms  x36    l2norm_bwd_kernel
+       4.2 ms  x24    triton_per_fused__to_copy_add_div_expand_mul_pow_sum_view_6
+       4.2 ms  x18    triton_poi_fused__unsafe_view_constant_pad_nd_5
+       4.2 ms  x18    triton_poi_fused__unsafe_view_constant_pad_nd_4
+       4.2 ms  x18    triton_poi_fused__unsafe_view_constant_pad_nd_2
+       3.8 ms  x18    chunk_gated_delta_rule_fwd_kernel_inter_solve
+       3.7 ms  x18    chunk_gated_delta_rule_fwd_kernel_wy
+       3.6 ms  x18    triton_per_fused__to_copy_add_div_expand_fill_mul_pow_silu_sub_sum_view_3
+       3.2 ms  x18    chunk_bwd_kernel_dv_local
+       2.9 ms  x24    triton_per_fused_add_div_expand_mul_pow_sum_2

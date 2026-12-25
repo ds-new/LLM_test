@@ -1,0 +1,17 @@
+# Ablation a14: a third of the English web share replaced by FinePhrase rephrasings (table / math / faq /
+# tutorial formats; Niklaus et al. 2026 found structured rephrasings beat curated web at 1.2B / 21B tokens).
+# Prepare with FINEPHRASE=1.0e9 bash scripts/prepare_data.sh (the shards go to data/tok/finephrase).
+tokenizer: /root/autodl-tmp/tokenizer
+sources:
+  - {name: en_web_edu, path: /root/autodl-tmp/data/tok/fineweb_edu,    weight: 0.28}
+  - {name: finephrase, path: /root/autodl-tmp/data/tok/finephrase,     weight: 0.14}
+  - {name: zh_web_edu, path: /root/autodl-tmp/data/tok/zh_fineweb_edu, weight: 0.25}
+  - {name: code,       path: /root/autodl-tmp/data/tok/code,           weight: 0.15}
+  - {name: math,       path: /root/autodl-tmp/data/tok/finemath,       weight: 0.10}
+  - {name: wiki,       path: /root/autodl-tmp/data/tok/wiki,           weight: 0.08}
+val:
+  - {name: en_web,  path: /root/autodl-tmp/data/tok/fineweb_edu}
+  - {name: zh_web,  path: /root/autodl-tmp/data/tok/zh_fineweb_edu}
+  - {name: code,    path: /root/autodl-tmp/data/tok/code}
+  - {name: math,    path: /root/autodl-tmp/data/tok/finemath}
+  - {name: wiki,    path: /root/autodl-tmp/data/tok/wiki}

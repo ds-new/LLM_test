@@ -1,0 +1,18 @@
+# Stage-2 (cooldown) mixture: upweights the highest-quality slices. Sources that share a name with stage 1
+# continue from their stage-1 cursors (no window repeats); the *_hq slices are prepared with --skip_files 1 so
+# validation documents never appear in them.
+tokenizer: /root/autodl-tmp/tokenizer
+sources:
+  - {name: en_web_edu_hq, path: /root/autodl-tmp/data/tok/fineweb_edu_score4,    weight: 0.30}
+  - {name: zh_web_edu_hq, path: /root/autodl-tmp/data/tok/zh_fineweb_edu_score4, weight: 0.22}
+  - {name: code_hq,       path: /root/autodl-tmp/data/tok/code_anneal,           weight: 0.20}
+  - {name: math_hq,       path: /root/autodl-tmp/data/tok/finemath4,             weight: 0.16}
+  - {name: wiki,          path: /root/autodl-tmp/data/tok/wiki,                  weight: 0.12}
+  # optional: <= 5-10% instruction-style text (render chats to plain text before lm05b.data.prepare)
+  # - {name: instruct,    path: /root/autodl-tmp/data/tok/instruct_mix,          weight: 0.05}
+val:
+  - {name: en_web,  path: /root/autodl-tmp/data/tok/fineweb_edu}
+  - {name: zh_web,  path: /root/autodl-tmp/data/tok/zh_fineweb_edu}
+  - {name: code,    path: /root/autodl-tmp/data/tok/code}
+  - {name: math,    path: /root/autodl-tmp/data/tok/finemath}
+  - {name: wiki,    path: /root/autodl-tmp/data/tok/wiki}

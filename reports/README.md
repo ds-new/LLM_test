@@ -9,6 +9,7 @@
 | 03 | [Agentic RL：多轮 Text-to-SQL 三组奖励对照](03_AgenticRL_Text-to-SQL三组奖励对照_实验总结.pdf) | 2026-11-27 | slime 上的多轮工具调用 RL，比较只看结果、密集过程奖励、逐轮进步量三种奖励；归因分析；slime 与 verl 对比 | `agentic_rl_text2sql/`、`results/agentic_rl_text2sql_v1/` |
 | 04 | [Agentic RL v2：隐藏表结构 + 6 个工具 + 调用成本](04_AgenticRL_v2_改造版Text-to-SQL/AGENTIC_RL_V2_报告.md) | 2026-11-30 | 改造后的 Text-to-SQL：表结构要靠工具去查，每次调用记成本，两臂各两个种子；含评测计划、图和画图脚本 | 本目录 `04_AgenticRL_v2_改造版Text-to-SQL/` |
 | 05 | [Agentic RL 路线 ②：FinQA-Open 多工具智能体](05_AgenticRL_路线2_FinQA-Open多工具智能体_实验报告.pdf) | 2026-12-05 起，12-09 收尾（本份导出于 12-09 21:02） | 6 种不同工具的财报问答环境；纯 RL、SFT、SFT 后接 RL 的比较；三种信用分配；两套测试集；遗忘、稳健性、离策略等专题；大 SFT 与留出题 RL；长程任务 ScienceWorld 的五到八轮、虚假失败与中途分支实验、收尾总结 | `agentic_rl_route2_finqa_open/` |
+| 06 | [lm05b：0.5B 混合结构从零预训练——第一阶段报告](../results/lm05b_hybrid_pretrain_v1/REPORT.md) | 2026-12-25（进行中，训练尚未开始） | 2 × A800 上 30B token 计划的第一阶段：吞吐闸门（单卡 MFU 13% → 41%，两卡 38%）、64K 分词器审计与 Qwen3 词表对比、数据管线故障与修复、计划复核；方案原文见 `lm05b_hybrid_pretrain/docs/训练方案.pdf` | `lm05b_hybrid_pretrain/`、`results/lm05b_hybrid_pretrain_v1/` |
 
 说明：
 

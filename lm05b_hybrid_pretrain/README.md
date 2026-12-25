@@ -1,0 +1,181 @@
+# lm05b：0.5B 混合结构（Gated DeltaNet + 门控注意力）从零预训练
+
+用 [pretrain-index](https://github.com/Sudhendra/pretrain-index) 整理的近期预训练技术，从零写了一套 0.5B 语言模型的预训练代码（模型、优化器、数据管线、训练、评估、导出），全部带测试；在 AutoDL 的 2 × A800 上由九个智能体（都由 Claude 担任）协作推进一次 30B token 的训练。
+
+**上传时（2026-12-25 15:00）处于第一阶段，还没有训练结果**：吞吐闸门 G0 已通过（两卡 38% MFU），64K 分词器已训练并审计，消融用的第一遍数据正在准备，tiny 消融会在数据冻结后自动开始。过程、图表和结论见 [results/lm05b_hybrid_pretrain_v1/REPORT.md](../results/lm05b_hybrid_pretrain_v1/REPORT.md)。
+
+| 项目 | 内容 |
+|---|---|
+| 模型 | 527.5M 参数（非嵌入 460.4M），24 层，d=1024，Gated DeltaNet : 门控全注意力 = 3 : 1（Qwen3.5 的层排布），64K 词表，输入输出嵌入共享 |
+| 注意力 | 8 头 × 256，2 个 KV 头，逐元素 sigmoid 输出门，QK-norm，部分 RoPE（0.25） |
+| Gated DeltaNet | 16 头 × 128，短卷积核长 4，q/k L2 归一化，fla 的 Triton 内核 |
+| MLP 与归一化 | SwiGLU 3072，零中心 (1+w) RMSNorm |
+| 优化器 | 矩阵参数用 NorMuon（Polar Express 正交化、按头分块、RMS 匹配 0.2、cautious weight decay），其余用 AdamW；ZClip 自适应梯度裁剪 |
+| 学习率调度 | WSD：warmup 1000 步 → 恒定 → 可从任一检查点分叉的 1−sqrt 退火 |
+| 2 × A800 计划 | 阶段 1 用 24B token（恒定学习率），退火 6B token；全局批 1,048,576 token；实测 38% MFU，约 5.2 天，加消融约 5.7 天 |
+| 导出 | 与 Hugging Face `Qwen3_5ForCausalLM` 一一对应（transformers / vLLM / SGLang 可直接加载） |
+| 测试 | CPU 73 项（含与 HF Qwen3.5 的逐 logit 对齐、文档隔离、断点续训确定性、融合交叉熵），GPU 10 项（fla 内核、FA2 / Flex 注意力、短卷积对参考实现） |
+
+![单卡吞吐优化](../results/lm05b_hybrid_pretrain_v1/figures/fig1_single_gpu_throughput.png)
+
+单卡（A800，micro-batch 4 × 4096 token）上，注意力换成 PyTorch 自带的 FlashAttention-2、q/k 的 L2 归一化并进 fla 内核、交叉熵改为分块融合、短卷积换成 fla 的 `causal_conv1d` 之后，一个 micro-step 从 1445 ms 降到 456 ms，MFU 从 13.0% 升到 41.1%。每个配置测一次，没有误差范围；内核分组的口径见报告。
+
+---
+
+## 目录
+
+- [快速开始](#快速开始)
+- [模型结构](#模型结构)
+- [优化器与训练方案](#优化器与训练方案)
+- [数据与分词器](#数据与分词器)
+- [九个智能体](#九个智能体)
+- [2 × A800 实测](#2--a800-实测)
+- [踩过的坑](#踩过的坑)
+- [仓库结构](#仓库结构)
+
+---
+
+## 快速开始
+
+在 AutoDL 的 A800 实例上（镜像自带 torch 2.9 / CUDA 12.8）：
+
+```bash
+cd lm05b_hybrid_pretrain
+bash scripts/env_setup.sh && source /root/autodl-tmp/lm05b_env.sh   # 数据盘上的 venv：fla 0.6.2、transformers 5
+python -m pytest -q tests/                                         # CPU 73 项；有 GPU 时再跑 10 项内核测试
+python -m torch.distributed.run --standalone --nproc_per_node=2 -m lm05b.tools.bench \
+    --model configs/model/main_hybrid.yaml --micro_bsz 8 --accum 2  # 两卡吞吐基准（随机 token）
+
+PRESET=abl bash scripts/prepare_data.sh      # 训练分词器 + 第一遍数据（约 2B token，冻结为 meta_abl.json）
+STAGE=tiny MAX_PRIO=P1 bash scripts/ablations_parallel.sh   # 每张卡各跑一组 tiny 消融（P0+P1 共 16 组）
+python -m lm05b.tools.summarize_runs --prefix tiny_ --last 3 --baseline tiny_a0_base_s1   # 按各域平均验证 BPB 排名
+
+PRESET=lean60 bash scripts/prepare_data.sh   # 第二遍：15B token，约 30 GB 分片，原始文件按批下载、分词后删除
+NGPU=2 bash scripts/run_train.sh configs/model/main_hybrid.yaml configs/train/a800x2_stage1.yaml configs/data/stage1_mix.yaml
+NGPU=2 AUTO_SHUTDOWN=1 bash scripts/run_train.sh configs/model/main_hybrid.yaml configs/train/a800x2_anneal.yaml configs/data/anneal_mix.yaml
+
+python -m lm05b.tools.avg_ckpt --run /root/autodl-tmp/runs/a800x2_anneal --last 4 --out /root/autodl-tmp/runs/avg4
+python -m lm05b.eval.bpb --ckpt /root/autodl-tmp/runs/avg4 --data configs/data/stage1_mix.yaml
+python -m lm05b.tools.export_hf --ckpt /root/autodl-tmp/runs/avg4 --tokenizer /root/autodl-tmp/tokenizer --out hf_export --verify
+lm_eval --model hf --model_args pretrained=hf_export,dtype=bfloat16 --tasks hellaswag,arc_easy,arc_challenge,piqa,winogrande,cmmlu,ceval-valid
+```
+
+- 启动多卡用 `python -m torch.distributed.run`（`run_train.sh` 就是这样启动的）。AutoDL 镜像里裸的 `torchrun` 是系统脚本，worker 进程看不到 venv，会缺 fla 内核。
+- 配置可以在命令行覆盖：`--set optim.lr=3e-3 max_steps=200`（训练配置）、`--model_set layer_pattern=A d_ff=3584`（模型配置）。
+- 训练从最新的完整检查点自动续训；收到 SIGTERM 时先存检查点再退出。
+- 8 卡、50B token 的完整方案用 `PRESET=full` 和 `configs/train/main_*.yaml`，命令见 [README_en.md](README_en.md)。
+
+## 模型结构
+
+`configs/model/main_hybrid.yaml`：每 4 层为一组，前 3 层是 Gated DeltaNet，第 4 层是带输出门的全注意力（层排布 `GGGA`，共 18 层 GDN、6 层注意力）。
+
+- Gated DeltaNet 的序列混合是线性复杂度的门控增量规则，前面接核长 4 的因果短卷积；训练时调用 flash-linear-attention（fla）的 chunk 内核，CPU 上有逐步递推的精确参考实现，测试逐一对拍。
+- 注意力头维 256，输出乘逐元素 sigmoid 门（Qwen3.5 的门控注意力，用于缓解 attention sink 和激活尖峰）；只对每个头 25% 的维度加 RoPE。
+- 文档之间严格隔离：注意力用 varlen（`cu_seqlens`），GDN 和短卷积在文档边界处重置状态，测试确认跨文档没有信息泄漏。
+- 为消融准备的开关（默认关闭）：`value_residual`、`peri_ln`、`xsa`、`mlp_type: relu2`、`attn_gate: headwise`、`gdn_decay: channel`（Kimi 式按通道衰减，KDA）、`gdn_neg_eigval: true`（β ∈ (0, 2)）。打开后不能再导出为 Qwen3.5，`ModelConfig.hf_compatible()` 会说明原因。
+- 同规模的纯注意力对照：`configs/model/main_dense.yaml`；消融用的小模型：`tiny_*.yaml`、`proxy_*.yaml`。
+
+## 优化器与训练方案
+
+完整理由、预算和消融计划在 [docs/训练方案.pdf](docs/训练方案.pdf)（Word 原件 [docs/训练方案.docx](docs/训练方案.docx)），2025–2026 年结构、优化器与训练方法的综述在 [docs/预训练近期进展综述.md](docs/预训练近期进展综述.md)。
+
+- 优化器：二维权重矩阵用 NorMuon；嵌入、输出头、归一化和标量参数（含 GDN 的标量参数）用 AdamW（β2 = 0.95）。峰值学习率 2e-3，weight decay 0.1；最终值取代理模型扫描的胜者。
+- 梯度：ZClip 按梯度范数的滑动统计自适应裁剪，另有全局 1.0 的上限；损失按 token 求和再归一，梯度累积与单步等价。
+- 调度：WSD。阶段 1 只跑 warmup 和恒定段；退火从阶段 1 的最后一个检查点分叉，在 anneal 数据配比上把学习率降到 0。
+- 精度与编译：bf16 自动混合精度，按层的 `torch.compile`，交叉熵分块融合（前向时一起算出梯度，不存完整 logits）。
+- 2 × A800 的两份配置：`configs/train/a800x2_stage1.yaml`（24B token，22,889 步）和 `a800x2_anneal.yaml`（6B token）。每卡 micro-batch 8、累积 16 步凑成 1M token 的全局批。
+
+## 数据与分词器
+
+数据主要从 ModelScope 下载（实测单实例约 7.4 MB/s），网页代码语料只在 Hugging Face 上，走 hf-mirror。`lm05b/data/fetch.py` 按批处理：下载一批原始文件 → 分词成 uint16 分片 → 删除原始文件 → 达到目标 token 数就停。中断后从 `progress.json` 续跑，下一遍提高目标时不会重复下载。
+
+| 目录 | 来源 | abl（第一遍） | lean60（2 卡方案） |
+|---|---|---|---|
+| fineweb_edu（+ score≥4 切片） | HuggingFaceFW/fineweb-edu，sample/100BT | 0.6B + 0.12B | 5.0B + 0.9B |
+| zh_fineweb_edu、zh_fineweb_edu_score4 | opencsg/Fineweb-Edu-Chinese-V2.1，3_4、4_5 | 0.45B、0.1B | 3.0B、1.0B |
+| code | OpenCoder-LLM/opc-fineweb-code-corpus（hf-mirror） | 0.25B | 1.8B |
+| code_anneal | OpenCoder 退火语料（algorithmic_corpus、synthetic_code_snippet、synthetic_qa） | 0.08B | 0.6B |
+| finemath（+ score≥4 切片） | HuggingFaceTB/finemath，finemath-3plus | 0.2B + 0.04B | 1.2B + 0.5B |
+| wiki | wikimedia/wikipedia，20231101.zh 和 .en | 0.15B | 1.0B |
+| finephrase（可选，消融 a14） | HuggingFaceFW/finephrase | 0.25B | — |
+
+`PRESET=full`（58.5B token）给 8 卡方案用。两条 lane 并行，一条在下载时另一条在分词；某条 lane 失败后可以用 `LANES=a` 或 `LANES=b` 单独重跑。
+
+分词器：字节级 BPE，64K 词表，在 1.5e9 字符的加权样本上训练（英文 40%、中文 30%、代码 12%、数学 10%、中文维基 8%）。审计取每个数据源 2000 篇文档：
+
+| 数据源 | 本项目 64K（bytes/token） | Qwen3 151K（bytes/token） |
+|---|---|---|
+| 中文 FineWeb-Edu | 5.04 | 4.34 |
+| 中文维基 | 3.91 | 3.40 |
+| 网页代码 | 4.23 | 4.51 |
+| FineMath | 2.54 | 2.57 |
+| 英文 FineWeb-Edu | 4.33 | 待测 |
+
+词表不到 Qwen3 的一半，中文反而少用约 15% 的 token，代码多用约 6%。
+
+## 九个智能体
+
+章程在 [agents/AGENTS.md](agents/AGENTS.md)。九个智能体都由 Claude 担任：决策智能体在每次定时检查时依次履行其余八个的职责，判断都由 Claude 做出，不用固定规则代替。
+
+| 智能体 | 职责 |
+|---|---|
+| 决策 | 调度其余智能体，判定闸门 G0–G2，决定启动、停止、回滚、删除、关机；删除用户已有数据、改目标或加预算先问用户 |
+| 环境 | venv 与依赖、缓存目录、GPU 与磁盘健康、测试和吞吐基准 |
+| 数据 | 从 ModelScope 取数、清洗过滤、分词、核对 token 数、冻结消融数据 |
+| 模型框架 | 代码与配置、fla 内核对拍、开关能否导出 |
+| 模型训练 | 消融队列、阶段 1、退火的启动与续训，检查点，wandb |
+| 测试评估 | 各域 BPB、下游基准、检查点平均、导出校验、样例生成 |
+| 结果分析 | 排名、loss 尖峰与梯度诊断、与预期对比 |
+| 建议 | 每次报告给出改进建议 |
+| 整体计划分析 | 每次检查复核方案能否达到目标，调整预算和时间表 |
+
+阶段与闸门：S0 环境（G0：测试全过、主模型 MFU ≥ 30%、峰值显存 < 75 GB）→ S1 第一遍数据与分词器审计 → S2 tiny 消融（G1 定骨干、学习率和开关）→ S3 第二遍数据 → S4 阶段 1 → S5 退火、平均、导出、评测，结束后关机。
+
+运行时：`lm05b/agents/watchdog.py` 每分钟把 GPU、磁盘、任务和日志尾部写进 `status.json`；`pipeline.sh` 是两次检查之间的常备指令（数据冻结后自动开始消融）；每次检查写一份九节的综合报告，决定记在 `decisions.md`。本次运行的这些文件都在 [results/lm05b_hybrid_pretrain_v1/agents/](../results/lm05b_hybrid_pretrain_v1/agents/)。
+
+## 2 × A800 实测
+
+AutoDL，2 × A800 80GB PCIe（无 NVLink），随机 token，每卡每步 65,536 token：
+
+| 配置 | ms/step | token/s/GPU | MFU | 峰值显存 |
+|---|---|---|---|---|
+| FlexAttention，micro 4（最初） | 3338 | 9.8k | 11.2% | 63.4 GB |
+| FA2 + 融合 L2 归一化、CE，micro 4（G0） | 2188 | 30.0k | 34.2% | 51.2 GB |
+| + fla 短卷积，micro 4 | 2023 | 32.4k | 37.0% | 40.3 GB |
+| + fla 短卷积，micro 8（采用） | 1965 | 33.3k | 38.1% | 67.4 GB |
+| 同上 + expandable_segments | 1962 | 33.4k | 38.2% | 67.4 GB |
+
+MFU = token/s × 3.566 GFLOPs/token ÷ 312 TFLOPS。短卷积换内核之前 micro 8 会爆显存。单卡 4 个 micro-step 加优化器约 1957 ms，两卡 2023 ms/step，PCIe 上的梯度同步约占 3%。
+
+## 踩过的坑
+
+- **裸 `torchrun` 用的是系统 Python**：worker 进程看不到 venv 里的 fla，GDN 悄悄退回逐步递推的参考实现并爆显存。改用 `python -m torch.distributed.run`，并让 GPU 上缺 fla 时直接报错。
+- **镜像里的 flash_attn 缺 CUDA 扩展**（`flash_attn_2_cuda` 不存在）：改用 PyTorch 自带的 FA2 varlen 内核（`aten::_flash_attention_forward/backward`），包成和 `flash_attn_varlen_func` 同样的接口。
+- **FlexAttention 在 head_dim 256 下反向很慢**：一个 micro-step 1322 ms 的 GPU 时间里它占 715 ms。
+- **分词器训练吃内存**：BPE 训练要把所有不同的预分词放进内存，中文长串多且大多唯一，3e9 字符的样本超过 188 GB 还在涨，降到 1.5e9（峰值约 117 GB）。
+- **`nproc` 只看 `OMP_NUM_THREADS`**：AutoDL 镜像设为 8，实际 cgroup 配额是 28 核；数据脚本改为读 cgroup 配额。
+- **ModelScope 列目录接口会读超时**：原来只有下载有重试，一次超时就让整条数据 lane 退出。现在列目录按 5/10/20/40/80 秒退避重试，失败的数据源整源重跑。
+- **剖析工具的分组关键字**：FA2 内核名字里的 flash 含有 GDN 的关键字 fla，被算进了 GDN；已改为先判注意力。
+- **abl 预设一批 5 GB 偏大**：第一遍里英文 FineWeb-Edu 一批就超出目标 2.6 倍（多出的 token 会计入下一遍，不浪费，但消融开始得更晚）。
+
+## 仓库结构
+
+```
+lm05b/model/      layers.py（归一化、部分 RoPE、文档掩码、注意力后端、门控注意力、MLP）
+                  gdn.py（Gated DeltaNet / KDA 式通道衰减：fla 内核 + 精确参考实现）、model.py（含分块融合交叉熵）
+lm05b/optim/      normuon.py（NorMuon / Polar Express / 按头分块 / CWD）、build.py（AdamW 分组、WSD、ZClip）
+lm05b/data/       train_tokenizer.py、prepare.py、fetch.py（流式：下载 → 分词 → 删除）、loader.py（确定性、可续的配比采样）、readers.py
+lm05b/train.py    DDP 训练：bf16、按层 torch.compile、token 求和损失、遥测、评估、检查点
+lm05b/eval/       bpb.py、lm_eval_wrapper.py、generate.py
+lm05b/tools/      export_hf.py、avg_ckpt.py、flops.py、bench.py、profile_step.py、summarize_runs.py
+lm05b/agents/     watchdog.py（status.json；可选的空闲关机）
+agents/           AGENTS.md（九智能体章程）、decisions.md（模板）
+configs/          model/（main、proxy、tiny 的 hybrid 与 dense）、train/（a800x2、main、proxy、tiny、长上下文）、data/（配比）
+scripts/          env_setup.sh、setup_autodl.sh、prepare_data.sh、ablations.sh、ablations_parallel.sh、run_train.sh、pack_wandb_offline.sh
+tests/            CPU 73 项 + GPU 10 项
+docs/             训练方案（PDF 与 Word）、预训练近期进展综述
+```
+
+每次训练都记到 wandb（`wandb_mode: auto`：有 `WANDB_API_KEY` 或 `~/.netrc` 时在线，否则离线）。离线记录由 `scripts/pack_wandb_offline.sh` 打包成 `/root/autodl-tmp/wandb_offline_*.tar.gz`，拷到 Mac 的 `~/Downloads` 后执行 `tar xzf wandb_offline_*.tar.gz && wandb sync --project lm05b wandb/offline-run-*`。
+
+模型权重、检查点、分词后的数据和下载的原始数据不随源码发布。

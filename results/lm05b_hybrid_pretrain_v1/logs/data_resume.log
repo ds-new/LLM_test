@@ -1,0 +1,20 @@
+nohup: ignoring input
+- 2026-12-25 14:47:42 数据：lane B 单独重跑（LANES=b）；原第一遍继续跑 lane A
+[prepare] 28 cores: 4 workers x 2 tokenizer threads per lane
+[fetch] opencsg/Fineweb-Edu-Chinese-V2.1 (modelscope) ['3_4']: 9767 files; target 0.45B tokens
+[fetch] 3_4/000024.parquet: 125 MB in 17s (7.5 MB/s)
+[fetch] 3_4/000025.parquet: 124 MB in 17s (7.5 MB/s)
+[fetch] 3_4/000026.parquet: 125 MB in 17s (7.5 MB/s)
+[fetch] 3_4/000027.parquet: 126 MB in 17s (7.4 MB/s)
+[fetch] 3_4/000028.parquet: 126 MB in 17s (7.5 MB/s)
+[fetch] 3_4/000029.parquet: 126 MB in 17s (7.5 MB/s)
+[fetch] 3_4/000030.parquet: 125 MB in 17s (7.4 MB/s)
+[fetch] 3_4/000031.parquet: 123 MB in 17s (7.4 MB/s)
+[fetch] 3_4/000032.parquet: 124 MB in 164s (0.8 MB/s)
+[fetch] 3_4/000033.parquet: 126 MB in 165s (0.8 MB/s)
+[fetch] 3_4/000034.parquet: 125 MB in 17s (7.4 MB/s)
+[fetch] 3_4/000035.parquet: 125 MB in 23s (5.5 MB/s)
+[fetch] 3_4/000036.parquet: 126 MB in 17s (7.5 MB/s)
+[fetch] 3_4/000037.parquet: 125 MB in 17s (7.5 MB/s)
+[fetch] 3_4/000038.parquet: 125 MB in 17s (7.4 MB/s)
+[fetch] 3_4/000039.parquet: 124 MB in 17s (7.4 MB/s)

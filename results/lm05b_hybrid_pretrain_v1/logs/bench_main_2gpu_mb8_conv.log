@@ -1,0 +1,4 @@
+nohup: ignoring input
+[model] attention backend flash, GDN backend fla
+[bench] main_hybrid: 1965 ms/step, 33.3k tok/s/GPU, MFU 38.1%, peak mem 67.4 GB (world=2)
+[rank0]:[W1225 14:33:06.448136622 ProcessGroupNCCL.cpp:1524] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())

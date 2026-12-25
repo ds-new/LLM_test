@@ -1,0 +1,26 @@
+# Optional stage 3: extend context 4K -> 32K on long documents after the anneal (or on the averaged checkpoint).
+# Launch with a larger RoPE base, e.g.  --model_set rope_theta=10000000 max_seq_len=32768
+# and a data config whose sources are long documents (books, repository-level code, long wiki/papers).
+run_name: main_hybrid_long32k
+out_dir: /root/autodl-tmp/runs
+init_from: /root/autodl-tmp/runs/avg6
+reset_optimizer: true          # the averaged checkpoint has no optimizer state
+seed: 1234
+seq_len: 32768
+micro_batch_size: 1
+global_batch_tokens: 1048576
+train_tokens: 2000000000
+optim:
+  lr: 2.0e-4                   # 10% of the stage-1 peak
+schedule:
+  warmup_steps: 100
+  decay_steps: -1
+  decay_type: linear
+activation_checkpointing: true
+log_interval: 10
+eval_interval: 250
+diag_interval: 500
+ckpt_interval: 250
+keep_last_ckpts: 3
+wandb_project: lm05b
+wandb_mode: auto

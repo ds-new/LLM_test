@@ -3,6 +3,10 @@
 # the decisions that change the main run on the proxy (3B tokens). Every run logs to wandb project lm05b-ablations.
 #   STAGE=tiny scripts/ablations.sh            # run the whole tiny queue on all local GPUs
 #   STAGE=tiny MAX_PRIO=P1 scripts/ablations.sh # P0 and P1 only (the 2-GPU plan: P2 runs when there is time)
+# 2026-12-25: P0+P1 trimmed from 16 to 10 runs (user asked to trim; 5 + 5 on two GPUs, about 4 h sooner). Moved to P2:
+# a2_adamw_lr4e-3 and a2_adamw_lr8e-3 (AdamW keeps the 2e-3 point, the same RMS-matched lr as NorMuon), a3_whole_matrix,
+# and the three switches that Qwen3.5 export cannot carry (a4_value_residual, a5_peri_ln, a12_kda), which could not be
+# adopted under the export goal anyway.
 #   STAGE=proxy ONLY=a1_dense DATA=configs/data/stage1_mix.yaml scripts/ablations.sh
 #   python -m lm05b.tools.summarize_runs --prefix tiny_ --last 3 --baseline tiny_a0_base_s1   # compare
 # Tiny runs read the frozen ablation data (configs/data/ablation_mix.yaml). A finished run's checkpoints are deleted
@@ -13,7 +17,8 @@ STAGE=${STAGE:-tiny}
 DATA=${DATA:-configs/data/ablation_mix.yaml}
 DATA_FP=${DATA_FP:-configs/data/ablation_mix_finephrase.yaml}
 MAX_PRIO=${MAX_PRIO:-P2}
-P2_RUNS=" a6_xsa a7_relu2 a8_zloss a9_rope_half a10_wd0.2 a13_neg_eig "
+P2_RUNS=" a2_adamw_lr4e-3 a2_adamw_lr8e-3 a3_whole_matrix a4_value_residual a5_peri_ln a6_xsa a7_relu2 a8_zloss \
+a9_rope_half a10_wd0.2 a12_kda a13_neg_eig "
 if [ "$STAGE" = tiny ]; then MODEL=configs/model/tiny_hybrid.yaml; TRAIN=configs/train/tiny.yaml
 else MODEL=configs/model/proxy_hybrid.yaml; TRAIN=configs/train/proxy.yaml; fi
 DENSE=${MODEL/hybrid/dense}; [ -f "$DENSE" ] || DENSE=$MODEL

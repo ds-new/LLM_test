@@ -20,7 +20,8 @@ validation documents (--val_docs); slices skip that file so validation text neve
 
 Hubs: --hub hf uses $HF_ENDPOINT (for example https://hf-mirror.com); --hub modelscope uses www.modelscope.cn,
 which mirrors most of these datasets under the same repo ids. Files are fetched with parallel HTTP range requests
-(--connections), which matters when a CDN throttles each connection, and verified against the listed size.
+(--connections), which matters when a CDN throttles each connection, and verified against the listed size;
+--parallel_files fetches several files of a batch at once, for a mirror that is slow per file.
 """
 from __future__ import annotations
 
@@ -325,6 +326,19 @@ def download_file(repo: str, rf: RemoteFile, raw: str, revision: str | None = No
     raise RuntimeError("unreachable")
 
 
+def download_batch(repo: str, batch: list[RemoteFile], raw: str, revision: str | None = None,
+                   parallel: int = 1) -> list[str]:
+    """Local paths of a batch's files, in batch order. parallel > 1 fetches that many files at once, which helps
+    when the mirror serves each file slowly whatever the connection count (an uncached file on hf-mirror ran at
+    0.4 MB/s on 2026-12-25 with 8 range connections, then at ~4 MB/s once cached)."""
+    if parallel <= 1 or len(batch) <= 1:
+        return [download_file(repo, rf, raw, revision) for rf in batch]
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(max_workers=min(parallel, len(batch))) as ex:
+        return list(ex.map(lambda rf: download_file(repo, rf, raw, revision), batch))
+
+
 # ---------------------------------------------------------------------------- helpers
 def is_local(path: str, rf: RemoteFile) -> bool:
     return os.path.isfile(path) and (rf.size is None or os.path.getsize(path) == rf.size)
@@ -397,8 +411,7 @@ def free_gb(path: str) -> float:
 def cmd_download(args):
     files = list_files(args.repo, args.path, args.revision)
     batch = take_batch(files, 0, args.max_bytes, args.max_files)
-    for rf in batch:
-        download_file(args.repo, rf, args.raw, args.revision)
+    download_batch(args.repo, batch, args.raw, args.revision, args.parallel_files)
     gb = sum(rf.size or 0 for rf in batch) / 1e9
     print(f"[fetch] downloaded {len(batch)} files ({gb:.2f} GB) of {args.repo} -> {repo_dir(args.raw, args.repo)}")
 
@@ -448,7 +461,7 @@ def cmd_prepare(args):
         if free_gb(args.raw) < need(batch):
             raise SystemExit(f"[fetch] only {free_gb(args.raw):.1f} GB free; the next file needs ~{need(batch):.1f} GB")
         b = state["batches"]
-        local = [download_file(args.repo, rf, args.raw, args.revision) for rf in batch]
+        local = download_batch(args.repo, batch, args.raw, args.revision, args.parallel_files)
         names = [rf.path for rf in batch]
         if b == 0:
             check_columns(local[0], [args.text_field] + [s.score_field for s in slices])
@@ -513,6 +526,8 @@ def main():
         p.add_argument("--hub", choices=("hf", "modelscope"), default=HUB,
                        help="hf = $HF_ENDPOINT (e.g. hf-mirror.com), modelscope = www.modelscope.cn")
         p.add_argument("--connections", type=int, default=CONNECTIONS, help="parallel range requests per file")
+        p.add_argument("--parallel_files", type=int, default=int(os.environ.get("LM05B_PARALLEL_FILES", "1")),
+                       help="files of a batch downloaded at once (each with --connections range requests)")
     d = sub.choices["download"]
     d.add_argument("--max_bytes", type=float, default=2e9)
     d.add_argument("--max_files", type=int, default=100000)

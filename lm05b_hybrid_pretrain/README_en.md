@@ -21,7 +21,7 @@ the training-plan doc that accompanies this repo.
 bash scripts/setup_autodl.sh                 # deps, pytest (CPU + GPU kernel checks), throughput benchmark
 PRESET=full bash scripts/prepare_data.sh     # tokenizer + streamed uint16 shards -> /root/autodl-tmp/data/tok (~117 GB)
 STAGE=tiny bash scripts/ablations.sh         # screening queue (wandb project lm05b-ablations)
-python -m lm05b.tools.summarize_runs --prefix tiny_ --last 3 --baseline tiny_a0_base_s1   # rank on mean val BPB
+python -m lm05b.tools.summarize_runs --prefix tiny_ --seeds tiny_a0_base_s1,tiny_a0_base_s2 --k 3 --floor 0.003   # G1 table
 
 # main run: stage 1 (40B tokens, stable LR) then stage 2 (10B tokens, cooldown on the anneal mix)
 NGPU=8 bash scripts/run_train.sh configs/model/main_hybrid.yaml configs/train/main_stage1.yaml configs/data/stage1_mix.yaml
@@ -37,18 +37,48 @@ lm_eval --model hf --model_args pretrained=hf_export,dtype=bfloat16 --tasks hell
 
 ```bash
 PRESET=lean60 bash scripts/prepare_data.sh   # 15B tokens, ~30 GB of shards; raw files are deleted batch by batch
-NGPU=2 bash scripts/run_train.sh configs/model/main_hybrid.yaml configs/train/a800x2_stage1.yaml configs/data/stage1_mix.yaml
+NGPU=2 bash scripts/launch_stage1.sh         # data gate + 60-step smoke test, then stage 1; marks its last checkpoint KEEP
 rm -rf /root/autodl-tmp/runs/a800x2_s1/ckpt/step_00022000   # keep only the branch point
 NGPU=2 AUTO_SHUTDOWN=1 bash scripts/run_train.sh configs/model/main_hybrid.yaml configs/train/a800x2_anneal.yaml configs/data/anneal_mix.yaml
 python -m lm05b.tools.avg_ckpt --run /root/autodl-tmp/runs/a800x2_anneal --last 4 --out /root/autodl-tmp/runs/avg4
+bash scripts/eval_model.sh ckpt /root/autodl-tmp/runs/avg4 /root/autodl-tmp/eval/lm05b_avg4   # same evaluation as the baseline
 ```
+
+Gates before stage 1 (`scripts/launch_stage1.sh`): `lm05b.tools.check_data` fails when a source of the mix would be
+read more than 2.5 times for the stage's `train_tokens` (a source still downloading looks complete to the loader);
+`scripts/smoke_test.sh` runs the exact configs for 60 steps with evaluation, diagnostics and a checkpoint every 20 steps
+and `lm05b.tools.check_smoke` checks them (two GPU-only bugs on 2026-12-25 would each have stopped stage 1 at its first
+diagnostic step). Continuing later: the KEEP checkpoint keeps its optimizer state and is never pruned; raise
+`train_tokens` in the stage-1 config, rerun with the same `run_name` (it resumes the stable phase from there), then
+branch a new anneal from the new end. More tokens need more unique data (`PRESET=full`, ~2 bytes per token on disk).
+
+## Evaluation for small models
+
+`scripts/eval_model.sh` runs one procedure for an lm05b checkpoint and for a Hugging Face model:
+`lm05b.eval.bpb_text` (bits per byte on the decoded validation text of the five domains, comparable across tokenizers)
+and `lm05b.eval.lm_eval_wrapper` (cloze-style suite through lm-evaluation-harness, MMLU in its continuation form, with
+the DataDecide proxies of `lm05b/eval/proxy_metrics.py`: answer likelihoods normalized per character, which predict
+which pretraining setup wins better than accuracy does at small scale, plus gold-answer BPB). lm_eval lives in a
+separate venv (`envs/lm05b_eval`, which reads the training venv's packages through a .pth file), so the training
+environment is never changed. Same-compute baseline: `scripts/eval_baseline_pythia.sh` scores Pythia-410M at step14000
+(29.4B tokens, lm05b's 30B), step19000 (39.8B, about the same 6ND compute) and step143000 (final).
+Through hf-mirror, the Hub's listing API is rate-limited (HTTP 429), which stalls MMLU's 57 subject configs:
+`python -m lm05b.eval.task_data` downloads MMLU's three parquet files by resolve URL into `/root/autodl-tmp/eval_data`,
+which `eval_model.sh` then reads in place of the Hub; with every dataset cached, `EVAL_OFFLINE=1` makes no Hub calls.
+The eval venv also carries brotli 1.2 (httpx2 needs it to decode brotli-encoded downloads; the image has 1.0.9).
+`bpb_text` keeps the first 32 KB of each validation document (`--max_doc_bytes`, default 32768; `EVAL_MAX_DOC_BYTES`
+in `eval_model.sh`): otherwise three degenerate documents (two huge numbers written out in digits and a repetitive
+solutions manual) make up about 70% of the math domain's tokens. Hugging Face models run in the dtype they were saved
+in (`--dtype auto`; `EVAL_DTYPE` in `eval_model.sh`), so Pythia runs in fp16, as it was trained: in bf16 its LAMBADA
+accuracy drops from 0.517 to 0.474 in the official lm-eval CLI. lm05b checkpoints run in bf16.
 
 Disk: ~30 GB of shards. Stage 1 keeps the newest 3 checkpoints (the newest 2 with optimizer state, ~4.5 GB each)
 and weights-only milestones every 5000 steps (~2.1 GB each), ~24 GB at the peak; the anneal keeps its newest full
 checkpoint and 3 weights-only ones for averaging (`ckpt_keep_optim: 1`). `lm05b.data.fetch` refuses a batch that would leave less than 5 GB free.
 
 Overrides: `--set optim.lr=3e-3 max_steps=200` (train config) and `--model_set layer_pattern=A d_ff=3584`
-(model config). Runs resume automatically from the newest complete checkpoint; SIGTERM checkpoints and exits.
+(model config). Numeric strings that YAML 1.1 leaves as text, such as `1e-3`, are read as numbers for numeric fields.
+Runs resume automatically from the newest complete checkpoint; SIGTERM checkpoints and exits.
 
 ## Measured on 2 x A800 80GB PCIe (AutoDL, 2026-12-25)
 
@@ -85,13 +115,16 @@ lm05b/optim/      normuon.py (NorMuon / Polar Express / per-head / CWD), build.p
 lm05b/data/       train_tokenizer.py, prepare.py, fetch.py (stream HF repos: download -> tokenize -> delete),
                   loader.py (deterministic resumable mixture), readers.py
 lm05b/train.py    DDP trainer: bf16, regional torch.compile, token-sum loss, telemetry, eval, checkpoints
-lm05b/eval/       bpb.py, lm_eval_wrapper.py (native checkpoints), generate.py
-lm05b/tools/      export_hf.py, avg_ckpt.py, flops.py, bench.py, profile_step.py, summarize_runs.py
+lm05b/eval/       bpb.py, bpb_text.py (any tokenizer), lm_eval_wrapper.py (lm05b and HF models), proxy_metrics.py,
+                  generate.py
+lm05b/tools/      export_hf.py, avg_ckpt.py, flops.py, bench.py, profile_step.py, summarize_runs.py (G1 table),
+                  check_data.py, check_smoke.py, keep_ckpt.py
 lm05b/agents/     watchdog.py (status.json for the agent loop; opt-in idle shutdown)
 agents/           AGENTS.md (the nine-agent charter), decisions.md
-tests/            73 CPU tests (HF Qwen3.5 logit equivalence, doc isolation, resume determinism, fused CE, ...)
-                  + 10 GPU tests (fla GDN / KDA vs reference, FA2 / Flex vs SDPA forward and backward, fused CE,
-                  fla short conv vs the masked reference)
+tests/            104 CPU tests + 12 GPU tests (HF Qwen3.5 logit equivalence, doc isolation, resume determinism, fused CE,
+                  text BPB for lm05b and HF models, G1 rule, data gate, smoke check, KEEP retention, ...)
+                  + 12 GPU tests (fla GDN / KDA vs reference, FA2 / Flex vs SDPA forward and backward, fused CE,
+                  fla short conv vs the masked reference, diagnostics under autocast, the 12-head wy_dqkg config)
 ```
 
 Research switches (`value_residual`, `peri_ln`, `xsa`, `mlp_type: relu2`, `attn_gate: headwise`,

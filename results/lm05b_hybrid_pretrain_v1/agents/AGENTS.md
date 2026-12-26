@@ -20,9 +20,18 @@
 
 1. S0 环境：G0 = CPU / GPU 测试全过，主模型 MFU ≥ 30%，峰值显存 < 75 GB。
 2. S1 数据第一遍（`PRESET=abl`）与分词器繁殖度审计，结束时冻结 `meta_abl.json`。
-3. S2 tiny 消融（两卡先跑 P0、P1 共 16 组），G1 定下骨干、学习率和开关。
+3. S2 tiny 消融（两卡先跑 P0、P1 共 10 组；2026-12-25 按用户要求由 16 组精简），G1 定下骨干、学习率和开关。
 4. S3 数据第二遍（`PRESET=lean60`），与 S2 并行。
-5. S4 阶段 1，24B token；需要先腾出磁盘。
-6. S5 退火 6B token、检查点平均、导出 Qwen3.5、下游评测；结束后关机。
+5. S4 阶段 1，24B token，用 `NGPU=2 bash scripts/launch_stage1.sh` 启动：先过数据闸门和 60 步短测，结束时给最后一个检查点打 KEEP。
+6. S5 退火 6B token、检查点平均、导出 Qwen3.5、下游评测（与同算力基线同一套脚本）；结束后关机。
+
+规则（2026-12-25 按用户要求加入）：
+
+- G1：用 `python -m lm05b.tools.summarize_runs --prefix tiny_ --seeds tiny_a0_base_s1,tiny_a0_base_s2 --k 3 --floor 0.003` 出表。比较各组第 7630 步的平均验证 BPB 与两个种子均值之差；差值超过 max(3 × 最终种子差, 0.003) 才算更好或更差，其余算没有明显差别。单个领域的差只作旁证。只采纳不影响 Qwen3.5 导出的改动。
+- 小模型评测以 BPB 和完形（cloze）口径为主：`scripts/eval_model.sh` 跑验证文本 BPB 和完形套件，并给出 DataDecide 的连续指标（按字符归一化的答案概率）与正确答案 BPB。MMLU 用 continuation 形式，字母选择题口径只作参考。
+- 同算力基线：Pythia-410M 的 step14000（29.4B token，同 token 数）、step19000（39.8B，约同 6ND 算力）、step143000（最终），用 `scripts/eval_baseline_pythia.sh`，与 lm05b 同一套脚本。
+- 阶段 1 闸门：每个数据源最多重复 2.5 轮（`lm05b.tools.check_data`）；主配置 60 步短测每 20 步做评测、诊断和检查点（`scripts/smoke_test.sh`，峰值显存 < 75 GB）。
+- 续训：KEEP 检查点不会被清理，也保留 optim.pt。要加 token 时调大阶段 1 配置的 `train_tokens`，用同一 run_name 接着训稳定段，再从新末尾分支退火；数据要相应扩充。
+- 评测环境 `envs/lm05b_eval` 与训练环境分开（经 .pth 复用训练 venv 的包），不在训练 venv 里装评测依赖。
 
 文件：`status.json`（watchdog 每分钟更新）、`status_history.jsonl`、`decisions.md`（决策记录）、`reports/<时间>.md`（每次检查的综合报告，九个智能体各一节）。

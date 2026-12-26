@@ -233,10 +233,15 @@ def attention_core(q: torch.Tensor, k: torch.Tensor, v: torch.Tensor, scale: flo
         fn = _flash_varlen()
         if fn is None:
             raise RuntimeError("attn_backend=flash but flash_attn is not installed")
+        in_dtype = q.dtype
+        if in_dtype not in (torch.float16, torch.bfloat16):
+            # FA2 takes only fp16 / bf16. An fp32 forward outside autocast (diagnostics, lm-eval, generation) runs
+            # attention in bf16 and returns fp32, instead of failing (it crashed every run at its first diagnostics).
+            q, k, v = q.to(torch.bfloat16), k.to(torch.bfloat16), v.to(torch.bfloat16)
         out = fn(q.reshape(B * T, H, D), k.reshape(B * T, Hkv, D), v.reshape(B * T, Hkv, D),
                  docs.cu_seqlens, docs.cu_seqlens, docs.max_seqlen, docs.max_seqlen,
                  dropout_p=0.0, softmax_scale=scale, causal=True)
-        return out.reshape(B, T, H, D)
+        return out.reshape(B, T, H, D).to(in_dtype)
     qt, kt, vt = q.transpose(1, 2), k.transpose(1, 2), v.transpose(1, 2)
     if backend == "flex":
         got = _flex()

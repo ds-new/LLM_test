@@ -199,7 +199,8 @@ def main(argv=None):
             print0("[eval] " + " ".join(f"{k.split('/')[1]}={v:.4f}" for k, v in ev.items() if k.endswith("bpb")))
             t_last, steps_since_log = time.time(), 0
         if tcfg.diag_interval and step % tcfg.diag_interval == 0 and is_main():
-            d = model.run_diagnostics(batch.inputs[0][:1, :1024].to(device))
+            with amp:  # same precision as training: the FlashAttention-2 kernels take only bf16 / fp16
+                d = model.run_diagnostics(batch.inputs[0][:1, :1024].to(device))
             logger.log(d, step)
             t_last, steps_since_log = time.time(), 0
         stop = _STOP["flag"]

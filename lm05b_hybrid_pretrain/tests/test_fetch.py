@@ -109,6 +109,36 @@ def test_interleaves_paths(monkeypatch):
     assert [f.path for f in files] == ["a/0.parquet", "b/0.parquet", "a/1.parquet", "a/2.parquet"]
 
 
+def test_parallel_files_give_the_same_shards(synth, fake_hub, monkeypatch):
+    seq, par = str(fake_hub["tmp"] / "tok_seq"), str(fake_hub["tmp"] / "tok_par")
+    run(monkeypatch, *args(synth, fake_hub, seq, 3e5))
+    run(monkeypatch, *args(synth, fake_hub, par, 3e5), "--parallel_files", "3")
+    a, b = (json.load(open(os.path.join(d, "meta.json"))) for d in (seq, par))
+    assert a["inputs"] == b["inputs"] and a["train_tokens"] == b["train_tokens"]
+
+
+def test_download_batch_runs_files_at_once_in_order(monkeypatch):
+    import threading
+    import time
+
+    live, peak, lock = [0], [0], threading.Lock()
+
+    def slow(repo, rf, raw, revision=None):
+        with lock:
+            live[0] += 1
+            peak[0] = max(peak[0], live[0])
+        time.sleep(0.05)
+        with lock:
+            live[0] -= 1
+        return rf.path
+
+    monkeypatch.setattr(fetch, "download_file", slow)
+    files = [fetch.RemoteFile(f"f{i}", 1) for i in range(6)]
+    assert fetch.download_batch("r", files, "raw", None, parallel=3) == [f.path for f in files]
+    assert peak[0] == 3
+    assert fetch.download_batch("r", files, "raw", None, parallel=1) == [f.path for f in files]
+
+
 def test_take_batch_respects_budget():
     fs = [fetch.RemoteFile(f"{i}", 10) for i in range(5)]
     assert len(fetch.take_batch(fs, 0, 25, 99)) == 2

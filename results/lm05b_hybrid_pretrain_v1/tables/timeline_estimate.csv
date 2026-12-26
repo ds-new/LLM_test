@@ -1,0 +1,6 @@
+phase,start_cst,end_cst_at_71.3k_tok_s,end_cst_at_66.6k_tok_s,hours_at_71.3k
+"tiny ablations P0+P1, 10 runs (2 GPUs)",2026-12-25 16:28,2026-12-25 23:47,2026-12-25 23:47,7.3
+"G1 decision, 60-step smoke test (passed), stage-1 launch",2026-12-25 23:47,2026-12-26 00:22,2026-12-26 00:22,0.6
+"stage 1 (24B tokens, 22889 steps)",2026-12-26 00:22,2026-12-29 22:36,2026-12-30 04:50,94.2
+"anneal (6B tokens, 5722 steps)",2026-12-29 22:46,2026-12-30 22:19,2026-12-31 06:14,23.6
+"checkpoint averaging, Qwen3.5 export, downstream eval",2026-12-30 22:19,2026-12-31 00:19,2026-12-31 08:14,2.0

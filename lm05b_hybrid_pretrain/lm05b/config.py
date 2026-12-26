@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import re
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
@@ -218,6 +219,20 @@ class DataConfig:
 
 
 # ----------------------------------------------------------------------------- loading helpers
+# PyYAML follows YAML 1.1, where a number written without a dot (1e-3, 4e-3) is a string. Read such a string as the
+# number it means wherever the field is not a string (2026-12-25: `--set optim.lr=1e-3` reached the optimizer as
+# "1e-3" and three tiny ablations stopped at start-up).
+_NUMBER = re.compile(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
+
+
+def _as_number(v, current=None, kind: str = ""):
+    if not isinstance(v, str) or isinstance(current, str) or not _NUMBER.fullmatch(v.strip()):
+        return v
+    num = float(v)
+    as_int = ("int" in kind and "float" not in kind) or (isinstance(current, int) and not isinstance(current, bool))
+    return int(num) if as_int and num.is_integer() else num
+
+
 def _from_dict(cls, d: dict[str, Any]):
     if d is None:
         return cls()
@@ -228,6 +243,9 @@ def _from_dict(cls, d: dict[str, Any]):
     kwargs = {}
     for k, v in d.items():
         f = known[k]
+        kind = f.type if isinstance(f.type, str) else getattr(f.type, "__name__", str(f.type))
+        if isinstance(v, str) and ("float" in kind or "int" in kind) and "str" not in kind:
+            v = _as_number(v, kind=kind)
         if f.type in ("OptimConfig", OptimConfig):
             v = _from_dict(OptimConfig, v)
         elif f.type in ("ScheduleConfig", ScheduleConfig):
@@ -272,7 +290,12 @@ def apply_overrides(cfg, overrides: list[str]):
             obj = getattr(obj, p)
         if not hasattr(obj, parts[-1]):
             raise ValueError(f"Unknown override key {key!r}")
-        setattr(obj, parts[-1], yaml.safe_load(val))
+        current = getattr(obj, parts[-1])
+        kind = ""
+        if dataclasses.is_dataclass(obj):
+            ftype = {f.name: f.type for f in dataclasses.fields(obj)}.get(parts[-1], "")
+            kind = ftype if isinstance(ftype, str) else getattr(ftype, "__name__", str(ftype))
+        setattr(obj, parts[-1], _as_number(yaml.safe_load(val), current, kind))
     if isinstance(cfg, ModelConfig):
         cfg.validate()
     return cfg

@@ -57,11 +57,17 @@ def list_checkpoints(run_dir: str) -> list[str]:
     return [p for p in paths if os.path.exists(os.path.join(p, "DONE"))]
 
 
+def is_kept(path: str) -> bool:
+    """A checkpoint with a KEEP file is never pruned and keeps optim.pt (stage-1 branch points, see keep_ckpt)."""
+    return os.path.exists(os.path.join(path, "KEEP"))
+
+
 def save_checkpoint(run_dir: str, step: int, model: LM, optim, loader, zclip, extra: dict,
                     keep_last: int, keep_every: int, keep_optim: int = 0):
     """Rank 0 writes weights / optimizer / data cursors to step_XXXXXXXX/, then a DONE marker (atomic).
     keep_optim > 0 deletes optim.pt from all but the newest `keep_optim` checkpoints: the older ones stay usable
-    for averaging and evaluation (model.pt) at less than half the size, but cannot be resumed from."""
+    for averaging and evaluation (model.pt) at less than half the size, but cannot be resumed from.
+    Checkpoints marked KEEP are left whole by both rules."""
     if not is_main():
         return
     d = os.path.join(ckpt_dir(run_dir), f"step_{step:08d}")
@@ -81,13 +87,13 @@ def save_checkpoint(run_dir: str, step: int, model: LM, optim, loader, zclip, ex
     ckpts = list_checkpoints(run_dir)
     for p in ckpts[:-keep_last] if keep_last > 0 else []:
         s = int(os.path.basename(p).split("_")[1])
-        if keep_every > 0 and s % keep_every == 0:
+        if (keep_every > 0 and s % keep_every == 0) or is_kept(p):
             continue
         shutil.rmtree(p, ignore_errors=True)
     if keep_optim > 0:
         for p in list_checkpoints(run_dir)[:-keep_optim]:
             o = os.path.join(p, "optim.pt")
-            if os.path.exists(o):
+            if os.path.exists(o) and not is_kept(p):
                 os.remove(o)
 
 
@@ -106,6 +112,25 @@ def load_model_from_checkpoint(path: str, map_location="cpu") -> tuple[LM, Model
 
 
 # ============================================================================ logging
+WANDB_BLOCKED = {401, 403, 407, 451}
+
+
+def wandb_reachable(timeout: float = 8.0) -> bool:
+    """Whether the wandb API answers from this machine. Some networks answer api.wandb.ai with 403 (an AutoDL
+    instance did, 2026-12-25); wandb_mode=auto then logs offline from the start instead of failing in wandb.init."""
+    import urllib.error
+    import urllib.request
+
+    base = os.environ.get("WANDB_BASE_URL", "https://api.wandb.ai").rstrip("/")
+    try:
+        with urllib.request.urlopen(urllib.request.Request(base + "/healthz", method="GET"), timeout=timeout):
+            return True
+    except urllib.error.HTTPError as e:  # the server answered: only an access refusal or a server error counts as down
+        return e.code not in WANDB_BLOCKED and e.code < 500
+    except Exception:
+        return False
+
+
 class Logger:
     def __init__(self, run_dir: str, project: str, run_name: str, config: dict, mode: str, entity: Optional[str]):
         self.run_dir = run_dir
@@ -124,8 +149,15 @@ class Logger:
             raise SystemExit("wandb is required for training runs: pip install wandb  (or set wandb_mode=disabled)") from e
         auto = mode == "auto"
         if auto:
-            has_key = bool(os.environ.get("WANDB_API_KEY")) or os.path.exists(os.path.expanduser("~/.netrc"))
-            mode = "online" if has_key else "offline"
+            env_mode = os.environ.get("WANDB_MODE", "").strip().lower()
+            if env_mode in ("online", "offline", "disabled"):
+                mode = env_mode
+            else:
+                has_key = bool(os.environ.get("WANDB_API_KEY")) or os.path.exists(os.path.expanduser("~/.netrc"))
+                mode = "online" if has_key and wandb_reachable() else "offline"
+            if mode == "disabled":
+                print0("[log] wandb disabled by WANDB_MODE; metrics go to metrics.jsonl only")
+                return
         os.environ.setdefault("WANDB_DIR", run_dir)
         rid_file = os.path.join(run_dir, "wandb_run_id.txt")
         rid = open(rid_file).read().strip() if os.path.exists(rid_file) else wandb.util.generate_id()
@@ -140,6 +172,10 @@ class Logger:
             # a network hiccup at start must not kill a multi-day run: log offline, `wandb sync` the run later
             print0(f"[log] wandb online init failed ({e!r}); falling back to offline")
             mode = "offline"
+            try:  # the failed online init keeps the run id registered in the wandb service ("run ID ... is in use")
+                wandb.teardown()
+            except Exception:
+                pass
             self.wandb = wandb.init(project=project, name=run_name, id=rid, resume="allow", config=config,
                                     mode=mode, entity=entity, dir=run_dir)
         print0(f"[log] wandb mode={mode} project={project} run={run_name} id={rid}"

@@ -1,0 +1,313 @@
+checkpoint,tokens_B,dtype,doc_cap,kind,name,metric,value,stderr,run
+step14000,29.4,bf16,none,text_bpb,en_web,bpb,0.9491,,18:09 bf16
+step14000,29.4,bf16,none,text_bpb,zh_web,bpb,1.9102,,18:09 bf16
+step14000,29.4,bf16,none,text_bpb,code,bpb,1.0856,,18:09 bf16
+step14000,29.4,bf16,none,text_bpb,math,bpb,0.7526,,18:09 bf16
+step14000,29.4,bf16,none,text_bpb,wiki,bpb,2.0371,,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,hellaswag,acc,0.2993,0.0046,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,hellaswag,acc_norm,0.337,,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,hellaswag,correct_prob_per_char,0.5167,,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,hellaswag,gold_bpb,0.94,,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,arc_easy,acc,0.4697,0.0102,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,arc_easy,acc_norm,0.4238,,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,arc_easy,correct_prob_per_char,0.3715,,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,arc_easy,gold_bpb,1.1668,,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,arc_challenge,acc,0.1911,0.0115,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,arc_challenge,acc_norm,0.2167,,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,arc_challenge,correct_prob_per_char,0.3838,,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,arc_challenge,gold_bpb,1.1557,,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,piqa,acc,0.6398,0.0112,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,piqa,acc_norm,0.6213,,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,piqa,correct_prob_per_char,0.4307,,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,piqa,gold_bpb,1.0884,,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,winogrande,acc,0.5249,0.014,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,winogrande,correct_prob_per_char,0.4208,,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,winogrande,gold_bpb,1.1552,,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,openbookqa,acc,0.164,0.0166,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,openbookqa,acc_norm,0.296,,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,openbookqa,correct_prob_per_char,0.3086,,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,openbookqa,gold_bpb,1.5225,,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,lambada_openai,acc,0.4085,0.0068,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,lambada_openai,gold_bpb,0.639,,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,social_iqa,acc,0.3715,0.0109,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,social_iqa,correct_prob_per_char,0.3026,,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,social_iqa,gold_bpb,1.5048,,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,boolq,acc,0.5343,0.0087,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,boolq,correct_prob_per_char,0.2987,,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,boolq,gold_bpb,1.284,,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,mmlu_continuation,acc,0.2588,0.0037,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,mmlu_continuation,correct_prob_per_char,0.3931,,18:09 bf16
+step14000,29.4,bf16,n/a,cloze,mmlu_continuation,gold_bpb,1.0187,,18:09 bf16
+step19000,39.8,bf16,none,text_bpb,en_web,bpb,0.936,,18:09 bf16
+step19000,39.8,bf16,none,text_bpb,zh_web,bpb,1.872,,18:09 bf16
+step19000,39.8,bf16,none,text_bpb,code,bpb,1.0734,,18:09 bf16
+step19000,39.8,bf16,none,text_bpb,math,bpb,0.7434,,18:09 bf16
+step19000,39.8,bf16,none,text_bpb,wiki,bpb,1.9952,,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,hellaswag,acc,0.3074,0.0046,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,hellaswag,acc_norm,0.3505,,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,hellaswag,correct_prob_per_char,0.5204,,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,hellaswag,gold_bpb,0.9293,,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,arc_easy,acc,0.4764,0.0102,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,arc_easy,acc_norm,0.4221,,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,arc_easy,correct_prob_per_char,0.374,,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,arc_easy,gold_bpb,1.1551,,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,arc_challenge,acc,0.1869,0.0114,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,arc_challenge,acc_norm,0.2201,,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,arc_challenge,correct_prob_per_char,0.3854,,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,arc_challenge,gold_bpb,1.1446,,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,piqa,acc,0.642,0.0112,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,piqa,acc_norm,0.636,,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,piqa,correct_prob_per_char,0.4311,,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,piqa,gold_bpb,1.0834,,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,winogrande,acc,0.5075,0.0141,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,winogrande,correct_prob_per_char,0.4274,,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,winogrande,gold_bpb,1.1397,,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,openbookqa,acc,0.176,0.017,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,openbookqa,acc_norm,0.284,,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,openbookqa,correct_prob_per_char,0.3072,,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,openbookqa,gold_bpb,1.5368,,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,lambada_openai,acc,0.4493,0.0069,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,lambada_openai,gold_bpb,0.5821,,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,social_iqa,acc,0.3777,0.011,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,social_iqa,correct_prob_per_char,0.3124,,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,social_iqa,gold_bpb,1.4686,,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,boolq,acc,0.5281,0.0087,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,boolq,correct_prob_per_char,0.264,,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,boolq,gold_bpb,1.4229,,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,mmlu_continuation,acc,0.2604,0.0037,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,mmlu_continuation,correct_prob_per_char,0.3954,,18:09 bf16
+step19000,39.8,bf16,n/a,cloze,mmlu_continuation,gold_bpb,1.01,,18:09 bf16
+step143000,300.0,bf16,none,text_bpb,en_web,bpb,0.882,,18:09 bf16
+step143000,300.0,bf16,none,text_bpb,zh_web,bpb,1.685,,18:09 bf16
+step143000,300.0,bf16,none,text_bpb,code,bpb,1.0224,,18:09 bf16
+step143000,300.0,bf16,none,text_bpb,math,bpb,0.7062,,18:09 bf16
+step143000,300.0,bf16,none,text_bpb,wiki,bpb,1.7921,,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,hellaswag,acc,0.3392,0.0047,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,hellaswag,acc_norm,0.4055,,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,hellaswag,correct_prob_per_char,0.5391,,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,hellaswag,gold_bpb,0.8769,,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,arc_easy,acc,0.5248,0.0102,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,arc_easy,acc_norm,0.4613,,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,arc_easy,correct_prob_per_char,0.3942,,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,arc_easy,gold_bpb,1.0794,,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,arc_challenge,acc,0.2176,0.0121,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,arc_challenge,acc_norm,0.25,,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,arc_challenge,correct_prob_per_char,0.4053,,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,arc_challenge,gold_bpb,1.0766,,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,piqa,acc,0.6785,0.0109,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,piqa,acc_norm,0.6708,,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,piqa,correct_prob_per_char,0.4532,,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,piqa,gold_bpb,1.0116,,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,winogrande,acc,0.5233,0.014,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,winogrande,correct_prob_per_char,0.437,,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,winogrande,gold_bpb,1.1086,,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,openbookqa,acc,0.186,0.0174,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,openbookqa,acc_norm,0.304,,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,openbookqa,correct_prob_per_char,0.3197,,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,openbookqa,gold_bpb,1.4782,,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,lambada_openai,acc,0.4791,0.007,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,lambada_openai,gold_bpb,0.5402,,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,social_iqa,acc,0.393,0.0111,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,social_iqa,correct_prob_per_char,0.3043,,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,social_iqa,gold_bpb,1.4963,,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,boolq,acc,0.5933,0.0086,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,boolq,correct_prob_per_char,0.351,,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,boolq,gold_bpb,1.1141,,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,mmlu_continuation,acc,0.276,0.0038,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,mmlu_continuation,correct_prob_per_char,0.4088,,18:09 bf16
+step143000,300.0,bf16,n/a,cloze,mmlu_continuation,gold_bpb,0.9641,,18:09 bf16
+step14000,29.4,fp16,32KB,text_bpb,en_web,bpb,0.9439,,20:12 fp16 + 32KB cap
+step14000,29.4,fp16,32KB,text_bpb,zh_web,bpb,1.903,,20:12 fp16 + 32KB cap
+step14000,29.4,fp16,32KB,text_bpb,code,bpb,1.0725,,20:12 fp16 + 32KB cap
+step14000,29.4,fp16,32KB,text_bpb,math,bpb,0.9848,,20:12 fp16 + 32KB cap
+step14000,29.4,fp16,32KB,text_bpb,wiki,bpb,2.0326,,20:12 fp16 + 32KB cap
+step14000,29.4,fp16,32KB,text_bpb,mean,bpb,1.3874,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,lambada_openai,acc,0.4089,0.0068,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,lambada_openai,perplexity,19.2929,0.6334,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,lambada_openai,gold_bpb,0.6392,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,piqa,acc,0.6393,0.0112,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,piqa,acc_norm,0.6235,0.0113,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,piqa,acc_per_char,0.6235,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,piqa,correct_prob_per_char,0.4307,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,piqa,gold_bpb,1.0884,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,hellaswag,acc,0.2988,0.0046,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,hellaswag,acc_norm,0.3369,0.0047,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,hellaswag,acc_per_char,0.3368,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,hellaswag,correct_prob_per_char,0.5167,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,hellaswag,gold_bpb,0.9401,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,winogrande,acc,0.513,0.014,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,winogrande,acc_per_char,0.513,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,winogrande,correct_prob_per_char,0.4208,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,winogrande,gold_bpb,1.1553,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,arc_easy,acc,0.4697,0.0102,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,arc_easy,acc_norm,0.423,0.0101,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,arc_easy,acc_per_char,0.423,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,arc_easy,correct_prob_per_char,0.3715,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,arc_easy,gold_bpb,1.1668,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,arc_challenge,acc,0.1903,0.0115,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,arc_challenge,acc_norm,0.2201,0.0121,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,arc_challenge,acc_per_char,0.2201,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,arc_challenge,correct_prob_per_char,0.3838,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,arc_challenge,gold_bpb,1.1557,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,openbookqa,acc,0.162,0.0165,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,openbookqa,acc_norm,0.296,0.0204,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,openbookqa,acc_per_char,0.296,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,openbookqa,correct_prob_per_char,0.3085,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,openbookqa,gold_bpb,1.5228,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,social_iqa,acc,0.37,0.0109,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,social_iqa,acc_per_char,0.4104,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,social_iqa,correct_prob_per_char,0.3026,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,social_iqa,gold_bpb,1.5046,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,boolq,acc,0.533,0.0087,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,boolq,acc_per_char,0.618,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,boolq,correct_prob_per_char,0.2997,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,boolq,gold_bpb,1.2805,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,mmlu_continuation,acc,0.2574,0.0037,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,mmlu_continuation,acc_per_char,0.2714,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,mmlu_continuation,correct_prob_per_char,0.393,,20:12 fp16 + 32KB cap
+step14000,29.4,"fp16 weights, bf16 autocast",n/a,cloze,mmlu_continuation,gold_bpb,1.0187,,20:12 fp16 + 32KB cap
+step19000,39.8,fp16,32KB,text_bpb,en_web,bpb,0.9308,,20:12 fp16 + 32KB cap
+step19000,39.8,fp16,32KB,text_bpb,zh_web,bpb,1.8645,,20:12 fp16 + 32KB cap
+step19000,39.8,fp16,32KB,text_bpb,code,bpb,1.0605,,20:12 fp16 + 32KB cap
+step19000,39.8,fp16,32KB,text_bpb,math,bpb,0.971,,20:12 fp16 + 32KB cap
+step19000,39.8,fp16,32KB,text_bpb,wiki,bpb,1.9917,,20:12 fp16 + 32KB cap
+step19000,39.8,fp16,32KB,text_bpb,mean,bpb,1.3637,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,lambada_openai,acc,0.4498,0.0069,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,lambada_openai,perplexity,14.807,0.4881,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,lambada_openai,gold_bpb,0.5821,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,piqa,acc,0.6376,0.0112,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,piqa,acc_norm,0.6349,0.0112,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,piqa,acc_per_char,0.6349,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,piqa,correct_prob_per_char,0.4311,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,piqa,gold_bpb,1.0832,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,hellaswag,acc,0.3067,0.0046,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,hellaswag,acc_norm,0.3509,0.0048,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,hellaswag,acc_per_char,0.3508,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,hellaswag,correct_prob_per_char,0.5204,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,hellaswag,gold_bpb,0.9293,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,winogrande,acc,0.5114,0.014,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,winogrande,acc_per_char,0.5114,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,winogrande,correct_prob_per_char,0.4273,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,winogrande,gold_bpb,1.1398,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,arc_easy,acc,0.4798,0.0103,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,arc_easy,acc_norm,0.423,0.0101,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,arc_easy,acc_per_char,0.423,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,arc_easy,correct_prob_per_char,0.3739,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,arc_easy,gold_bpb,1.1554,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,arc_challenge,acc,0.1886,0.0114,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,arc_challenge,acc_norm,0.2201,0.0121,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,arc_challenge,acc_per_char,0.2201,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,arc_challenge,correct_prob_per_char,0.3854,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,arc_challenge,gold_bpb,1.1447,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,openbookqa,acc,0.174,0.017,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,openbookqa,acc_norm,0.284,0.0202,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,openbookqa,acc_per_char,0.284,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,openbookqa,correct_prob_per_char,0.3072,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,openbookqa,gold_bpb,1.5371,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,social_iqa,acc,0.3767,0.011,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,social_iqa,acc_per_char,0.4166,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,social_iqa,correct_prob_per_char,0.3122,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,social_iqa,gold_bpb,1.4695,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,boolq,acc,0.5287,0.0087,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,boolq,acc_per_char,0.618,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,boolq,correct_prob_per_char,0.2633,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,boolq,gold_bpb,1.4258,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,mmlu_continuation,acc,0.2598,0.0037,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,mmlu_continuation,acc_per_char,0.273,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,mmlu_continuation,correct_prob_per_char,0.3954,,20:12 fp16 + 32KB cap
+step19000,39.8,"fp16 weights, bf16 autocast",n/a,cloze,mmlu_continuation,gold_bpb,1.0101,,20:12 fp16 + 32KB cap
+step143000,300.0,fp16,32KB,text_bpb,en_web,bpb,0.8686,,20:12 fp16 + 32KB cap
+step143000,300.0,fp16,32KB,text_bpb,zh_web,bpb,1.6574,,20:12 fp16 + 32KB cap
+step143000,300.0,fp16,32KB,text_bpb,code,bpb,1.0007,,20:12 fp16 + 32KB cap
+step143000,300.0,fp16,32KB,text_bpb,math,bpb,0.9095,,20:12 fp16 + 32KB cap
+step143000,300.0,fp16,32KB,text_bpb,wiki,bpb,1.773,,20:12 fp16 + 32KB cap
+step143000,300.0,fp16,32KB,text_bpb,mean,bpb,1.2418,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,lambada_openai,acc,0.484,0.007,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,lambada_openai,perplexity,12.188,0.3661,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,lambada_openai,gold_bpb,0.54,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,piqa,acc,0.673,0.0109,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,piqa,acc_norm,0.6746,0.0109,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,piqa,acc_per_char,0.6746,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,piqa,correct_prob_per_char,0.4533,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,piqa,gold_bpb,1.0117,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,hellaswag,acc,0.3384,0.0047,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,hellaswag,acc_norm,0.4048,0.0049,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,hellaswag,acc_per_char,0.4048,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,hellaswag,correct_prob_per_char,0.5392,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,hellaswag,gold_bpb,0.8766,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,winogrande,acc,0.5312,0.014,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,winogrande,acc_per_char,0.5312,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,winogrande,correct_prob_per_char,0.4369,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,winogrande,gold_bpb,1.1083,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,arc_easy,acc,0.5265,0.0102,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,arc_easy,acc_norm,0.4562,0.0102,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,arc_easy,acc_per_char,0.4562,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,arc_easy,correct_prob_per_char,0.3944,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,arc_easy,gold_bpb,1.0792,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,arc_challenge,acc,0.221,0.0121,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,arc_challenge,acc_norm,0.2483,0.0126,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,arc_challenge,acc_per_char,0.2483,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,arc_challenge,correct_prob_per_char,0.4051,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,arc_challenge,gold_bpb,1.0773,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,openbookqa,acc,0.182,0.0173,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,openbookqa,acc_norm,0.298,0.0205,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,openbookqa,acc_per_char,0.298,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,openbookqa,correct_prob_per_char,0.3192,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,openbookqa,gold_bpb,1.4799,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,social_iqa,acc,0.3859,0.011,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,social_iqa,acc_per_char,0.4197,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,social_iqa,correct_prob_per_char,0.3043,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,social_iqa,gold_bpb,1.4965,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,boolq,acc,0.5976,0.0086,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,boolq,acc_per_char,0.6174,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,boolq,correct_prob_per_char,0.3532,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,boolq,gold_bpb,1.1071,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,mmlu_continuation,acc,0.2757,0.0038,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,mmlu_continuation,acc_per_char,0.2881,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,mmlu_continuation,correct_prob_per_char,0.4091,,20:12 fp16 + 32KB cap
+step143000,300.0,"fp16 weights, bf16 autocast",n/a,cloze,mmlu_continuation,gold_bpb,0.9635,,20:12 fp16 + 32KB cap
+step14000,29.4,fp16,n/a,cloze,lambada_openai,acc,0.4099,0.0069,21:22 fp16 no autocast
+step14000,29.4,fp16,n/a,cloze,lambada_openai,perplexity,19.291,0.6331,21:22 fp16 no autocast
+step14000,29.4,fp16,n/a,cloze,piqa,acc,0.6382,0.0112,21:22 fp16 no autocast
+step14000,29.4,fp16,n/a,cloze,piqa,acc_norm,0.623,0.0113,21:22 fp16 no autocast
+step14000,29.4,fp16,n/a,cloze,hellaswag,acc,0.2992,0.0046,21:22 fp16 no autocast
+step14000,29.4,fp16,n/a,cloze,hellaswag,acc_norm,0.3374,0.0047,21:22 fp16 no autocast
+step14000,29.4,fp16,n/a,cloze,winogrande,acc,0.517,0.014,21:22 fp16 no autocast
+step14000,29.4,fp16,n/a,cloze,arc_easy,acc,0.4693,0.0102,21:22 fp16 no autocast
+step14000,29.4,fp16,n/a,cloze,arc_easy,acc_norm,0.423,0.0101,21:22 fp16 no autocast
+step14000,29.4,fp16,n/a,cloze,arc_challenge,acc,0.1911,0.0115,21:22 fp16 no autocast
+step14000,29.4,fp16,n/a,cloze,arc_challenge,acc_norm,0.221,0.0121,21:22 fp16 no autocast
+step14000,29.4,fp16,n/a,cloze,openbookqa,acc,0.16,0.0164,21:22 fp16 no autocast
+step14000,29.4,fp16,n/a,cloze,openbookqa,acc_norm,0.294,0.0204,21:22 fp16 no autocast
+step14000,29.4,fp16,n/a,cloze,social_iqa,acc,0.3705,0.0109,21:22 fp16 no autocast
+step14000,29.4,fp16,n/a,cloze,boolq,acc,0.5385,0.0087,21:22 fp16 no autocast
+step19000,39.8,fp16,n/a,cloze,lambada_openai,acc,0.4524,0.0069,21:22 fp16 no autocast
+step19000,39.8,fp16,n/a,cloze,lambada_openai,perplexity,14.7925,0.4877,21:22 fp16 no autocast
+step19000,39.8,fp16,n/a,cloze,piqa,acc,0.6376,0.0112,21:22 fp16 no autocast
+step19000,39.8,fp16,n/a,cloze,piqa,acc_norm,0.6355,0.0112,21:22 fp16 no autocast
+step19000,39.8,fp16,n/a,cloze,hellaswag,acc,0.3067,0.0046,21:22 fp16 no autocast
+step19000,39.8,fp16,n/a,cloze,hellaswag,acc_norm,0.3509,0.0048,21:22 fp16 no autocast
+step19000,39.8,fp16,n/a,cloze,winogrande,acc,0.5083,0.0141,21:22 fp16 no autocast
+step19000,39.8,fp16,n/a,cloze,arc_easy,acc,0.4777,0.0102,21:22 fp16 no autocast
+step19000,39.8,fp16,n/a,cloze,arc_easy,acc_norm,0.4234,0.0101,21:22 fp16 no autocast
+step19000,39.8,fp16,n/a,cloze,arc_challenge,acc,0.1903,0.0115,21:22 fp16 no autocast
+step19000,39.8,fp16,n/a,cloze,arc_challenge,acc_norm,0.2201,0.0121,21:22 fp16 no autocast
+step19000,39.8,fp16,n/a,cloze,openbookqa,acc,0.174,0.017,21:22 fp16 no autocast
+step19000,39.8,fp16,n/a,cloze,openbookqa,acc_norm,0.284,0.0202,21:22 fp16 no autocast
+step19000,39.8,fp16,n/a,cloze,social_iqa,acc,0.3767,0.011,21:22 fp16 no autocast
+step19000,39.8,fp16,n/a,cloze,boolq,acc,0.5309,0.0087,21:22 fp16 no autocast
+step143000,300.0,fp16,n/a,cloze,lambada_openai,acc,0.5032,0.007,21:22 fp16 no autocast
+step143000,300.0,fp16,n/a,cloze,lambada_openai,perplexity,10.9489,0.3214,21:22 fp16 no autocast
+step143000,300.0,fp16,n/a,cloze,piqa,acc,0.6746,0.0109,21:22 fp16 no autocast
+step143000,300.0,fp16,n/a,cloze,piqa,acc_norm,0.6741,0.0109,21:22 fp16 no autocast
+step143000,300.0,fp16,n/a,cloze,hellaswag,acc,0.3394,0.0047,21:22 fp16 no autocast
+step143000,300.0,fp16,n/a,cloze,hellaswag,acc_norm,0.4059,0.0049,21:22 fp16 no autocast
+step143000,300.0,fp16,n/a,cloze,winogrande,acc,0.5296,0.014,21:22 fp16 no autocast
+step143000,300.0,fp16,n/a,cloze,arc_easy,acc,0.5303,0.0102,21:22 fp16 no autocast
+step143000,300.0,fp16,n/a,cloze,arc_easy,acc_norm,0.4659,0.0102,21:22 fp16 no autocast
+step143000,300.0,fp16,n/a,cloze,arc_challenge,acc,0.2176,0.0121,21:22 fp16 no autocast
+step143000,300.0,fp16,n/a,cloze,arc_challenge,acc_norm,0.2457,0.0126,21:22 fp16 no autocast
+step143000,300.0,fp16,n/a,cloze,openbookqa,acc,0.184,0.0173,21:22 fp16 no autocast
+step143000,300.0,fp16,n/a,cloze,openbookqa,acc_norm,0.294,0.0204,21:22 fp16 no autocast
+step143000,300.0,fp16,n/a,cloze,social_iqa,acc,0.3915,0.011,21:22 fp16 no autocast
+step143000,300.0,fp16,n/a,cloze,boolq,acc,0.608,0.0085,21:22 fp16 no autocast

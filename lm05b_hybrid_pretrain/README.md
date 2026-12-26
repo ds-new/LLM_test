@@ -2,7 +2,7 @@
 
 用 [pretrain-index](https://github.com/Sudhendra/pretrain-index) 整理的近期预训练技术，从零写了一套 0.5B 语言模型的预训练代码（模型、优化器、数据管线、训练、评估、导出），全部带测试；在 AutoDL 的 2 × A800 上由九个智能体（都由 Claude 担任）协作推进一次 30B token 的训练。
 
-**上传时（2026-12-25 15:00）处于第一阶段，还没有训练结果**：吞吐闸门 G0 已通过（两卡 38% MFU），64K 分词器已训练并审计，消融用的第一遍数据正在准备，tiny 消融会在数据冻结后自动开始。过程、图表和结论见 [results/lm05b_hybrid_pretrain_v1/REPORT.md](../results/lm05b_hybrid_pretrain_v1/REPORT.md)。
+**更新于 2026-12-26 01:15，阶段 1 训练中**：10 组 tiny 消融已完成，闸门 G1 保留混合结构、NorMuon、cautious weight decay 和 WSD，峰值学习率改为 4e-3；两卡 60 步短测通过（71.6k tok/s，显存峰值 67.4 GB）。阶段 1（24B token，22,889 步）于 12-26 00:22 启动，12-26 06:31 起英文网页占比从 0.42 提到 0.55（中文网页 0.25 → 0.15、维基 0.08 → 0.05，`configs/data/stage1_mix_en55.yaml`），按实测吞吐约 12-29 22:30 结束，之后是 6B token 退火。同算力门槛：阶段 1 结束时与 Pythia-410M step14000 比，八项完形平均 43.77。过程、图表和结论见 [results/lm05b_hybrid_pretrain_v1/REPORT.md](../results/lm05b_hybrid_pretrain_v1/REPORT.md)。
 
 | 项目 | 内容 |
 |---|---|
@@ -14,7 +14,7 @@
 | 学习率调度 | WSD：warmup 1000 步 → 恒定 → 可从任一检查点分叉的 1−sqrt 退火 |
 | 2 × A800 计划 | 阶段 1 用 24B token（恒定学习率），退火 6B token；全局批 1,048,576 token；实测 38% MFU，约 5.2 天，加消融约 5.7 天 |
 | 导出 | 与 Hugging Face `Qwen3_5ForCausalLM` 一一对应（transformers / vLLM / SGLang 可直接加载） |
-| 测试 | CPU 73 项（含与 HF Qwen3.5 的逐 logit 对齐、文档隔离、断点续训确定性、融合交叉熵），GPU 10 项（fla 内核、FA2 / Flex 注意力、短卷积对参考实现） |
+| 测试 | CPU 104 项（含与 HF Qwen3.5 的逐 logit 对齐、文档隔离、断点续训确定性、融合交叉熵、评测指标与各道闸门），GPU 12 项（fla 内核、FA2 / Flex 注意力、短卷积对参考实现） |
 
 ![单卡吞吐优化](../results/lm05b_hybrid_pretrain_v1/figures/fig1_single_gpu_throughput.png)
 
@@ -42,20 +42,23 @@
 ```bash
 cd lm05b_hybrid_pretrain
 bash scripts/env_setup.sh && source /root/autodl-tmp/lm05b_env.sh   # 数据盘上的 venv：fla 0.6.2、transformers 5
-python -m pytest -q tests/                                         # CPU 73 项；有 GPU 时再跑 10 项内核测试
+python -m pytest -q tests/                                         # CPU 104 项；有 GPU 时再跑 12 项内核测试
 python -m torch.distributed.run --standalone --nproc_per_node=2 -m lm05b.tools.bench \
     --model configs/model/main_hybrid.yaml --micro_bsz 8 --accum 2  # 两卡吞吐基准（随机 token）
 
 PRESET=abl bash scripts/prepare_data.sh      # 训练分词器 + 第一遍数据（约 2B token，冻结为 meta_abl.json）
-STAGE=tiny MAX_PRIO=P1 bash scripts/ablations_parallel.sh   # 每张卡各跑一组 tiny 消融（P0+P1 共 16 组）
-python -m lm05b.tools.summarize_runs --prefix tiny_ --last 3 --baseline tiny_a0_base_s1   # 按各域平均验证 BPB 排名
+STAGE=tiny MAX_PRIO=P1 bash scripts/ablations_parallel.sh   # 每张卡各跑一组 tiny 消融（P0+P1 共 10 组）
+python -m lm05b.tools.summarize_runs --prefix tiny_ --seeds tiny_a0_base_s1,tiny_a0_base_s2 --k 3 --floor 0.003   # G1 表：末步平均 BPB 对两个种子均值，门槛 = max(3 × 种子差, 0.003)
 
 PRESET=lean60 bash scripts/prepare_data.sh   # 第二遍：15B token，约 30 GB 分片，原始文件按批下载、分词后删除
-NGPU=2 bash scripts/run_train.sh configs/model/main_hybrid.yaml configs/train/a800x2_stage1.yaml configs/data/stage1_mix.yaml
+NGPU=2 bash scripts/launch_stage1.sh        # 数据闸门（每个源最多重复 2.5 轮）→ 主配置 60 步短测 → 阶段 1 → 最后的检查点打 KEEP（保留优化器状态，可接着训）
 NGPU=2 AUTO_SHUTDOWN=1 bash scripts/run_train.sh configs/model/main_hybrid.yaml configs/train/a800x2_anneal.yaml configs/data/anneal_mix.yaml
 
 python -m lm05b.tools.avg_ckpt --run /root/autodl-tmp/runs/a800x2_anneal --last 4 --out /root/autodl-tmp/runs/avg4
 python -m lm05b.eval.bpb --ckpt /root/autodl-tmp/runs/avg4 --data configs/data/stage1_mix.yaml
+python -m lm05b.eval.task_data                # MMLU 的 parquet 走直链下载到本地（镜像的列表 API 会 429）
+bash scripts/eval_model.sh ckpt /root/autodl-tmp/runs/avg4 /root/autodl-tmp/eval/lm05b_avg4   # 文本 BPB + 完形套件 + DataDecide 连续指标
+EVAL_GPU=1 bash scripts/eval_baseline_pythia.sh   # 同算力基线：Pythia-410M step14000 / step19000 / step143000，同一套脚本
 python -m lm05b.tools.export_hf --ckpt /root/autodl-tmp/runs/avg4 --tokenizer /root/autodl-tmp/tokenizer --out hf_export --verify
 lm_eval --model hf --model_args pretrained=hf_export,dtype=bfloat16 --tasks hellaswag,arc_easy,arc_challenge,piqa,winogrande,cmmlu,ceval-valid
 ```
@@ -79,7 +82,7 @@ lm_eval --model hf --model_args pretrained=hf_export,dtype=bfloat16 --tasks hell
 
 完整理由、预算和消融计划在 [docs/训练方案.pdf](docs/训练方案.pdf)（Word 原件 [docs/训练方案.docx](docs/训练方案.docx)），2025–2026 年结构、优化器与训练方法的综述在 [docs/预训练近期进展综述.md](docs/预训练近期进展综述.md)。
 
-- 优化器：二维权重矩阵用 NorMuon；嵌入、输出头、归一化和标量参数（含 GDN 的标量参数）用 AdamW（β2 = 0.95）。峰值学习率 2e-3，weight decay 0.1；最终值取代理模型扫描的胜者。
+- 优化器：二维权重矩阵用 NorMuon；嵌入、输出头、归一化和标量参数（含 GDN 的标量参数）用 AdamW（β2 = 0.95）。峰值学习率 4e-3，weight decay 0.1。学习率在闸门 G1（2026-12-26）按 tiny 模型三点扫描定下：1e-3 / 2e-3 / 4e-3 的第 7630 步平均验证 BPB 为 1.2210 / 1.2138 / 1.2088，按方案取最低者；2 × A800 的两份配置已改为 4e-3，`main_*`、`tiny`、`proxy` 配置仍是 2e-3。
 - 梯度：ZClip 按梯度范数的滑动统计自适应裁剪，另有全局 1.0 的上限；损失按 token 求和再归一，梯度累积与单步等价。
 - 调度：WSD。阶段 1 只跑 warmup 和恒定段；退火从阶段 1 的最后一个检查点分叉，在 anneal 数据配比上把学习率降到 0。
 - 精度与编译：bf16 自动混合精度，按层的 `torch.compile`，交叉熵分块融合（前向时一起算出梯度，不存完整 logits）。
@@ -147,6 +150,17 @@ AutoDL，2 × A800 80GB PCIe（无 NVLink），随机 token，每卡每步 65,53
 
 MFU = token/s × 3.566 GFLOPs/token ÷ 312 TFLOPS。短卷积换内核之前 micro 8 会爆显存。单卡 4 个 micro-step 加优化器约 1957 ms，两卡 2023 ms/step，PCIe 上的梯度同步约占 3%。
 
+## 小模型评测与同算力基线
+
+0.5B 这个规模上，MMLU 选择题口径的准确率接近随机、噪声很大，所以评测以 BPB 和完形（cloze）口径为主。`scripts/eval_model.sh` 对 lm05b 检查点和 Hugging Face 模型走同一套流程：
+
+- `lm05b.eval.bpb_text`：把五个域的验证分片解码成文本，按 UTF-8 字节算 BPB，不同分词器之间可以直接比；
+- `lm05b.eval.lm_eval_wrapper`：lm-evaluation-harness 的完形套件（hellaswag、ARC、PIQA、WinoGrande、OpenBookQA、LAMBADA、SocialIQA、BoolQ，MMLU 用 continuation 口径），并按 DataDecide（Magnusson 等，2025）的定义另算连续指标：按字符归一化的正确答案概率、与最强错误答案的差、正确答案的 BPB。小实验里，这些连续指标预测哪种配置在大规模上更好，比准确率更可靠。
+
+同算力基线 `scripts/eval_baseline_pythia.sh` 用同一套脚本测 Pythia-410M 的公开中间检查点：step14000（29.4B token，与本方案 30B 同 token 数）、step19000（39.8B token，按 6ND 约同算力）和 step143000（最终 300B）。注意验证文本 BPB 用的是本方案自己的数据分布，其中中文 Pythia 几乎没学过，比较时以英文、代码、数学和完形任务为准。评测依赖装在单独的 `envs/lm05b_eval` 里，不动训练环境。
+
+两点口径：`bpb_text` 每篇验证文档只取前 32 KB（`--max_doc_bytes`，默认 32768；`eval_model.sh` 里用 `EVAL_MAX_DOC_BYTES` 改），否则数学域里三篇异常文档（两个写成数字的超大数、一份重复的习题答案）会占约 70% 的 token；Hugging Face 模型按保存时的精度运行（`--dtype auto`；`eval_model.sh` 里用 `EVAL_DTYPE` 改），所以 Pythia 用 fp16，与它训练时一致：改用 bf16 时，官方 lm-eval 命令行测得的 LAMBADA 准确率从 0.517 降到 0.474。lm05b 检查点用 bf16。
+
 ## 踩过的坑
 
 - **裸 `torchrun` 用的是系统 Python**：worker 进程看不到 venv 里的 fla，GDN 悄悄退回逐步递推的参考实现并爆显存。改用 `python -m torch.distributed.run`，并让 GPU 上缺 fla 时直接报错。
@@ -157,6 +171,9 @@ MFU = token/s × 3.566 GFLOPs/token ÷ 312 TFLOPS。短卷积换内核之前 mic
 - **ModelScope 列目录接口会读超时**：原来只有下载有重试，一次超时就让整条数据 lane 退出。现在列目录按 5/10/20/40/80 秒退避重试，失败的数据源整源重跑。
 - **剖析工具的分组关键字**：FA2 内核名字里的 flash 含有 GDN 的关键字 fla，被算进了 GDN；已改为先判注意力。
 - **abl 预设一批 5 GB 偏大**：第一遍里英文 FineWeb-Edu 一批就超出目标 2.6 倍（多出的 token 会计入下一遍，不浪费，但消融开始得更晚）。
+- **YAML 1.1 把 `1e-3` 读成字符串**：PyYAML 按 YAML 1.1 解析，没有小数点的科学计数法不算浮点数，`--set optim.lr=1e-3` 这类覆盖成了字符串，三组消融一启动就报 TypeError。现在 `lm05b/config.py` 按字段类型把数字字符串转成数字，测试会逐项检查消融队列里的每个覆盖。
+- **用 bf16 评测 Pythia**：Pythia 是 fp16 训练的，bf16 推理时 LAMBADA 从 0.517 掉到 0.474（官方 lm-eval 命令行复核）。现在 Hugging Face 模型默认按保存时的精度运行。
+- **验证集里的异常文档**：数学验证集前 4.3 MB 中，三篇文档占了约 70% 的 token，文本 BPB 被它们主导。现在每篇只取前 32 KB。
 
 ## 仓库结构
 
@@ -166,13 +183,13 @@ lm05b/model/      layers.py（归一化、部分 RoPE、文档掩码、注意力
 lm05b/optim/      normuon.py（NorMuon / Polar Express / 按头分块 / CWD）、build.py（AdamW 分组、WSD、ZClip）
 lm05b/data/       train_tokenizer.py、prepare.py、fetch.py（流式：下载 → 分词 → 删除）、loader.py（确定性、可续的配比采样）、readers.py
 lm05b/train.py    DDP 训练：bf16、按层 torch.compile、token 求和损失、遥测、评估、检查点
-lm05b/eval/       bpb.py、lm_eval_wrapper.py、generate.py
-lm05b/tools/      export_hf.py、avg_ckpt.py、flops.py、bench.py、profile_step.py、summarize_runs.py
+lm05b/eval/       bpb.py、bpb_text.py、lm_eval_wrapper.py、proxy_metrics.py、task_data.py、generate.py
+lm05b/tools/      export_hf.py、avg_ckpt.py、flops.py、bench.py、profile_step.py、summarize_runs.py、check_data.py、check_smoke.py、keep_ckpt.py
 lm05b/agents/     watchdog.py（status.json；可选的空闲关机）
 agents/           AGENTS.md（九智能体章程）、decisions.md（模板）
 configs/          model/（main、proxy、tiny 的 hybrid 与 dense）、train/（a800x2、main、proxy、tiny、长上下文）、data/（配比）
 scripts/          env_setup.sh、setup_autodl.sh、prepare_data.sh、ablations.sh、ablations_parallel.sh、run_train.sh、pack_wandb_offline.sh
-tests/            CPU 73 项 + GPU 10 项
+tests/            CPU 104 项 + GPU 12 项
 docs/             训练方案（PDF 与 Word）、预训练近期进展综述
 ```
 

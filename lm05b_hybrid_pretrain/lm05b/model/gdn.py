@@ -56,6 +56,53 @@ def _fla_extra(fn) -> dict:
     return extra
 
 
+# fla 0.6.2: chunk_gated_delta_rule_bwd_kernel_wy_dqkg with BK=64, BV=128, 2 warps and 2 stages makes an illegal memory
+# access when the layer has 12 value heads (the proxy), while 8 and 16 heads (tiny, main) run every config. On a new
+# shape the autotuner benchmarks every config, so one bad config kills the run (the proxy bench crashed twice). For head
+# counts other than the validated ones that config is dropped; lm05b_agents/probe_wy_dqkg.py tests a shape config by
+# config. The validated head counts keep the full list, so their cached autotune results stay the same.
+WY_DQKG_VALIDATED_HV = (8, 16)
+WY_DQKG_BAD_CONFIGS = (({"BK": 64, "BV": 128}, 2, 2),)   # (kwargs, num_warps, num_stages)
+
+
+def _autotuner(fn):
+    k = fn
+    for _ in range(6):
+        if k is None:
+            return None
+        if hasattr(k, "configs") and hasattr(k, "keys"):
+            return k
+        k = getattr(k, "fn", None)
+    return None
+
+
+def drop_bad_wy_dqkg_configs(at, bad=WY_DQKG_BAD_CONFIGS) -> int:
+    """Remove the listed configs from an autotuner in place; returns how many were removed."""
+    def is_bad(c):
+        return any(all(c.kwargs.get(a) == b for a, b in kw.items()) and c.num_warps == nw and c.num_stages == ns
+                   for kw, nw, ns in bad)
+    before = len(at.configs)
+    keep = [c for c in at.configs if not is_bad(c)]
+    if keep and len(keep) < before:
+        at.configs = keep
+    return before - len(at.configs)
+
+
+@functools.lru_cache(maxsize=None)
+def avoid_fla_wy_dqkg_fault(hv: int) -> int:
+    if hv in WY_DQKG_VALIDATED_HV:
+        return 0
+    try:
+        from fla.ops.gated_delta_rule import chunk_bwd_wy
+    except Exception:
+        return 0
+    at = _autotuner(getattr(chunk_bwd_wy, "chunk_gated_delta_rule_bwd_kernel_wy_dqkg", None))
+    n = drop_bad_wy_dqkg_configs(at) if at is not None else 0
+    if n:
+        print(f"[gdn] {hv} value heads: dropped {n} fla wy_dqkg autotune config(s) that fault on this shape", flush=True)
+    return n
+
+
 @functools.lru_cache(maxsize=None)
 def _fla_kda_kernel():
     try:
@@ -125,6 +172,7 @@ def gdn_core(q, k, v, g, beta, scale: float, backend: Optional[str] = None) -> t
             got = _fla_kernel()
             if got is None:
                 raise RuntimeError("gdn_backend=fla but flash-linear-attention is not installed (pip install flash-linear-attention)")
+            avoid_fla_wy_dqkg_fault(int(v.shape[2]))
         fn, extra = got
         if not extra.get("use_qk_l2norm_in_kernel"):
             q, k = l2norm(q), l2norm(k)

@@ -79,7 +79,8 @@ if [ ! -f "$TOK/tokenizer.json" ]; then
 fi
 
 # ---- 2. stream each source, two lanes in parallel
-P=(prepare --tokenizer "$TOK" --raw "$RAW" --workers "$W" --tok_threads "$T" --batch_bytes "$BATCH")
+P=(prepare --tokenizer "$TOK" --raw "$RAW" --workers "$W" --tok_threads "$T" --batch_bytes "$BATCH"
+   --parallel_files "${PARALLEL_FILES:-1}")
 echo "[prepare] $NCPU cores: $W workers x $T tokenizer threads per lane"
 lane_a() {   # English web, math, Wikipedia (ModelScope)
   fetch "${P[@]}" "${H[@]}" --repo $FW --path $FW_P --out "$OUT/fineweb_edu" --target_tokens "$EN" \
@@ -91,7 +92,9 @@ lane_a() {   # English web, math, Wikipedia (ModelScope)
 lane_b() {   # Chinese web (ModelScope), web code (HF_ENDPOINT), annealing code (ModelScope)
   fetch "${P[@]}" "${H[@]}" --repo $ZH_R --path 3_4 --out "$OUT/zh_fineweb_edu" --target_tokens "$ZH"
   fetch "${P[@]}" "${H[@]}" --repo $ZH_R --path 4_5 --out "$OUT/zh_fineweb_edu_score4" --target_tokens "$ZH_HQ" --val_docs 0
-  fetch "${P[@]}" "${HF[@]}" --repo $CODE_R --path data --out "$OUT/code" --target_tokens "$CODE"
+  # hf-mirror serves an uncached file slowly (0.4 MB/s on 2026-12-25): fetch 3 code files at once
+  fetch "${P[@]}" "${HF[@]}" --repo $CODE_R --path data --out "$OUT/code" --target_tokens "$CODE" \
+    --parallel_files "${CODE_PARALLEL_FILES:-3}"
   fetch "${P[@]}" "${H[@]}" --repo $ANN_R --path algorithmic_corpus --path synthetic_code_snippet --path synthetic_qa \
     --out "$OUT/code_anneal" --target_tokens "$CODE_HQ" --val_docs 0
   # optional (ablation a14): FinePhrase rephrasings of FineWeb (the source text sits beside them; only the

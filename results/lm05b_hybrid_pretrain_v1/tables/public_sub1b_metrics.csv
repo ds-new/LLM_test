@@ -1,0 +1,139 @@
+model,tokens_B,benchmark,metric,value,protocol,source_doi
+Pythia-410M step14000,29.4,LAMBADA,acc,40.99,GDN 口径：本项目实测：lm-eval 0.4.13，零样本，真正的 fp16（12-26 重测，不套 bf16 autocast），全测试集,本项目
+Pythia-410M step14000,29.4,PIQA,acc,63.82,GDN 口径：本项目实测：lm-eval 0.4.13，零样本，真正的 fp16（12-26 重测，不套 bf16 autocast），全测试集,本项目
+Pythia-410M step14000,29.4,HellaSwag,acc_norm,33.74,GDN 口径：本项目实测：lm-eval 0.4.13，零样本，真正的 fp16（12-26 重测，不套 bf16 autocast），全测试集,本项目
+Pythia-410M step14000,29.4,WinoGrande,acc,51.7,GDN 口径：本项目实测：lm-eval 0.4.13，零样本，真正的 fp16（12-26 重测，不套 bf16 autocast），全测试集,本项目
+Pythia-410M step14000,29.4,ARC-e,acc,46.93,GDN 口径：本项目实测：lm-eval 0.4.13，零样本，真正的 fp16（12-26 重测，不套 bf16 autocast），全测试集,本项目
+Pythia-410M step14000,29.4,ARC-c,acc_norm,22.1,GDN 口径：本项目实测：lm-eval 0.4.13，零样本，真正的 fp16（12-26 重测，不套 bf16 autocast），全测试集,本项目
+Pythia-410M step14000,29.4,SIQA,acc,37.05,GDN 口径：本项目实测：lm-eval 0.4.13，零样本，真正的 fp16（12-26 重测，不套 bf16 autocast），全测试集,本项目
+Pythia-410M step14000,29.4,BoolQ,acc,53.85,GDN 口径：本项目实测：lm-eval 0.4.13，零样本，真正的 fp16（12-26 重测，不套 bf16 autocast），全测试集,本项目
+Pythia-410M step14000,29.4,8-task avg (GDN),mean,43.77,GDN 口径：本项目实测：lm-eval 0.4.13，零样本，真正的 fp16（12-26 重测，不套 bf16 autocast），全测试集,本项目
+Gated DeltaNet 400M,15.0,8-task avg (GDN),mean,47.26,GDN 口径：论文消融表的 Avg-Acc，与主表同一口径,https://doi.org/10.48550/arXiv.2412.06464
+Transformer++ 1.3B,100.0,LAMBADA,acc,42.6,GDN 口径：论文表 3，零样本,https://doi.org/10.48550/arXiv.2412.06464
+Transformer++ 1.3B,100.0,PIQA,acc,70.02,GDN 口径：论文表 3，零样本,https://doi.org/10.48550/arXiv.2412.06464
+Transformer++ 1.3B,100.0,HellaSwag,acc_norm,50.23,GDN 口径：论文表 3，零样本,https://doi.org/10.48550/arXiv.2412.06464
+Transformer++ 1.3B,100.0,WinoGrande,acc,53.51,GDN 口径：论文表 3，零样本,https://doi.org/10.48550/arXiv.2412.06464
+Transformer++ 1.3B,100.0,ARC-e,acc,68.83,GDN 口径：论文表 3，零样本,https://doi.org/10.48550/arXiv.2412.06464
+Transformer++ 1.3B,100.0,ARC-c,acc_norm,35.1,GDN 口径：论文表 3，零样本,https://doi.org/10.48550/arXiv.2412.06464
+Transformer++ 1.3B,100.0,SIQA,acc,40.66,GDN 口径：论文表 3，零样本,https://doi.org/10.48550/arXiv.2412.06464
+Transformer++ 1.3B,100.0,BoolQ,acc,57.09,GDN 口径：论文表 3，零样本,https://doi.org/10.48550/arXiv.2412.06464
+Transformer++ 1.3B,100.0,8-task avg (GDN),mean,52.25,GDN 口径：论文表 3，零样本,https://doi.org/10.48550/arXiv.2412.06464
+Gated DeltaNet 1.3B,100.0,LAMBADA,acc,46.65,GDN 口径：论文表 3，零样本,https://doi.org/10.48550/arXiv.2412.06464
+Gated DeltaNet 1.3B,100.0,PIQA,acc,72.25,GDN 口径：论文表 3，零样本,https://doi.org/10.48550/arXiv.2412.06464
+Gated DeltaNet 1.3B,100.0,HellaSwag,acc_norm,55.76,GDN 口径：论文表 3，零样本,https://doi.org/10.48550/arXiv.2412.06464
+Gated DeltaNet 1.3B,100.0,WinoGrande,acc,57.45,GDN 口径：论文表 3，零样本,https://doi.org/10.48550/arXiv.2412.06464
+Gated DeltaNet 1.3B,100.0,ARC-e,acc,71.21,GDN 口径：论文表 3，零样本,https://doi.org/10.48550/arXiv.2412.06464
+Gated DeltaNet 1.3B,100.0,ARC-c,acc_norm,38.39,GDN 口径：论文表 3，零样本,https://doi.org/10.48550/arXiv.2412.06464
+Gated DeltaNet 1.3B,100.0,SIQA,acc,40.63,GDN 口径：论文表 3，零样本,https://doi.org/10.48550/arXiv.2412.06464
+Gated DeltaNet 1.3B,100.0,BoolQ,acc,60.24,GDN 口径：论文表 3，零样本,https://doi.org/10.48550/arXiv.2412.06464
+Gated DeltaNet 1.3B,100.0,8-task avg (GDN),mean,55.32,GDN 口径：论文表 3，零样本,https://doi.org/10.48550/arXiv.2412.06464
+Gated DeltaNet-H1 1.3B,100.0,LAMBADA,acc,47.73,GDN 口径：论文表 3，零样本,https://doi.org/10.48550/arXiv.2412.06464
+Gated DeltaNet-H1 1.3B,100.0,PIQA,acc,72.57,GDN 口径：论文表 3，零样本,https://doi.org/10.48550/arXiv.2412.06464
+Gated DeltaNet-H1 1.3B,100.0,HellaSwag,acc_norm,56.53,GDN 口径：论文表 3，零样本,https://doi.org/10.48550/arXiv.2412.06464
+Gated DeltaNet-H1 1.3B,100.0,WinoGrande,acc,58.4,GDN 口径：论文表 3，零样本,https://doi.org/10.48550/arXiv.2412.06464
+Gated DeltaNet-H1 1.3B,100.0,ARC-e,acc,71.75,GDN 口径：论文表 3，零样本,https://doi.org/10.48550/arXiv.2412.06464
+Gated DeltaNet-H1 1.3B,100.0,ARC-c,acc_norm,40.1,GDN 口径：论文表 3，零样本,https://doi.org/10.48550/arXiv.2412.06464
+Gated DeltaNet-H1 1.3B,100.0,SIQA,acc,41.4,GDN 口径：论文表 3，零样本,https://doi.org/10.48550/arXiv.2412.06464
+Gated DeltaNet-H1 1.3B,100.0,BoolQ,acc,63.21,GDN 口径：论文表 3，零样本,https://doi.org/10.48550/arXiv.2412.06464
+Gated DeltaNet-H1 1.3B,100.0,8-task avg (GDN),mean,56.4,GDN 口径：论文表 3，零样本,https://doi.org/10.48550/arXiv.2412.06464
+Pythia-410M step14000,29.4,MMLU (continuation),acc,25.74,本项目实测，零样本，fp16,本项目
+Gemma-3-270M,6000.0,ARC-e,acc,57.7,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+Gemma-3-270M,6000.0,ARC-c,acc,31.5,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+Gemma-3-270M,6000.0,BoolQ,acc,56.5,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+Gemma-3-270M,6000.0,PIQA,acc,68.5,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+Gemma-3-270M,6000.0,SIQA,acc,43.1,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+Gemma-3-270M,6000.0,HellaSwag,acc,41.4,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+Gemma-3-270M,6000.0,OBQA,acc,34.6,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+Gemma-3-270M,6000.0,WinoGrande,acc,53.9,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+Gemma-3-270M,6000.0,8-task avg (MobileLLM-R1),score,48.4,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+Gemma-3-270M,6000.0,MMLU 5-shot,score,26.5,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+Gemma-3-270M,6000.0,GSM8K 8-shot,score,1.1,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+Gemma-3-270M,6000.0,HumanEval 0-shot pass@1,score,3.1,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+Gemma-3-270M,6000.0,MBPP 3-shot pass@1,score,2.0,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+Gemma-3-270M,6000.0,MATH500 4-shot,score,0.6,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+SmolLM2-360M,4000.0,ARC-e,acc,67.9,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+SmolLM2-360M,4000.0,ARC-c,acc,42.0,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+SmolLM2-360M,4000.0,BoolQ,acc,63.4,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+SmolLM2-360M,4000.0,PIQA,acc,72.1,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+SmolLM2-360M,4000.0,SIQA,acc,44.7,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+SmolLM2-360M,4000.0,HellaSwag,acc,56.2,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+SmolLM2-360M,4000.0,OBQA,acc,47.4,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+SmolLM2-360M,4000.0,WinoGrande,acc,59.0,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+SmolLM2-360M,4000.0,8-task avg (MobileLLM-R1),score,56.6,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+SmolLM2-360M,4000.0,MMLU 5-shot,score,24.7,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+SmolLM2-360M,4000.0,GSM8K 8-shot,score,5.0,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+SmolLM2-360M,4000.0,HumanEval 0-shot pass@1,score,0.0,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+SmolLM2-360M,4000.0,MBPP 3-shot pass@1,score,19.4,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+SmolLM2-360M,4000.0,MATH500 4-shot,score,1.8,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+MobileLLM-R1-360M,4200.0,ARC-e,acc,59.8,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+MobileLLM-R1-360M,4200.0,ARC-c,acc,36.0,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+MobileLLM-R1-360M,4200.0,BoolQ,acc,65.9,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+MobileLLM-R1-360M,4200.0,PIQA,acc,68.3,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+MobileLLM-R1-360M,4200.0,SIQA,acc,45.0,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+MobileLLM-R1-360M,4200.0,HellaSwag,acc,42.7,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+MobileLLM-R1-360M,4200.0,OBQA,acc,34.4,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+MobileLLM-R1-360M,4200.0,WinoGrande,acc,53.5,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+MobileLLM-R1-360M,4200.0,8-task avg (MobileLLM-R1),score,50.7,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+MobileLLM-R1-360M,4200.0,MMLU 5-shot,score,26.8,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+MobileLLM-R1-360M,4200.0,GSM8K 8-shot,score,39.4,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+MobileLLM-R1-360M,4200.0,HumanEval 0-shot pass@1,score,32.9,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+MobileLLM-R1-360M,4200.0,MBPP 3-shot pass@1,score,20.8,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+MobileLLM-R1-360M,4200.0,MATH500 4-shot,score,13.4,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+Qwen2.5-0.5B,18000.0,ARC-e,acc,63.3,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+Qwen2.5-0.5B,18000.0,ARC-c,acc,36.1,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+Qwen2.5-0.5B,18000.0,BoolQ,acc,56.9,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+Qwen2.5-0.5B,18000.0,PIQA,acc,69.4,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+Qwen2.5-0.5B,18000.0,SIQA,acc,44.6,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+Qwen2.5-0.5B,18000.0,HellaSwag,acc,50.7,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+Qwen2.5-0.5B,18000.0,OBQA,acc,40.7,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+Qwen2.5-0.5B,18000.0,WinoGrande,acc,56.1,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+Qwen2.5-0.5B,18000.0,8-task avg (MobileLLM-R1),score,52.2,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+Qwen2.5-0.5B,18000.0,MMLU 5-shot,score,47.5,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+Qwen2.5-0.5B,18000.0,GSM8K 8-shot,score,41.8,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+Qwen2.5-0.5B,18000.0,HumanEval 0-shot pass@1,score,28.1,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+Qwen2.5-0.5B,18000.0,MBPP 3-shot pass@1,score,29.6,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+Qwen2.5-0.5B,18000.0,MATH500 4-shot,score,14.8,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+Qwen3-0.6B-Base,36000.0,ARC-e,acc,66.2,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+Qwen3-0.6B-Base,36000.0,ARC-c,acc,40.3,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+Qwen3-0.6B-Base,36000.0,BoolQ,acc,69.4,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+Qwen3-0.6B-Base,36000.0,PIQA,acc,69.7,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+Qwen3-0.6B-Base,36000.0,SIQA,acc,45.5,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+Qwen3-0.6B-Base,36000.0,HellaSwag,acc,52.9,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+Qwen3-0.6B-Base,36000.0,OBQA,acc,40.7,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+Qwen3-0.6B-Base,36000.0,WinoGrande,acc,57.9,MobileLLM-R1 重测，零样本,https://doi.org/10.48550/arXiv.2509.24945
+Qwen3-0.6B-Base,36000.0,8-task avg (MobileLLM-R1),score,55.3,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+Qwen3-0.6B-Base,36000.0,MMLU 5-shot,score,52.4,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+Qwen3-0.6B-Base,36000.0,GSM8K 8-shot,score,60.9,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+Qwen3-0.6B-Base,36000.0,HumanEval 0-shot pass@1,score,30.5,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+Qwen3-0.6B-Base,36000.0,MBPP 3-shot pass@1,score,39.0,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+Qwen3-0.6B-Base,36000.0,MATH500 4-shot,score,29.8,MobileLLM-R1 重测,https://doi.org/10.48550/arXiv.2509.24945
+Alfa 1,80.0,MMLU,score,30.9,Alfa 1 报告的评测,https://doi.org/10.48550/arXiv.2612.14880
+Alfa 1,80.0,GSM8K,score,5.4,Alfa 1 报告的评测,https://doi.org/10.48550/arXiv.2612.14880
+Alfa 1,80.0,HumanEval,score,5.5,Alfa 1 报告的评测,https://doi.org/10.48550/arXiv.2612.14880
+Alfa 1,80.0,HellaSwag,score,34.0,Alfa 1 报告的评测,https://doi.org/10.48550/arXiv.2612.14880
+Pythia-410M,300.0,MMLU,score,29.5,Alfa 1 报告的评测,https://doi.org/10.48550/arXiv.2612.14880
+Pythia-410M,300.0,GSM8K,score,1.9,Alfa 1 报告的评测,https://doi.org/10.48550/arXiv.2612.14880
+Pythia-410M,300.0,HumanEval,score,1.2,Alfa 1 报告的评测,https://doi.org/10.48550/arXiv.2612.14880
+Pythia-410M,300.0,HellaSwag,score,39.5,Alfa 1 报告的评测,https://doi.org/10.48550/arXiv.2612.14880
+Qwen1.5-0.5B,3000.0,MMLU,score,31.4,Alfa 1 报告的评测,https://doi.org/10.48550/arXiv.2612.14880
+Qwen1.5-0.5B,3000.0,GSM8K,score,17.9,Alfa 1 报告的评测,https://doi.org/10.48550/arXiv.2612.14880
+Qwen1.5-0.5B,3000.0,HumanEval,score,12.2,Alfa 1 报告的评测,https://doi.org/10.48550/arXiv.2612.14880
+Qwen1.5-0.5B,3000.0,HellaSwag,score,48.0,Alfa 1 报告的评测,https://doi.org/10.48550/arXiv.2612.14880
+SmolLM2-360M,4000.0,MMLU,score,36.9,Alfa 1 报告的评测,https://doi.org/10.48550/arXiv.2612.14880
+SmolLM2-360M,4000.0,GSM8K,score,5.0,Alfa 1 报告的评测,https://doi.org/10.48550/arXiv.2612.14880
+SmolLM2-360M,4000.0,HumanEval,score,0.0,Alfa 1 报告的评测,https://doi.org/10.48550/arXiv.2612.14880
+SmolLM2-360M,4000.0,HellaSwag,score,53.5,Alfa 1 报告的评测,https://doi.org/10.48550/arXiv.2612.14880
+Qwen2.5-0.5B,18000.0,MMLU,score,35.3,Alfa 1 报告的评测,https://doi.org/10.48550/arXiv.2612.14880
+Qwen2.5-0.5B,18000.0,GSM8K,score,36.3,Alfa 1 报告的评测,https://doi.org/10.48550/arXiv.2612.14880
+Qwen2.5-0.5B,18000.0,HumanEval,score,28.7,Alfa 1 报告的评测,https://doi.org/10.48550/arXiv.2612.14880
+Qwen2.5-0.5B,18000.0,HellaSwag,score,49.5,Alfa 1 报告的评测,https://doi.org/10.48550/arXiv.2612.14880
+Qwen3-0.6B,36000.0,MMLU,score,35.2,Alfa 1 报告的评测,https://doi.org/10.48550/arXiv.2612.14880
+Qwen3-0.6B,36000.0,GSM8K,score,39.1,Alfa 1 报告的评测,https://doi.org/10.48550/arXiv.2612.14880
+Qwen3-0.6B,36000.0,HumanEval,score,20.7,Alfa 1 报告的评测,https://doi.org/10.48550/arXiv.2612.14880
+Qwen3-0.6B,36000.0,HellaSwag,score,46.5,Alfa 1 报告的评测,https://doi.org/10.48550/arXiv.2612.14880
+Qwen2.5-0.5B,18000.0,MMLU,score,47.5,模型自家技术报告（MMLU 5-shot）,https://doi.org/10.48550/arXiv.2412.15115
+Qwen2.5-0.5B,18000.0,GSM8K,score,41.6,模型自家技术报告（MMLU 5-shot）,https://doi.org/10.48550/arXiv.2412.15115
+Qwen2.5-0.5B,18000.0,HellaSwag,score,52.1,模型自家技术报告（MMLU 5-shot）,https://doi.org/10.48550/arXiv.2412.15115
+Qwen3-0.6B-Base,36000.0,MMLU,score,52.81,模型自家技术报告（MMLU 5-shot）,https://doi.org/10.48550/arXiv.2505.09388
+Qwen3-0.6B-Base,36000.0,GSM8K,score,59.59,模型自家技术报告（MMLU 5-shot）,https://doi.org/10.48550/arXiv.2505.09388
+Falcon-H1-0.5B-Base,,GSM8K 5-shot,strict match,60.2,Falcon-H1 报告正文,https://doi.org/10.48550/arXiv.2507.22448

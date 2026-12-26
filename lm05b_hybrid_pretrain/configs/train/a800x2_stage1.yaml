@@ -13,7 +13,7 @@ micro_batch_size: 8            # per GPU. Bench 2026-12-25 with the fla short co
 global_batch_tokens: 1048576   # unchanged from the 8-GPU plan: 2 GPUs x 8 x 4096 x 16 accumulation steps
 train_tokens: 24000000000      # 22,889 steps; ~4.2 days at the measured 38% MFU (66.6k tokens/s on 2 GPUs)
 optim:
-  lr: 2.0e-3                   # take the winner of the proxy sweep (plan section 8)
+  lr: 4.0e-3                   # G1 2026-12-26: tiny sweep 1e-3 / 2e-3 / 4e-3, lowest val BPB at 4e-3 (-0.0050)
   weight_decay: 0.1
   muon_rms: 0.2
   muon_split: head

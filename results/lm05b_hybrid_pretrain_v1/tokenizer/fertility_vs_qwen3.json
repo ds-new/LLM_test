@@ -55,7 +55,20 @@
     "tokens": 650273,
     "bytes_per_token": 3.4046
    }
+  },
+  "en_fineweb_edu": {
+   "file": "HuggingFaceFW__fineweb-edu/sample/100BT/000_00006.parquet",
+   "docs": 2000,
+   "bytes": 10102213,
+   "lm05b_64k": {
+    "tokens": 2335188,
+    "bytes_per_token": 4.3261
+   },
+   "qwen3_151k": {
+    "tokens": 2207332,
+    "bytes_per_token": 4.5767
+   }
   }
  },
- "note": "Documents: the first 2000 of the last file of each source at audit time (as fertility.json). en_fineweb_edu is missing: its audit file (000_00000) and the next one had already been consumed by the data pass when this comparison ran; English is still to be compared."
+ "note": "Documents: the first 2000 of the last file of each source at audit time (as fertility.json), except en_fineweb_edu: its audit file (000_00000) had already been consumed by the data pass, so the first 2000 documents of 000_00006 (downloaded 2026-12-25 16:45 by the lean60 pass) were used, the same documents for both tokenizers."
 }

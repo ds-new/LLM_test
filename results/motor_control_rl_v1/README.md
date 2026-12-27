@@ -2,7 +2,7 @@
 
 项目说明见 [motor_control_rl/README.md](../../motor_control_rl/README.md)。
 
-**这里没有正式实验的结果。** 先导与主实验都还没开始，预注册 v6.2 仍是草稿。下面全部是探索性读数：只用训练分区里预留的 150 道题（每族 50 道，不是正式的 dev/test/OOD），单种子，RL 最多 50 步。每次运行之前都写好了计划与判读规则（`../../motor_control_rl/docs/plans/`）。
+**这里没有正式实验的结果**，它们在 [motor_control_rl_v2](../motor_control_rl_v2/README.md)。本页写于 2026-12-17，那时先导与主实验都还没开始，预注册 v6.2 仍是草稿。下面全部是探索性读数：只用训练分区里预留的 150 道题（每族 50 道，不是正式的 dev/test/OOD），单种子，RL 最多 50 步。每次运行之前都写好了计划与判读规则（`../../motor_control_rl/docs/plans/`）。
 
 "通过"的含义：F-TUN 的全部性能指标在 L3 仿真里、3 个初始转子角下都达标；F-DES 交的电压够用，再降 10% 就不够；F-EST 估出的参数在容差内。
 

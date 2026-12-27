@@ -48,12 +48,12 @@
 ```
 motor_control_rl/
 ├── bench/     v6.4.2 源码：正式实验用的 v6.3，加上补充 A1 的两组实验；文件摘要见 motor-r2-prereg/
-├── bench_v6_3/ 正式实验实际用的 v6.3 里和 bench/ 不同的 18 个文件
 │   ├── rl/          训练、评测、收集验收流水线（rl/v6、rl/autodl、rl/harness）与 900 来个测试
 │   ├── env/         电机仿真（L1h、L3 等保真级，C 实现 + Python 封装）
 │   ├── tasks/       三族出题器
 │   ├── verifiers/   判分器
 │   └── vendor/      电机模型参数与原生仿真
+├── bench_v6_3/ 正式实验实际用的 v6.3 里和 bench/ 不同的 18 个文件
 ├── tools/     本阶段的辅助脚本：sft/（SFT v3 数据、训练、合并、验收门）、explore/（E5b、E6、E9、M4 与探测脚本）、
 │              bootkit/（开机诊断与打包）、checks/（训练侧采样核对）
 └── docs/      plans/（运行前写好的计划与判读规则）、signoff/（给用户的签字清单）、

@@ -408,8 +408,10 @@ def test_extra_seeds_only_hi_lo(tmp_path):
     jobs = list(extra_seeds.jobs(['C-hi', 'C-lo'], [43, 44], tmp_path, 150))
     assert [(j['R2_CONDITION'], j['SEED']) for j in jobs] == [('C-hi', '43'), ('C-hi', '44'), ('C-lo', '43'), ('C-lo', '44')]
     assert jobs[0]['R2_RUN_DIR'] == str(tmp_path/'C-hi-43')
+    # v6.3 training.seeds_v6_3：C-mf 两臂也追加种子；不在四臂之内的条件仍拒绝
+    assert [j['R2_CONDITION'] for j in extra_seeds.jobs(['C-mf-topk'], [43], tmp_path, 150)] == ['C-mf-topk']
     with pytest.raises(ValueError, match='C-hi'):
-        list(extra_seeds.jobs(['C-mf-topk'], [43], tmp_path, 150))
+        list(extra_seeds.jobs(['C-bogus'], [43], tmp_path, 150))
     for bad in ('43,43', '-1', 'x', ''):
         with pytest.raises(ValueError):
             extra_seeds.parse_seeds(bad)

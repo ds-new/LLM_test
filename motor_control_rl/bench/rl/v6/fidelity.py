@@ -83,7 +83,8 @@ def describe(level):
 def levels_for(condition, lo=None):
     """各条件训练奖励用到的保真级：(基础级, 是否有 L3 替换)。F-EST 一律主判据（不在此表）。"""
     lo = lo_level(lo)
-    table = {'C-hi': (HI_LEVEL, False), 'C-lo': (lo, False), 'C-mf-rand': (lo, True), 'C-mf-topk': (lo, True)}
+    table = {'C-hi': (HI_LEVEL, False), 'C-lo': (lo, False), 'C-mf-rand': (lo, True), 'C-mf-topk': (lo, True),
+             'C-lo-KL': (lo, False)}                       # v6.4 A1-b：同 C-lo
     if condition not in table:
         raise ValueError('未知条件 ' + str(condition))
     return table[condition]

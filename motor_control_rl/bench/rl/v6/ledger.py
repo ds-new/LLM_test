@@ -21,7 +21,7 @@ FIELDS = V1_FIELDS | V2_EXTRA
 from rl.v6.fidelity import ledger_levels, reward_lo_levels   # V58：级别名从说明表派生（加级别不改账本/奖励逻辑）
 LEVELS = ledger_levels()
 LO_LEVELS = reward_lo_levels()
-CONDITIONS = ('C-hi', 'C-lo', 'C-mf-rand', 'C-mf-topk')
+CONDITIONS = ('C-hi', 'C-lo', 'C-mf-rand', 'C-mf-topk', 'C-lo-KL')  # v6.4 A1-b（H23）：C-lo-KL = C-lo 的奖励与提示，只在 actor 上加对 π_SFT 的 KL 损失
 STATUSES = ('ok', 'rejected_input', 'physical_failure', 'infra_failure')
 L3_KINDS = ('single', 'robust', 'none')
 

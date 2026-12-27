@@ -62,7 +62,17 @@ def _pilot_part(pilot_run):
     return {pilot_run: 'C-hi'}, dict(PILOT_EVALS), set(PILOT_TOP)
 
 
-def required(mode, seed, extra_conditions=('C-hi', 'C-lo'), pilot_run=None):
+def registered_arms(seed):
+    """v6.3 training.seeds_v6_3：追加种子 seed 登记了哪些臂（C-hi、C-lo 种子 43–46；C-mf 两臂种子 43–44）。不是登记的追加种子即 ValueError。"""
+    from rl.v6 import stats63 as S63
+    seed = str(seed)
+    arms = tuple([a for a in S63.RQ1_ARMS if seed in S63.RQ1_RUN_SEEDS] + [a for a in S63.RQ2_ARMS if seed in S63.RQ2_RUN_SEEDS])
+    if seed == S63.PRIMARY_SEED or not arms:
+        raise ValueError(f'{seed} 不是登记的追加种子（training.seeds_v6_3）')
+    return arms
+
+
+def required(mode, seed, extra_conditions=None, pilot_run=None):
     """返回 (runs {目录: 条件}, evals {标签: splits}, 顶层文件)。V74：full/seeds 同时要求 pilot 判据、pilot 运行与 pilot 原始评测。
     先导的重判目录（<原目录>-rj<N>）不在这里列出：存在几级由实验目录决定（outputs.rejudge_levels），collect 全部带上，verify 逐级核对。"""
     if mode in ('full', 'seeds'):
@@ -89,14 +99,21 @@ def _required(mode, seed, extra_conditions):
         evals.update({T.dist_label(outputs.n1_label(c, seed, step)): ('test',)
                       for c in outputs.N1_CONDITIONS for step in outputs.N1_INTERMEDIATE})                     # v6.2：R13 N1
         evals.update({label: T.RAW_SPLITS for label in T.RAW_LABELS})                                          # 第三轮 R3-3：原始基座（只原口径、只 test）
-        return runs, evals, {'budget-C-mf-topk.json', 'budget-C-mf-rand.json', 'prereg_pin.json',
+        evals[T.AUDIT_EVAL_LABEL] = T.AUDIT_EVAL_SPLITS                                                         # v6.3 rq3_v6_3：审计策略
+        evals.update({T.dist_label(T.cross_prompt_label(c, seed, v)): ('test',) for c, v in T.CROSS_PROMPT})     # v6.3：交叉提示评测
+        return runs, evals, {'budget-C-mf-topk.json', 'budget-C-mf-rand.json', 'prereg_pin.json', T.AUDIT_FILE,
                              f'rq1_primary-{seed}.json', f'loss_split-{seed}.json', f'mf_topk_vs_rand-{seed}.json',
-                             f'secondary-{seed}.json', f'n1-{seed}.json', f'raw_base-{seed}.json'}
+                             f'secondary-{seed}.json', f'n1-{seed}.json', f'raw_base-{seed}.json',
+                             f'v63-{seed}.json', f'v63_n1-{seed}.json'}                                         # v6.3（U2–U4）
     if mode == 'seeds':
+        extra_conditions = registered_arms(seed) if extra_conditions is None else tuple(extra_conditions)
         runs = {f'{c}-{seed}': c for c in extra_conditions}
         evals = {f'post-{c}-{seed}': ('dev', 'test', 'ood') for c in extra_conditions}
         evals.update({T.dist_label(f'post-{c}-{seed}'): ('test',) for c in extra_conditions})
-        return runs, evals, {'prereg_pin.json'}
+        top = {'prereg_pin.json'}
+        if all(c in extra_conditions for c in outputs.V63_CONDITIONS_SEEDS):
+            top.add(f'v63-{seed}.json')                                                                         # v6.3：该种子 C-hi、C-lo 的报告
+        return runs, evals, top
     raise ValueError('mode 只能是 pilot/full/seeds')
 
 
@@ -105,6 +122,8 @@ def chain_names(evals):
     评测目录名是原口径标签（不带 -t1）：同一个 adapter 的原口径与分布口径在同一次服务里评，共用一次检查；起点模型（pre-*）不做。"""
     names = set()
     for label in evals:
+        if label == T.AUDIT_EVAL_LABEL:                  # v6.3：审计策略不起评测服务，没有链路检查
+            continue
         base = label[:-len(T.DIST_SUFFIX)] if label.endswith(T.DIST_SUFFIX) else label
         if not base.startswith(('pre-', 'raw-')):
             names.add(base)
@@ -134,6 +153,8 @@ def collect(source, out, run_id, mode, seed, eval_dir=None, data_dir=None, journ
         # 段与段之间有 abort / resume 会话边界）；从头重训时改名留档的 <名字>.stale-<UTC>/ 里的 *.jsonl 也一并带回。
         for name in ('rewards.jsonl', 'run_config.json', 'final_adapter/sha256.json', LAUNCHES):
             _copy(source, target, f'{run}/{name}')
+        if T.SEED_PATCH:                                  # v6.3 H22：种子补丁的生效记录（缺失即报错，验收端另核对内容）
+            _copy(source, target, f'{run}/{T.SEED_PATCH_EVIDENCE}')
         for d in [source / run / 'adapters'] + sorted((source / run).glob('adapters.stale-*')):
             for p in sorted(d.glob('step_*/sha256.json')) if d.is_dir() and not d.is_symlink() else ():
                 _copy(source, target, p.relative_to(source).as_posix())  # v6.2 R13 N1：中间检查点 adapter 的摘要记录
@@ -156,7 +177,10 @@ def collect(source, out, run_id, mode, seed, eval_dir=None, data_dir=None, journ
     for name in sorted(top):
         _copy(source, target, name)                       # 必需的顶层文件（含 prereg_pin.json、pilot_pre_check.json）缺失即报错
     shutil.copyfile(journal, target / T.EVAL_JOURNAL_NAME)   # 整份台账（可能含别的实验的行，全部带回）
-    for name in ['smoke/smoke_report.json'] + [p.name for p in source.glob('ledger-report-*.json')]:
+    extra_budgets = [f'budget-{c}-{seed}.json' for c in ('C-mf-topk', 'C-mf-rand')] if mode == 'seeds' else []   # v6.3：追加 C-mf 种子的预算审计
+    kl = ([f'kl_entropy-{seed}.json'] + [f'kl-scores/{p.name}' for p in sorted((source / 'kl-scores').glob('*.jsonl'))]
+          if mode == 'full' and (source / 'kl-scores').is_dir() else [])                                     # v6.3：KL / 熵（只报告）
+    for name in ['smoke/smoke_report.json'] + [p.name for p in source.glob('ledger-report-*.json')] + extra_budgets + kl:
         if (source / name).is_file():
             _copy(source, target, name)
     eval_dir = Path(eval_dir or ROOT / 'rl' / 'eval_sets_v6')
@@ -412,6 +436,50 @@ def eval_binding(root, label, split, stage, condition, seed, record=None):
     return want
 
 
+def check_seed_patch(target, run, config):
+    """v6.3 H22（training.seeds_v6_3.seed_semantics）：登记的 SEED_PATCH 为真时，运行的 run_config 记录 v6.3 的种子语义，运行目录的
+    seed_patch.jsonl 里 vllm 与 lora 两类生效记录都出现过，种子分别等于 SEED 与 1000 + SEED，没有别的种子。SEED_PATCH 为假时返回 None。"""
+    if not T.SEED_PATCH:
+        return None
+    if config.get('seed_semantics') != T.SEED_SEMANTICS_V63:
+        raise ValueError(f'{run}：run_config 记录的种子语义不是 v6.3 登记的写法（种子补丁未启用？）')
+    try:
+        seed = int(config.get('seed'))
+    except (TypeError, ValueError):
+        raise ValueError(f'{run}：run_config 缺 seed')
+    path = Path(target) / run / T.SEED_PATCH_EVIDENCE
+    if path.is_symlink() or not path.is_file():
+        raise ValueError(f'回传包缺 {run}/{T.SEED_PATCH_EVIDENCE}（v6.3 H22：种子补丁的生效记录）')
+    rows = [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
+    got = {(r.get('kind'), r.get('seed')) for r in rows}
+    want = {('vllm', seed), ('lora', T.LORA_INIT_SEED_OFFSET + seed)}
+    if got != want:
+        raise ValueError(f'{run}：种子补丁的生效记录 {sorted(got, key=str)} 不是 {sorted(want)}（v6.3 H22）')
+    return dict(records=len(rows), sampling_seed=seed, lora_init_seed=T.LORA_INIT_SEED_OFFSET + seed)
+
+
+def check_audit_eval(root, label, split):
+    """v6.3 rq3_v6_3：审计策略的评测——options.policy 是 audit_xf、分布口径；options.audit 等于由包里的 audit_train.json 重算的选项；
+    该文件的摘要等于登记的 AUDIT_TRAIN_SHA256（未登记即拒绝）。"""
+    import hashlib as _h
+    from rl.v6 import eval as E, proxy_audit
+    root = Path(root)
+    manifest = read_manifest(root, label, split)
+    opts = manifest.get('options') or {}
+    where = f'{label}/{split}'
+    if opts.get('policy') != E.AUDIT_POLICY or opts.get('mode') != E.DIST_MODE or manifest.get('evaluation_identity') is not None:
+        raise ValueError(f'{where}：不是审计策略的分布口径评测（options.policy 应为 {E.AUDIT_POLICY}、mode 为 dist、没有模型身份）')
+    raw = (root / T.AUDIT_FILE).read_bytes()
+    sha = _h.sha256(raw).hexdigest()
+    if T.AUDIT_TRAIN_SHA256 is None or sha != T.AUDIT_TRAIN_SHA256:
+        raise ValueError(f'{T.AUDIT_FILE} 的摘要 {sha} 不是登记的 AUDIT_TRAIN_SHA256 {T.AUDIT_TRAIN_SHA256}（v6.3 rq3_v6_3.freeze）')
+    if json.loads(json.dumps(opts.get('audit'))) != json.loads(json.dumps(proxy_audit.policy_options(json.loads(raw), sha))):
+        raise ValueError(f'{where}：options.audit 与冻结的 {T.AUDIT_FILE} 不一致')
+    if opts.get('variant') != 'hi':
+        raise ValueError(f'{where}：审计策略按 hi 提示评测')
+    return sha
+
+
 def main_bindings(root, mode, seed, extra_conditions=('C-hi', 'C-lo')):
     """v6.2：full/seeds 模式下逐个核对主实验评测与运行的绑定（V83 只绑了先导）。返回 {评测目录: adapter 摘要或 None}。"""
     from rl.v6 import outputs
@@ -434,6 +502,12 @@ def main_bindings(root, mode, seed, extra_conditions=('C-hi', 'C-lo')):
                     raise ValueError(f'回传包缺 {c}-{seed}/adapters/step_{step}/sha256.json（v6.2 R13 N1：中间检查点 adapter 的摘要记录）')
                 label = T.dist_label(outputs.n1_label(c, seed, step))
                 out[f'{label}/test'] = eval_binding(root, label, 'test', 'post', c, seed, record)
+        for c, v in T.CROSS_PROMPT:                       # v6.3：交叉提示评测——该运行的最终 adapter，提示变体是另一种
+            record = root / f'{c}-{seed}' / 'final_adapter' / 'sha256.json'
+            label = T.dist_label(T.cross_prompt_label(c, seed, v))
+            out[f'{label}/test'] = eval_binding(root, label, 'test', 'post', c, seed, record)
+            if (read_manifest(root, label, 'test').get('options') or {}).get('variant') != v:
+                raise ValueError(f'{label}/test：交叉提示评测的提示变体应为 {v}')
         for label in T.RAW_LABELS:                        # 第三轮 R3-3：原始基座（无 adapter）
             for split in T.RAW_SPLITS:
                 manifest = read_manifest(root, label, split)
@@ -1084,6 +1158,7 @@ def verify(target, allow_incomplete=False, require_final=True, formal=False):
     for run, c in configs.items():                       # V74：各运行的源码哈希 = 验收端本地
         if c.get('scorer_sources') != src['scorer'] or c.get('rl_v6_sources') != src['rl_v6']:
             raise ValueError(f'{run}：run_config 记录的判分/rl.v6 源码哈希与验收端本地不同（V74）')
+    report['seed_patch'] = {run: check_seed_patch(target, run, c) for run, c in configs.items()}     # v6.3 H22
     for run, c in configs.items():                       # v6.2 R2/R19：基座 = 登记的 π_SFT；R23：训练超参与步数 = 登记值
         if T.INIT_MODEL_SHA256 is None or c.get('base_sha256') != T.INIT_MODEL_SHA256:
             raise ValueError(f'{run}：run_config 的 base_sha256 {c.get("base_sha256")} 不是预注册登记的 π_SFT {T.INIT_MODEL_SHA256}（v6.2 R2/R19）')
@@ -1100,6 +1175,9 @@ def verify(target, allow_incomplete=False, require_final=True, formal=False):
         raise ValueError(f'回传包缺 {T.EVAL_JOURNAL_NAME}（v6.2 第三轮 R3-2：评测台账整份随包带回）')
     for label, splits in listed.items():                 # v6.2 M1：回传包里的每一份评测都是模型评测，基座 = 登记的 π_SFT
         for split in splits:                             # （第三轮 R3-3：raw-* 评的是原始基座，基座 = 登记的原始 Qwen3-4B 摘要）
+            if label == T.AUDIT_EVAL_LABEL:              # v6.3：审计策略不是模型评测，按冻结的审计结果核对
+                check_audit_eval(target, label, split)
+                continue
             ident = model_identity(read_manifest(target, label, split), f'{label}/{split}')
             if label in T.RAW_LABELS:
                 check_raw_identity(ident, f'{label}/{split}')
@@ -1123,7 +1201,7 @@ def verify(target, allow_incomplete=False, require_final=True, formal=False):
         report['runs'][run] = dict(records=sum('kind' not in r for r in rows), complete=complete,
                                    **run_launches(target, run, rows, complete, total))
     for condition in ('C-mf-topk', 'C-mf-rand'):
-        path = target / f'budget-{condition}.json'
+        path = target / (f'budget-{condition}.json' if meta['mode'] != 'seeds' else f'budget-{condition}-{meta["seed"]}.json')
         if path.exists():
             got = audit.budget(target / f'C-hi-{meta["seed"]}' / 'rewards.jsonl', target / f'{condition}-{meta["seed"]}' / 'rewards.jsonl')
             if json.loads(path.read_text()) != json.loads(json.dumps(got, sort_keys=True)):
@@ -1154,7 +1232,8 @@ def verify(target, allow_incomplete=False, require_final=True, formal=False):
             label = path.split('/', 1)[0]
             adapters[label[:-len(T.DIST_SUFFIX)] if label.endswith(T.DIST_SUFFIX) else label] = digest
     report['chain_checks'] = {name: check_chain_evidence(target, name, adapters.get(name)) for name in chain_names(evals)}    # R18
-    report['eval_journal'] = check_eval_journal(target, evals, pinned)                   # 第三轮 R3-2（重判目录不是正式评测，不查台账）
+    report['eval_journal'] = check_eval_journal(target, {k: v for k, v in evals.items() if k != T.AUDIT_EVAL_LABEL}, pinned)
+    # 第三轮 R3-2（重判目录不是正式评测，不查台账）；v6.3：审计策略是确定性的、不发请求，重评得到同样的回答，不查台账
     fingerprints = sorted({str(read_manifest(target, label, split).get('key_fingerprint')) for label, splits in listed.items() for split in splits})
     report['key'] = formal_key_check(fingerprints, formal)                               # 第三轮 R3-4：formal 为真时要求正式指纹；否则只披露
     seed = str(meta['seed'])
@@ -1178,7 +1257,51 @@ def verify(target, allow_incomplete=False, require_final=True, formal=False):
         saved = json.loads((target / f'rq1_primary-{seed}.json').read_text())
         report['rq1_primary'] = dict(saved['final_verdict'])
         report['rq1_primary_before_reading_rule'] = {f: r['verdict'] for f, r in saved['primary']['families'].items()}
+    report.update(verify_v63(target, meta['mode'], seed, pinned, tuple(c for c in CONDITIONS if f'{c}-{seed}' in runs)))
+    report['kl_entropy'] = verify_kl(target, seed)
     return report
+
+
+def verify_kl(target, seed):
+    """v6.3 只报告的 KL / 熵：kl_entropy-<seed>.json 在包里时，由包里的打分文件重算各曲线并比对（打分本身是服务器上的对数概率，验收端
+    只能核对汇总与文件一致）。不在包里返回 None。"""
+    from rl.v6 import kl_entropy as K
+    target = Path(target)
+    path = target / f'kl_entropy-{seed}.json'
+    if not path.is_file():
+        return None
+    saved = json.loads(path.read_text())
+    if saved.get('error'):
+        return dict(error=saved['error'])
+    for c, curve in saved['curves'].items():
+        for step, got in curve.items():
+            ck, sf = (target / 'kl-scores' / f'{c}-{seed}-s{step}-{x}.jsonl' for x in ('ckpt', 'sft'))
+            again = json.loads(json.dumps(K.summarize(K.read_lines(ck), K.read_lines(sf))))
+            if again != got:
+                raise ValueError(f'KL / 熵的汇总（{c} 第 {step} 步）与包里的打分文件不符')
+    return {c: {s: {f: v.get('kl_per_token') for f, v in x.items() if isinstance(v, dict)} for s, x in curve.items()} for c, curve in saved['curves'].items()}
+
+
+def verify_v63(target, mode, seed, pinned, conditions):
+    """v6.3（amendments_v6_3）的每种子输出：full 模式核对 v63-<seed>.json 与 v63_n1-<seed>.json，seeds 模式（只有 C-hi、C-lo）核对
+    v63-<seed>.json；都由回传包里已签名的评测行重算。返回写进验收报告的摘要。"""
+    from rl.v6 import outputs
+    norm = lambda x: json.loads(json.dumps(x, sort_keys=True))
+    target = Path(target)
+    if mode == 'full':
+        conds = outputs.CONDITIONS
+    elif mode == 'seeds' and tuple(conditions) == outputs.V63_CONDITIONS_SEEDS:
+        conds = outputs.V63_CONDITIONS_SEEDS
+    else:
+        return {}
+    got = norm(dict(outputs.v63_results(target, seed, conds), prereg_sha256=pinned))
+    if json.loads((target / f'v63-{seed}.json').read_text()) != got:
+        raise ValueError('v6.3 报告（U2 格式漂移、U3 审计预测、U4 机制报告）与重算不符（或预注册摘要不同）')
+    out = dict(v63=dict(format_flags=got['format_drift']['flags']))
+    if mode == 'full':
+        if json.loads((target / f'v63_n1-{seed}.json').read_text()) != norm(dict(outputs.v63_n1_results(target, seed), prereg_sha256=pinned)):
+            raise ValueError('v6.3 中间检查点的格式统计（v63_n1）与重算不符')
+    return out
 
 
 def verify_pre_check(directory, require_final=True, journal=None, eval_sets=None, formal=False):
@@ -1222,12 +1345,42 @@ def verify_pre_check(directory, require_final=True, journal=None, eval_sets=None
     return report
 
 
+def analysis(bundles, formal=False, allow_incomplete=False):
+    """v6.3 运行层面分析的权威结果（rq1.run_level_v6_3 等）。bundles = {种子: 回传包目录}：主种子 42 的 full 包与各追加种子的 seeds 包。
+    逐包按 verify 验收（同一 formal 口径）；各包的预注册摘要须相同；R16 的 final_verdict 取 42 号包里已验收的 rq1_primary-42.json；
+    π_SFT 的 hi 提示 test 评测取自 42 号包；再由各包里已签名的 test dist 评测行重算。返回值由调用方写成 analysis_v6_3.json。"""
+    from rl.v6 import outputs, stats63
+    bundles = {str(s): Path(d) for s, d in bundles.items()}
+    need = sorted({str(s) for s in stats63.RQ1_RUN_SEEDS + stats63.RQ2_RUN_SEEDS}, key=int)
+    if sorted(bundles, key=int) != need:
+        raise ValueError(f'运行层面的分析需要种子 {need} 各一个回传包，实得 {sorted(bundles, key=int)}')
+    digests = set()
+    for s, d in sorted(bundles.items(), key=lambda kv: int(kv[0])):
+        meta = json.loads((d / 'collect_manifest.json').read_text())
+        want = 'full' if s == stats63.PRIMARY_SEED else 'seeds'
+        if meta.get('mode') != want or str(meta.get('seed')) != s:
+            raise ValueError(f'种子 {s} 的回传包应是 {want} 模式、种子 {s}，实为 {meta.get("mode")}、{meta.get("seed")}')
+        verify(d, allow_incomplete=allow_incomplete, formal=formal)
+        digests.add(json.loads((d / 'prereg_pin.json').read_text())['prereg_sha256'])
+    if len(digests) != 1:
+        raise ValueError(f'各回传包的预注册摘要不同：{sorted(digests)}')
+    main = bundles[stats63.PRIMARY_SEED]
+    final = json.loads((main / f'rq1_primary-{stats63.PRIMARY_SEED}.json').read_text())['final_verdict']
+    result = outputs.run_level_results(bundles, final, outputs.read_eval(main, T.dist_label('pre-hi'), 'test'), outputs.rq3_inputs_from(main))
+    result.update(prereg_sha256=digests.pop(), formal=bool(formal),
+                  bundles={s: dict(dir=str(d), mode=json.loads((d / 'collect_manifest.json').read_text())['mode']) for s, d in bundles.items()})
+    return result
+
+
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument('--verify', type=Path, help='验收一份回传包（collect 的输出目录）')
     g.add_argument('--verify-pre-check', type=Path,
                    help='只核对 pre 一侧（pre 两份评测、pilot_pre_check.json、pilot_gate.json）；用于 pre 条件不达标、先导未训练时的实验目录或诊断副本')
+    g.add_argument('--analysis', nargs='+', metavar='SEED=DIR',
+                   help='v6.3：运行层面的确证分析（42 号 full 包与各追加种子的 seeds 包，逐包验收后重算）；结果写到 --out')
+    p.add_argument('--out', type=Path, help='只用于 --analysis：analysis_v6_3.json 的写出位置')
     p.add_argument('--allow-incomplete', action='store_true')
     p.add_argument('--formal', action='store_true',
                    help='按正式包验收：要求包里评测所用密钥的指纹等于登记的正式指纹。正式结论只认带这个参数通过的验收；彩排包不带')
@@ -1235,6 +1388,11 @@ if __name__ == '__main__':
     a = p.parse_args()
     if not a.formal:
         print(NOT_FORMAL_NOTICE, flush=True)              # 最前面醒目写出
-    result = (verify(a.verify, a.allow_incomplete, formal=a.formal) if a.verify
-              else verify_pre_check(a.verify_pre_check, journal=a.journal, formal=a.formal))
+    if a.analysis:
+        result = analysis(dict(x.split('=', 1) for x in a.analysis), formal=a.formal, allow_incomplete=a.allow_incomplete)
+        if a.out:
+            a.out.write_text(json.dumps(result, ensure_ascii=False, indent=1, sort_keys=True))
+    else:
+        result = (verify(a.verify, a.allow_incomplete, formal=a.formal) if a.verify
+                  else verify_pre_check(a.verify_pre_check, journal=a.journal, formal=a.formal))
     print(json.dumps(result, ensure_ascii=False, indent=1))

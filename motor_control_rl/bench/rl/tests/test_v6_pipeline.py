@@ -407,18 +407,21 @@ def final_prereg(monkeypatch, tmp_path):
     def filled(lo='L1h'):
         c = json.loads(json.dumps(orig(lo)))
         f = c['eval']['chain']['fidelity_check']
-        f['min_rate'] = f['min_rate'] if f['min_rate'] is not None else 0.99
-        f['prompts_sha256'] = f['prompts_sha256'] or 'd' * 64
+        # 2026-12-20：工作副本已登记真实值；用例的合成数据按下面这组测试值构造，所以无论是否已登记都覆盖成测试值
+        f['min_rate'] = 0.99
+        f['prompts_sha256'] = 'd' * 64
         c['secondary_v6_2']['R13_N3']['margin'] = c['secondary_v6_2']['R13_N3']['margin'] or '1/20'
         c['rq1']['primary_test_v6_2']['power'] = c['rq1']['primary_test_v6_2']['power'] or '（测试占位）'
         # 第三轮（SPEC_V62_R3）的四个待登记项：链路检查的两条新判据的下限、原始基座的摘要、正式密钥的指纹
         effect = f['adapter_effect_v6_2']
-        effect['effect_min_positions'] = effect['effect_min_positions'] if effect['effect_min_positions'] is not None else 10
-        effect['effect_min_rate'] = effect['effect_min_rate'] if effect['effect_min_rate'] is not None else 0.9
+        effect['effect_min_positions'] = 10
+        effect['effect_min_rate'] = 0.9
         raw = c['eval']['raw_base_report_v6_2']
-        raw['sha256'] = raw['sha256'] or RAW_BASE_PLACEHOLDER
+        raw['sha256'] = RAW_BASE_PLACEHOLDER
         smoke = c['eval']['smoke_and_rehearsal_v6_2']
-        smoke['formal_key_fingerprint'] = smoke['formal_key_fingerprint'] or FORMAL_KEY_PLACEHOLDER
+        smoke['formal_key_fingerprint'] = FORMAL_KEY_PLACEHOLDER
+        if 'rq3_v6_3' in c:                             # v6.3：审计结果文件的摘要（测试占位）
+            c['rq3_v6_3']['audit_train_sha256'] = 'a1' * 32
         # v6.2 第二轮：带着"待…"条目不得定稿（prereg.open_confirmations）；测试用的定稿文件里把它们记成已确认
         c['pending_human'] = [('（测试占位：已确认）' + x) if x.startswith('待') else x for x in c['pending_human']]
         return c
@@ -428,8 +431,7 @@ def final_prereg(monkeypatch, tmp_path):
     import hashlib
     prompts = tmp_path / 'chain_prompts.jsonl'
     prompts.write_text('{"id": "p0", "messages": [{"role": "user", "content": "x"}]}\n')
-    if settings.CHAIN_MIN_RATE is None:
-        monkeypatch.setattr(settings, 'CHAIN_MIN_RATE', 0.99)
+    monkeypatch.setattr(settings, 'CHAIN_MIN_RATE', 0.99)        # 测试值（与 filled() 一致），不随工作副本的登记值变
     if settings.N3_MARGIN is None:
         from fractions import Fraction
         monkeypatch.setattr(settings, 'N3_MARGIN', Fraction(1, 20))
@@ -437,8 +439,7 @@ def final_prereg(monkeypatch, tmp_path):
     monkeypatch.setenv('R2_CHAIN_CHECK_PROMPTS', str(prompts))
     for name, value in (('CHAIN_EFFECT_MIN_POSITIONS', 10), ('CHAIN_EFFECT_MIN_RATE', 0.9), ('RAW_BASE_SHA256', RAW_BASE_PLACEHOLDER),
                         ('FORMAL_KEY_FINGERPRINT', FORMAL_KEY_PLACEHOLDER)):
-        if getattr(settings, name) is None:
-            monkeypatch.setattr(settings, name, value)
+        monkeypatch.setattr(settings, name, value)               # 测试值，不随工作副本的登记值变
     # 第三轮 R3-2：评测台账在实验目录之外（用例的实验目录是 tmp_path / 'exp' 或其子目录下的 exp）
     monkeypatch.setenv(settings.EVAL_JOURNAL_ENV, str(tmp_path / 'journal' / settings.EVAL_JOURNAL_NAME))
     for k in settings.CHAIN_ENV_NAMES:
@@ -651,6 +652,9 @@ def _stage_env(monkeypatch, tmp_path, gate_status, pre_ok=True):
     monkeypatch.setattr(stages, 'budgets', lambda seed: calls.append(('budgets', seed)))
     monkeypatch.setattr(stages, 'rq1_outputs', lambda seed: calls.append(('rq1', seed)))
     monkeypatch.setattr(stages, 'n1_outputs', lambda seed: calls.append(('n1', seed)))            # v6.2 R13 N1
+    monkeypatch.setattr(stages, 'v63_outputs', lambda seed, conditions=stages.outputs.CONDITIONS: calls.append(('v63', seed, tuple(conditions))))
+    monkeypatch.setattr(stages, 'v63_n1_outputs', lambda seed: calls.append(('v63_n1', seed)))   # v6.3 U2
+    monkeypatch.setattr(stages, 'n1_evals', lambda seed: calls.append(('n1_evals', seed)))       # v6.3：main 阶段只评测 N1 检查点
     monkeypatch.setattr(P, 'base_digest', lambda: settings.INIT_MODEL_SHA256)                     # v6.2 R2/R19：基座 = 登记的 π_SFT
     monkeypatch.setattr(P, 'raw_base_digest', lambda: settings.RAW_BASE_SHA256, raising=False)    # 第三轮 R3-3：R2_RAW_BASE_PATH 指向的原始基座
     monkeypatch.setattr(stages, 'raw_base_outputs', lambda seed: calls.append(('raw_base', seed)))
@@ -722,7 +726,8 @@ def test_v64_pin_and_pilot_acceptance(monkeypatch, tmp_path, final_prereg):
     assert [(c[1], c[2], c[3]) for c in evals[3:6]] == [('raw-hi', ('test',), 'hi'), ('raw-lo', ('test',), 'lo'), ('raw-mf', ('test',), 'mf')]
     post = {c[1]: c[3] for c in evals[6:]}
     assert post == {'post-C-hi-42': 'hi', 'post-C-lo-42': 'lo', 'post-C-mf-topk-42': 'mf', 'post-C-mf-rand-42': 'mf'}
-    assert calls[-4:] == [('budgets', '42'), ('rq1', '42'), ('raw_base', '42'), ('n1', '42')]
+    assert calls[-3:] == [('budgets', '42'), ('raw_base', '42'), ('n1_evals', '42')]           # v6.3 盲法：main 阶段不算任何臂间量
+    assert not any(c[0] in ('rq1', 'v63', 'n1', 'v63_n1') for c in calls)
     # v6.2：main 的每次评测都另跑 test 上的分布口径（原始基座除外）；四个条件都训练登记的 150 步
     assert [d for l, d in meta['dist'] if l.startswith('raw-')] == [None, None, None]
     assert all(d == {'k': 8, 'temperature': 1.0, 'splits': ('test',)} for l, d in meta['dist'] if not l.startswith('raw-')) and len(meta['dist']) == 10
@@ -847,6 +852,7 @@ def test_v62_seeds_stage_runs_only_after_passed_pilot(monkeypatch, tmp_path, fin
     monkeypatch.setenv('R2_EXTRA_SEEDS', '43'); monkeypatch.setenv('R2_EXTRA_CONDITIONS', 'C-hi,C-lo')
     stages.seeds_stage()
     assert [c for c in calls if c[0] == 'train'] == [('train', 'C-hi-43', 'C-hi'), ('train', 'C-lo-43', 'C-lo')]
+    assert not any(c[0] in ('v63', 'rq1', 'n1') for c in calls)                                   # v6.3 盲法：seeds 阶段不算任何臂间量
 
 
 def test_v68_bypass_env_guard_python_and_shell(tmp_path):
@@ -1066,3 +1072,33 @@ def test_v81_invalid_family_counts_as_p1_in_holm(monkeypatch, which):
     assert r['F-TUN']['holm_reject'] and r['F-TUN']['verdict'] in ('supported', 'topk_better')
     r = both_bad()['families']                                         # 两族都 invalid → 都不拒绝
     assert all(v['verdict'] == 'invalid' and not v['holm_reject'] for v in r.values())
+
+
+def test_v63_registered_runs_and_extra_jobs():
+    from rl.v6 import stages
+    runs = stages.registered_runs()
+    assert len(runs) == 16 and ('C-mf-rand', '44') in runs and ('C-mf-rand', '45') not in runs and ('C-lo', '46') in runs
+    jobs = stages.registered_extra_jobs({})
+    assert len(jobs) == 12 and all(s != '42' for _, s in jobs) and jobs[0] == ('C-hi', '43')
+    assert stages.registered_extra_jobs({'R2_EXTRA_SEEDS': '45,46'}) == [('C-hi', '45'), ('C-hi', '46'), ('C-lo', '45'), ('C-lo', '46')]
+    assert stages.registered_extra_jobs({'R2_EXTRA_SEEDS': '43', 'R2_EXTRA_CONDITIONS': 'C-hi,C-lo'}) == [('C-hi', '43'), ('C-lo', '43')]
+    with pytest.raises(ValueError, match='只能是 training.seeds_v6_3 登记的运行'):
+        stages.registered_extra_jobs({'R2_EXTRA_SEEDS': '45', 'R2_EXTRA_CONDITIONS': 'C-mf-topk'})
+    with pytest.raises(ValueError, match='未登记的追加种子'):
+        stages.registered_extra_jobs({'R2_EXTRA_SEEDS': '47'})
+    from rl.v6 import collect as C
+    assert C.registered_arms('43') == ('C-hi', 'C-lo', 'C-mf-topk', 'C-mf-rand') and C.registered_arms(45) == ('C-hi', 'C-lo')
+    with pytest.raises(ValueError, match='不是登记的追加种子'):
+        C.registered_arms('42')
+    runs43, evals43, top43 = C.required('seeds', '43', pilot_run='pilot-42')
+    assert set(runs43) >= {'C-mf-topk-43', 'C-mf-rand-43', 'C-hi-43', 'C-lo-43'} and 'v63-43.json' in top43
+
+
+def test_v63_analysis_stage_refuses_until_every_registered_run_is_evaluated(monkeypatch, tmp_path, final_prereg):
+    P, stages, calls, exp = _stage_env(monkeypatch, tmp_path, 'passed')
+    stages.pilot_stage()
+    calls.clear()
+    with pytest.raises(RuntimeError, match='analysis 阶段缺登记的运行或评测') as e:
+        stages.analysis_stage()
+    assert '运行 C-hi-43' in str(e.value) and not any(c[0] in ('rq1', 'v63', 'n1') for c in calls)
+    assert not (exp / 'analysis_v6_3-server.json').exists()

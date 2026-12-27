@@ -156,7 +156,7 @@ def check_resolved(cfg, table, sampling=False):
             and get('actor_rollout_ref.rollout.log_prob_use_dynamic_bsz') is True,
         'D5 动态批上限放得下单条序列': all(isinstance(get(k), int) and get(k) >= (prompt or 0) + (response or 0) for k in (
             'actor_rollout_ref.actor.ppo_max_token_len_per_gpu', 'actor_rollout_ref.rollout.log_prob_max_token_len_per_gpu')),
-        'D5 无 KL': get('actor_rollout_ref.actor.use_kl_loss') is False and get('algorithm.use_kl_in_reward') is False,
+        'D5 无 KL（v6.4 A1-b：C-lo-KL 恰为登记的 KL 损失）': kl_ok(get),
         'D5 同步判分（异步留待后续）': get('reward_model.launch_reward_fn_async') is False,
         'D13 data.seed 为整数且 shuffle': isinstance(get('data.seed'), int) and not isinstance(get('data.seed'), bool)
             and get('data.shuffle') is True,
@@ -181,6 +181,18 @@ def check_resolved(cfg, table, sampling=False):
     if problems:
         raise ValueError('verl 配置检查失败：\n  '+'\n  '.join(problems))
     return True
+
+
+def kl_ok(get):
+    """D5：v6.3 的四个条件不加 KL；v6.4 A1-b 的 C-lo-KL（trainer.experiment_name 以 C-lo-KL- 开头）必须恰为登记的 β 与估计式。
+    两种情形都不许 KL 进奖励（algorithm.use_kl_in_reward=False）。"""
+    from rl.v6.settings import A1_KL_CONDITION, A1_KL_COEF, A1_KL_TYPE
+    if get('algorithm.use_kl_in_reward') is not False:
+        return False
+    if str(get('trainer.experiment_name', '')).startswith(A1_KL_CONDITION + '-'):
+        return (get('actor_rollout_ref.actor.use_kl_loss') is True and get('actor_rollout_ref.actor.kl_loss_coef') == A1_KL_COEF
+                and get('actor_rollout_ref.actor.kl_loss_type') == A1_KL_TYPE)
+    return get('actor_rollout_ref.actor.use_kl_loss') is False
 
 
 def load_adapter_like_verl(config):

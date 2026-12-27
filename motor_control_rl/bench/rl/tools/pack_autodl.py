@@ -33,6 +33,8 @@ DIRECT = {
  'rl/tools': '.py',
  # v6（S7）：阶梯 v2、v6 生成器与判卷器、训练包 v6
  'env/fidelity_v2': '.py', 'tasks/generators_v6': '.py', 'verifiers/generated_v6': '.py', 'rl/v6': '.py',
+ # v6.3（H22 D3）：种子补丁随训练包（launch.seed_patch_env 把它放进训练子进程的 PYTHONPATH；不在包里补丁就不生效）
+ 'rl/autodl/seed_patch': '.py',
 }
 EXACT = {
  'FREEZE_R2M1_v5.json', 'env/pmsm_env/conventions_v1.json',

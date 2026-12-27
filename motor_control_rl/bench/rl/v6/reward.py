@@ -287,7 +287,7 @@ def compute_score_batch(data_sources, solution_strs, ground_truths, extra_infos)
     ledger = R.Ledger(ledger_path)
     rewards = [0.0] * size
     final = {}
-    fraction = {'C-hi': 1, 'C-lo': 0}.get(condition)
+    fraction = {'C-hi': 1, 'C-lo': 0, 'C-lo-KL': 0}.get(condition)
     if fraction is None:
         fraction = R.mf_k(n) / n
 

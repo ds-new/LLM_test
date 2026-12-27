@@ -222,7 +222,14 @@ def test_v94_probs_diff_passes_after_killed_first_segment(tmp_path, verl_adapter
 
 def test_v94_real_verl_file_logger_is_patched():
     pytest.importorskip('verl')
-    from rl.autodl.reward import verl_adapter
+    import sys
+    # 同一进程里先跑的 test_phase1_verl 已按 verl 的自定义奖励加载方式把本文件载入为 custom_module（并注册了 r2_batch）；
+    # 再按包名导入会第二次注册同名的另一个类，verl 的注册表拒绝。2026-12-19 服务器全量（装有真实 verl）时发现，云端两条都跳过。
+    loaded = sys.modules.get('custom_module')
+    if loaded is not None and hasattr(loaded, '_FLUSH_MARK'):
+        verl_adapter = loaded
+    else:
+        from rl.autodl.reward import verl_adapter
     from verl.utils.tracking import FileLogger
     assert getattr(FileLogger.log, verl_adapter._FLUSH_MARK, False)
 

@@ -526,7 +526,7 @@ def test_decide_rows_parallel_legacy_report_and_not_trained():
 # ---------------------------------------------------------------- 预注册与常数的绑定
 def test_v62_constants_bound_to_prereg_file():
     c = json.loads(prereg.PATH.read_text())
-    assert c == prereg.build() and c['revision'] == 'v6.2' and c['version'] == 'PREREG_v6'
+    assert c == prereg.build() and c['revision'] == 'v6.3' and c['version'] == 'PREREG_v6'
     g = c['pilot_gate']['g1']
     assert g['family'] == G.G1_FAMILY == 'F-TUN' and g['k'] == G.G1_K == T.DIST['k'] == S62.DIST_K == 8
     assert g['temperature'] == G.G1_TEMPERATURE == T.DIST['temperature'] == S62.DIST_TEMPERATURE == 1.0
@@ -534,7 +534,7 @@ def test_v62_constants_bound_to_prereg_file():
     assert g['bootstrap_reps'] == G.G1_BOOTSTRAP == G.BOOTSTRAP == 2000 and g['bootstrap_seed'] == G.G1_BOOTSTRAP_SEED == G.BOOTSTRAP_SEED == 20261127
     # 第二轮：pre 条件 95%（训练前判定）；题数下限与 2% 剔除线不再是 G1 的规则
     assert Fraction(g['pre_condition']['min_pre_format_rate']) == G.G1_MIN_PRE_FORMAT_RATE == Fraction(19, 20)
-    assert '训练开始之前' in g['pre_condition']['timing'] and '待用户确认' in g['pre_condition']['status']
+    assert '训练开始之前' in g['pre_condition']['timing'] and 'H22 已签字' in g['pre_condition']['status']
     assert 'min_tasks' not in g and 'max_infra_fraction' not in g and 'min_pre_format_rate' not in g
     assert [x.split('：')[0] for x in g['status_order']] == list(G.G1_STATUS_ORDER) == ['failed', 'underpowered', 'passed', 'invalid']
     assert g['infra_imputation']['worst'] == 'post 的 infra 回答记 0，pre 的 infra 回答记 1' and G.G1_IMPUTATIONS['worst'] == {'pre': 1.0, 'post': 0.0}
@@ -577,18 +577,18 @@ def test_v62_constants_bound_to_prereg_file():
     assert f['min_rate'] == T.CHAIN_MIN_RATE and f['prompts_sha256'] == T.CHAIN_PROMPTS_SHA256
     for text in ('不计入先导判据', '不允许重新训练', '只能对同一 adapter 重起服务再查', '每一次检查的结果全部披露'):
         assert text in f['on_fail']
-    assert 'history.jsonl' in f['evidence'] and '待用户确认' in f['status']
+    assert 'history.jsonl' in f['evidence'] and 'H22 已签字' in f['status']
     assert '--enable-lora' in c['eval']['chain']['rule'] and '不再把 adapter 合并进权重' in c['eval']['chain']['rule']
     sec = c['secondary_v6_2']
     assert sec['R13_N3']['margin'] == T.N3_MARGIN and tuple(sec['R13_N1']['steps']) == S62.N1_STEPS == (50, 100, 150)
     assert sec['R13_N3']['margin_proposed'] == '1/20' and float(Fraction(sec['R13_N3']['min_hi_gain'])) == S62.N3_MIN_HI_GAIN == 0.10
-    assert '分布口径' in sec['R13_N3']['what'] and '不下非劣结论' in sec['R13_N3']['what'] and '待用户确认' in sec['R13_N3']['status']
+    assert '分布口径' in sec['R13_N3']['what'] and '不下非劣结论' in sec['R13_N3']['what'] and 'H22 已签字' in sec['R13_N3']['status']
     p = c['rq1']['primary_test_v6_2']
     assert p['k'] == 8 and p['temperature'] == 1.0 and '口径间不一致' in p['reading_rule'] and len(p['mandatory_secondary']) == 3
     assert '主分析不显著（或无效）时不改写' in p['reading_rule'] and S62.LEGACY_INVALID_NOTE in p['reading_rule']
     sens = p['sensitivity']
     assert sens['reps'] == S62.SIGN_FLIP_REPS == 10000 and sens['seed'] == S62.SIGN_FLIP_SEED == 20261130
-    assert sens['min_nonzero_tasks'] == S62.SPARSE_MIN_NONZERO == 20 and S62.SPARSE_DISAGREE in sens['sparse_rule'] and '待用户确认' in sens['status']
+    assert sens['min_nonzero_tasks'] == S62.SPARSE_MIN_NONZERO == 20 and S62.SPARSE_DISAGREE in sens['sparse_rule'] and 'H22 已签字' in sens['status']
     assert 'ē_i(C-lo) − ē_i(C-hi) ≠ 0' in sens['sparse_rule']
     for text in ('uid 升序', 'default_rng(20261129)', 'rng.integers(0, n, size=(1000, n))', 'numpy.quantile', 'numpy 2.5.3'):
         assert text in p['bootstrap_detail'], text
@@ -604,13 +604,13 @@ def test_v62_constants_bound_to_prereg_file():
     sl = c['diagnostics_v6_2']['R22_learning_slope']
     assert sl['bootstrap_reps'] == audit.SLOPE_BOOTSTRAP and sl['bootstrap_seed'] == audit.SLOPE_BOOTSTRAP_SEED and sl['clip_u'] == audit.SLOPE_CLIP_U
     zv = c['diagnostics_v6_2']['zero_variance_groups']
-    assert zv['segment_steps'] == audit.ZERO_VARIANCE_SEGMENT == 50 and zv['eps'] == audit.ZERO_VARIANCE_EPS == 1e-12 and '待用户确认' in zv['status']
+    assert zv['segment_steps'] == audit.ZERO_VARIANCE_SEGMENT == 50 and zv['eps'] == audit.ZERO_VARIANCE_EPS == 1e-12 and 'H22 已签字' in zv['status']
     # 修订条目齐全
     assert sorted(c['amendments_v6_2']['items'], key=lambda k: int(k[1:])) == [f'R{i}' for i in range(1, 25)]
     assert c['status']['previous']['digest'] == prereg.V6_DIGEST and 'H21' in c['status']['basis']
     # 规格 §2 预注册文字 4：已签字 / 方向经批准条文待确认 / 待用户确认 三类分开写
     basis = c['status']['basis']
-    assert basis.index('(1) 已签字') < basis.index('(2) 方向经批准、条文待确认') < basis.index('(3) 待用户确认')
+    assert basis.index('(1) 已签字') < basis.index('(2) 方向经批准、条文待确认') < basis.index('(3) H22 已签字')
     assert 'R16–R24 按建议采用' in basis and 'R1–R9' in basis.split('(2)')[1].split('(3)')[0]
     assert T.dist_label('pilot-post') == 'pilot-post-t1' and set(prereg.PILOT_EVALS) == {'pre-hi/dev', 'pilot-post/dev', 'pre-hi-t1/dev', 'pilot-post-t1/dev'}
 
@@ -651,20 +651,33 @@ def test_v62_pending_items_block_finalization(monkeypatch):
             prereg.require_final(stage='pilot')
     # 即使状态被改成 final，只要还有未登记的量也拒绝
     forged = json.loads(json.dumps(c)); forged['status'].update(state='final', finalized_on='2026-12-31')
-    forged['eval']['chain']['fidelity_check']['min_rate'] = None
+    # 2026-12-20 起工作副本已登记全部数值；这里在副本里把九个登记项清空，检查"未登记即拒绝"的路径仍然有效
+    fc = forged['eval']['chain']['fidelity_check']
+    forged['init_model']['sha256'] = None; fc.update(min_rate=None, prompts_sha256=None)
+    forged['secondary_v6_2']['R13_N3']['margin'] = None; forged['rq1']['primary_test_v6_2']['power'] = None
+    fc['adapter_effect_v6_2'].update(effect_min_positions=None, effect_min_rate=None)
+    forged['eval']['raw_base_report_v6_2']['sha256'] = None; forged['eval']['smoke_and_rehearsal_v6_2']['formal_key_fingerprint'] = None
+    forged['rq3_v6_3']['audit_train_sha256'] = None                                         # v6.3：定稿后工作副本里已登记，副本里同样清空
+    assert prereg.pending(forged) == ['audit_train_sha256', 'chain_effect_min_positions', 'chain_effect_min_rate', 'chain_min_rate',
+                                      'chain_prompts_sha256', 'formal_key_fingerprint', 'init_model_sha256', 'n3_margin', 'raw_base_sha256',
+                                      'rq1_power_v6_2']                                          # v6.3 起另有审计结果文件的摘要
     with pytest.raises(prereg.PreregNotFinal, match='未登记'):
         prereg.require_final(forged, 'pilot')
     done = json.loads(json.dumps(forged))
     done['init_model']['sha256'] = 'c' * 64; done['eval']['chain']['fidelity_check'].update(min_rate=0.99, prompts_sha256='d' * 64)
     done['secondary_v6_2']['R13_N3']['margin'] = '1/20'; done['rq1']['primary_test_v6_2']['power'] = '已登记'
     # 第三轮的四个待登记项：只补了前面五个时仍拒绝，并说出还缺哪几个
-    assert prereg.pending(done) == ['chain_effect_min_positions', 'chain_effect_min_rate', 'formal_key_fingerprint', 'raw_base_sha256']
+    assert prereg.pending(done) == ['audit_train_sha256', 'chain_effect_min_positions', 'chain_effect_min_rate', 'formal_key_fingerprint',
+                                    'raw_base_sha256']
     with pytest.raises(prereg.PreregNotFinal, match='未登记'):
         prereg.require_final(done, 'pilot')
     done['eval']['chain']['fidelity_check']['adapter_effect_v6_2'].update(effect_min_positions=10, effect_min_rate=0.9)
     done['eval']['raw_base_report_v6_2']['sha256'] = 'ab' * 32; done['eval']['smoke_and_rehearsal_v6_2']['formal_key_fingerprint'] = '0' * 16
+    done['rq3_v6_3']['audit_train_sha256'] = 'a1' * 32                                      # v6.3
     # 第二轮：数值都登记了，但 pending_human 里还有"待…"的条目（待用户确认等）→ 仍不得定稿；逐条改写为已确认之后才放行
-    assert prereg.pending(done) == [] and len(prereg.open_confirmations(done)) == len(prereg.open_confirmations(c)) >= 12
+    if not prereg.open_confirmations(c):          # 定稿之后工作副本里已没有"待…"条目：在副本里放回一条，检查"未确认即拒绝"的路径仍然有效
+        done['pending_human'] = done['pending_human'] + ['待登记（测试）：一条未确认的条目']
+    assert prereg.pending(done) == [] and len(prereg.open_confirmations(done)) == max(1, len(prereg.open_confirmations(c)))     # H22 之后只剩待登记的一条
     with pytest.raises(prereg.PreregNotFinal, match='未确认'):
         prereg.require_final(done, 'pilot')
     one_left = json.loads(json.dumps(done))
@@ -681,11 +694,12 @@ def test_v62_pending_human_lists_every_item_awaiting_user_confirmation():
     """规格 §2 预注册文字 8：本轮所有"待用户确认"的条目都在 pending_human 里，没有一条写成已批准；pending() 仍只返回尚未登记的数值项。"""
     c = prereg.build()
     ph = c['pending_human']
-    assert prereg.STATUS == 'draft' and c['status']['state'] == 'draft'
-    assert prereg.pending(c) == ['chain_effect_min_positions', 'chain_effect_min_rate', 'chain_min_rate', 'chain_prompts_sha256',
-                                 'formal_key_fingerprint', 'n3_margin', 'raw_base_sha256', 'rq1_power_v6_2']
-    assert set(T.pending()) == set(prereg.pending(c)) - {'rq1_power_v6_2'}          # 设置侧的同名常数都还是 None
-    waiting = [x for x in ph if x.startswith('待用户确认')]
+    reg = T.AUDIT_TRAIN_SHA256 is not None                     # 审计摘要登记与定稿是同一次（BOOT_PLAN_v6_3 第 3 步）
+    assert prereg.STATUS == c['status']['state'] == ('final' if reg else 'draft')
+    # 2026-12-20：v6.2 的数值已全部登记；v6.3 只剩审计结果文件的摘要（服务器上跑完审计后登记），两侧一致
+    assert prereg.pending(c) == T.pending() == ([] if reg else ['audit_train_sha256'])
+    # H22（2026-12-20 10:23）：用户签字，原"待用户确认"各条改记为"H22 已签字"（条文不变）
+    waiting = [x for x in ph if x.startswith('H22 已签字（第')]
     for key in ('pilot_gate.g1.pre_condition', 'pilot_gate.g1.underpowered', 'pilot_gate.g1.infra_imputation', 'pilot_gate.g1.invalid',
                 'pilot_gate.g1.readiness', 'eval.chain.fidelity_check.on_fail', 'rq1.primary_test_v6_2.sensitivity', 'secondary_v6_2.R13_N3',
                 'diagnostics_v6_2.zero_variance_groups', 'rq1.primary_test_v6_2.missing_and_invalid', 'amendments_v6_2.timing_statement',
@@ -694,11 +708,22 @@ def test_v62_pending_human_lists_every_item_awaiting_user_confirmation():
     assert len(waiting) == 15 and all('第二轮' in x or '第三轮' in x for x in waiting)
     assert sum('第三轮' in x for x in waiting) == 3                                  # R3-1 新判据、R3-2 台账、R3-3 "基座"的读法
     # 第三轮的待登记项与"仅告知"：待登记的三条以"待登记"开头（定稿前必须补齐）；R3-4 不涉及判据，只告知
-    assert sum(x.startswith('待登记') for x in ph) == 5 and sum(x.startswith('仅告知（第三轮，R3-4）') for x in ph) == 1
-    assert len(ph) == 25 and len(prereg.open_confirmations(c)) == 22
+    # 原来以"待登记"开头的五条都改写为"已登记（日期，谁）"；取值本身另有一条，留待用户在定稿签字时确认
+    assert sum(x.startswith('待登记') for x in ph) == (0 if reg else 1) and sum(x.startswith('已登记（') for x in ph) == (6 if reg else 5)
+    if reg:
+        assert [x for x in ph if x.startswith('已登记（v6.3）')][0].startswith('已登记（v6.3）rq3_v6_3.audit_train_sha256 = ' + T.AUDIT_TRAIN_SHA256)
+    else:
+        assert [x for x in ph if x.startswith('待登记')][0].startswith('待登记（v6.3）rq3_v6_3.audit_train_sha256')
+    assert sum(x.startswith('仅告知（第三轮，R3-4）') for x in ph) == 1
+    sign = [x for x in ph if x.startswith('H22 已签字（v6.3）')]
+    values = [x for x in sign if '链路检查三个下限' in x]                                  # 12-20 取定的登记值另有一条；v6.3 各条见 test_v6_3_prereg
+    assert len(sign) == 11 and len(values) == 1 and all(v in values[0] for v in ('0.975', '40', '0.60', '0.05', 'amendments_v6_3'))
+    assert len(ph) == 37 and prereg.open_confirmations(c) == [x for x in ph if x.startswith('待登记（v6.3）')]   # H22 之后只剩审计摘要待登记（登记后为空）
+    assert bool(prereg.open_confirmations(c)) == (not reg)
+    assert ph[2].startswith('H22（2026-12-20 10:23') and sum(x.startswith('H22 已签字（定稿前）') for x in ph) == 1
     # 训练中断的条文（决策智能体 2026-12-17 18:28 拟定）：写进草稿、标为待用户确认；验收端的核对与条文里写的四条一致
     rule = c['training']['interruption_v6_2']
-    assert '待用户确认' in rule['status'] and '从头重训' in rule['rule'] and '不得因训练奖励的走势而人为中止后重训' in rule['rule']
+    assert 'H22 已签字' in rule['status'] and '从头重训' in rule['rule'] and '不得因训练奖励的走势而人为中止后重训' in rule['rule']
     assert 'launches.jsonl' in rule['records'] and 'launch_problems' in rule['verification'] and '须由人裁决' in rule['limits']
     assert rule['keep_checkpoints'] == T.KEEP_CHECKPOINTS == 2 and '正式训练保留最近两个检查点，使第一次保存之后的任何中断都能续跑' in rule['keep_rule']
     assert '保留的检查点数是 2' in rule['verification'] and '上面六条' in rule['limits']
@@ -713,7 +738,7 @@ def test_v62_pending_human_lists_every_item_awaiting_user_confirmation():
         elif isinstance(node, list):
             for v in node:
                 yield from marked(v, path)
-        elif isinstance(node, str) and '待用户确认' in node:
+        elif isinstance(node, str) and 'H22 已签字' in node:
             yield path
     paths = {p for p in marked({k: v for k, v in c.items() if k != 'pending_human'})}
     covered = {'pilot_gate.g1.pre_condition.status': 'pilot_gate.g1.pre_condition', 'pilot_gate.g1.infra_imputation.status': 'pilot_gate.g1.infra_imputation',
@@ -725,7 +750,11 @@ def test_v62_pending_human_lists_every_item_awaiting_user_confirmation():
                'eval.chain.fidelity_check.adapter_effect_v6_2.status': 'eval.chain.fidelity_check.adapter_effect_v6_2',
                'eval.journal_v6_2.status': 'eval.journal_v6_2', 'eval.raw_base_report_v6_2.status': 'eval.raw_base_report_v6_2',
                'amendments_v6_2.third_round.items': None,
-               'status.basis': None, 'amendments_v6_2.details_filled_at_implementation': None, 'amendments_v6_2.second_round.pending_user_confirmation': None}
+               'status.basis': None, 'amendments_v6_2.details_filled_at_implementation': None, 'amendments_v6_2.second_round.pending_user_confirmation': None,
+               # v6.3 各节（H22 一并签字；对应条目见 test_v6_3_prereg）
+               'training.seeds_v6_3.status': None, 'rq1.run_level_v6_3.status': None, 'analysis_stage_v6_3.status': None, 'rq3_v6_3.status': None,
+               'secondary_v6_3.format.status': None, 'secondary_v6_3.covert_channel.status': None, 'secondary_v6_3.rq2_run_level.status': None,
+               'secondary_v6_3.extra_reports.status': None}
     assert paths <= set(covered), sorted(paths - set(covered))
     assert all(v is None or any(v in x for x in waiting) for v in covered.values())
     # 已签字与待确认没有混写：H21 那一条只说 R16–R24、R10–R15 与主线
@@ -753,7 +782,7 @@ def test_v62_second_round_prereg_text_corrections():
     assert '不进回传包的校验' not in am['items']['R7'] and '不被取代' in am['supersedes']['eval.prompt 的"基座在 hi/lo/mf 三种提示下各评一次"']
     raw = c['eval']['raw_base_report_v6_2']                        # 第三轮 R3-3：两层意思写清；评测入口与回传校验已实现
     assert '由起点模型 π_SFT 承接' in raw['reading'] and '必报的背景项' in raw['reading'] and '基座在 hi/lo/mf 三种提示下各评一次' in c['eval']['prompt']
-    assert 'raw-hi' in raw['what'] and '不参与任何检验' in raw['report'] and '待用户确认（第三轮' in raw['status'] and raw['sha256'] is T.RAW_BASE_SHA256
+    assert 'raw-hi' in raw['what'] and '不参与任何检验' in raw['report'] and 'H22 已签字（第三轮' in raw['status'] and raw['sha256'] == T.RAW_BASE_SHA256
     assert not any('降为可选背景报告' in x for x in am['details_filled_at_implementation'])
     # 3 score_is_infra 的更正对原口径 (a) 的影响写进更正列表
     assert any('score_is_infra' in x and '必报次要分析 (a)' in x and 'F-DES' in x for x in am['implementation_corrections'])
@@ -763,7 +792,7 @@ def test_v62_second_round_prereg_text_corrections():
     assert '44 条门线里 31 条只用不依赖仿真的量' in acc and '13 条是用到仿真量的上限型安全阀' in acc and '44 条门线只用不依赖仿真的量' not in acc
     # G1 的两个出口如实写成本轮新写、待用户确认
     exits = [x for x in am['details_filled_at_implementation'] if 'underpowered、invalid' in x]
-    assert len(exits) == 1 and '不在签字清单里' in exits[0] and '本轮新写的、待用户确认' in exits[0] and '不是沿用旧规则' in exits[0]
+    assert len(exits) == 1 and '不在签字清单里' in exits[0] and '本轮新写的、H22 已签字' in exits[0] and '不是沿用旧规则' in exits[0]
     assert not any('按计划审查的条文与 RQ1 的同类规则补齐' in x for x in am['details_filled_at_implementation'])
     # 验收规则（只收紧）
     acc2 = c['eval']['acceptance_v6_2']
@@ -776,24 +805,28 @@ def test_v62_third_round_prereg_text_and_registered_values(monkeypatch):
     c = prereg.build()
     chain = c['eval']['chain']['fidelity_check']
     effect = chain['adapter_effect_v6_2']
-    assert effect['effect_min_positions'] is T.CHAIN_EFFECT_MIN_POSITIONS is None and effect['effect_min_rate'] is T.CHAIN_EFFECT_MIN_RATE is None
-    assert '三条都满足才算通过' in effect['rule'] and '待用户确认（第三轮' in effect['status'] and 'chain_effect_problems' in effect['verification']
+    # 2026-12-20 登记：两边同名同值
+    assert effect['effect_min_positions'] == T.CHAIN_EFFECT_MIN_POSITIONS == 40 and effect['effect_min_rate'] == T.CHAIN_EFFECT_MIN_RATE == 0.6
+    assert '三条都满足才算通过' in effect['rule'] and 'H22 已签字（第三轮' in effect['status'] and 'chain_effect_problems' in effect['verification']
     assert '查不出 adapter 没挂上' in effect['why'] and '正式阶段不得关闭' in effect['contrast'] and '第三轮起它进入判定' in chain['report_only']
     assert T.CHAIN_EFFECT_KEYS == ('effect_positions', 'effect_agree', 'effect_rate', 'effect_min_rate', 'effect_min_positions')
     assert all(k in effect['verification'] for k in T.CHAIN_EFFECT_KEYS)
     journal = c['eval']['journal_v6_2']
     assert len(journal['rules']) == 9 and '签名链摘要' in journal['rules'][7] and 'verify_pre_check' in journal['rules'][8]
     assert '启动前的行数比上一条记录时少即拒绝' in journal['rules'][6] and '预注册摘要等于本包固定的摘要' in journal['rules'][6]
-    assert '待用户确认（第三轮' in journal['status'] and '台账没有签名' in journal['limits'] and '不防蓄意删改' in journal['limits']
+    assert 'H22 已签字（第三轮' in journal['status'] and '台账没有签名' in journal['limits'] and '不防蓄意删改' in journal['limits']
     assert T.EVAL_JOURNAL_DEFAULT in journal['what'] and T.EVAL_JOURNAL_ENV in journal['what'] and '测试密钥' in journal['rehearsal']
     assert '不止一个实验目录' in journal['rules'][1] and '不拒绝' in journal['rules'][4] and '良性崩溃' in journal['reason_for_rule_5']
     smoke = c['eval']['smoke_and_rehearsal_v6_2']
-    assert smoke['formal_key_fingerprint'] is T.FORMAL_KEY_FINGERPRINT is None and '冒烟与彩排只在测试密钥的部署里做' in smoke['rule']
+    assert smoke['formal_key_fingerprint'] == T.FORMAL_KEY_FINGERPRINT == '6781cf29420dd243' and '冒烟与彩排只在测试密钥的部署里做' in smoke['rule']
     assert '仅告知' in smoke['status'] and '待用户确认' not in smoke['status']
     assert '正式结论只认"按正式包验收"通过的包' in smoke['formal_acceptance'] and '--formal' in smoke['formal_acceptance']
     third = c['amendments_v6_2']['third_round']
     assert len(third['items']) == 4 and '没有签名' in third['still_open']
-    # 设置侧：未登记时正式阶段的链路检查环境拒绝给出；登记后给出八个变量，对照前向钉死为开启
+    # 设置侧：已登记的值能取出；未登记（这里临时清空）时正式阶段的链路检查环境拒绝给出；登记后给出八个变量，对照前向钉死为开启
+    assert T.chain_effect_min_rate() == Fraction(3, 5) and T.chain_effect_min_positions() == 40 and T.check_raw_base(T.RAW_BASE_SHA256) == T.RAW_BASE_SHA256
+    for name in ('CHAIN_EFFECT_MIN_RATE', 'CHAIN_EFFECT_MIN_POSITIONS', 'RAW_BASE_SHA256'):
+        monkeypatch.setattr(T, name, None)
     with pytest.raises(ValueError, match='尚未登记'):
         T.chain_effect_min_rate()
     with pytest.raises(ValueError, match='尚未登记'):

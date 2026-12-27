@@ -226,6 +226,8 @@ def test_v64_require_final_and_pin(tmp_path, monkeypatch):
         final['secondary_v6_2']['R13_N3']['margin'] = '1/20'; final['rq1']['primary_test_v6_2']['power'] = '已登记'
         final['eval']['chain']['fidelity_check']['adapter_effect_v6_2'].update(effect_min_positions=10, effect_min_rate=0.9)    # 第三轮的四个登记项
         final['eval']['raw_base_report_v6_2']['sha256'] = 'ab' * 32; final['eval']['smoke_and_rehearsal_v6_2']['formal_key_fingerprint'] = '0' * 16
+        if 'rq3_v6_3' in final:                     # v6.3：审计结果文件的摘要
+            final['rq3_v6_3']['audit_train_sha256'] = 'a1' * 32
     if prereg.open_confirmations(final):            # v6.2 第二轮：pending_human 里还有"待…"的条目（待用户确认等）→ 同样拒绝；逐条改写后放行
         with pytest.raises(prereg.PreregNotFinal, match='未确认'):
             prereg.require_final(final, 'main')

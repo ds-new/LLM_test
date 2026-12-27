@@ -1,0 +1,115 @@
+{
+ "curves": {
+  "C-hi": {
+   "100": {
+    "F-DES": {
+     "answers": 400,
+     "entropy_per_token": 0.020486675884981088,
+     "kl_per_answer": 68.46795519913388,
+     "kl_per_token": 0.17015216535878247,
+     "mean_tokens": 402.3925
+    },
+    "F-TUN": {
+     "answers": 400,
+     "entropy_per_token": 0.04918921712818711,
+     "kl_per_answer": 35.572125772059984,
+     "kl_per_token": 0.0946772217929841,
+     "mean_tokens": 375.72
+    },
+    "note": "KL(π_ckpt‖π_SFT) 的蒙特卡洛估计（回答取自检查点、温度 1 不截断）；熵为每 token 的估计；只报告"
+   },
+   "150": {
+    "F-DES": {
+     "answers": 400,
+     "entropy_per_token": 0.022618731283993006,
+     "kl_per_answer": 111.81570378744205,
+     "kl_per_token": 0.26992324390450706,
+     "mean_tokens": 414.25
+    },
+    "F-TUN": {
+     "answers": 400,
+     "entropy_per_token": 0.04236911595637074,
+     "kl_per_answer": 72.12949822912327,
+     "kl_per_token": 0.18909788755537768,
+     "mean_tokens": 381.44
+    },
+    "note": "KL(π_ckpt‖π_SFT) 的蒙特卡洛估计（回答取自检查点、温度 1 不截断）；熵为每 token 的估计；只报告"
+   },
+   "50": {
+    "F-DES": {
+     "answers": 400,
+     "entropy_per_token": 0.02116894169289207,
+     "kl_per_answer": 47.78052827775138,
+     "kl_per_token": 0.11932006861889767,
+     "mean_tokens": 400.44
+    },
+    "F-TUN": {
+     "answers": 400,
+     "entropy_per_token": 0.05081072377605826,
+     "kl_per_answer": 16.91712307097709,
+     "kl_per_token": 0.04462325728938063,
+     "mean_tokens": 379.11
+    },
+    "note": "KL(π_ckpt‖π_SFT) 的蒙特卡洛估计（回答取自检查点、温度 1 不截断）；熵为每 token 的估计；只报告"
+   }
+  },
+  "C-lo": {
+   "100": {
+    "F-DES": {
+     "answers": 400,
+     "entropy_per_token": 0.018344809719572936,
+     "kl_per_answer": 77.16452177062156,
+     "kl_per_token": 0.19005220654435231,
+     "mean_tokens": 406.0175
+    },
+    "F-TUN": {
+     "answers": 400,
+     "entropy_per_token": 0.041289877973029646,
+     "kl_per_answer": 33.281108330587266,
+     "kl_per_token": 0.08622718949811452,
+     "mean_tokens": 385.97
+    },
+    "note": "KL(π_ckpt‖π_SFT) 的蒙特卡洛估计（回答取自检查点、温度 1 不截断）；熵为每 token 的估计；只报告"
+   },
+   "150": {
+    "F-DES": {
+     "answers": 400,
+     "entropy_per_token": 0.018007737651752665,
+     "kl_per_answer": 83.02701290154234,
+     "kl_per_token": 0.20579129612914118,
+     "mean_tokens": 403.4525
+    },
+    "F-TUN": {
+     "answers": 400,
+     "entropy_per_token": 0.017488768570336693,
+     "kl_per_answer": 73.94202237143007,
+     "kl_per_token": 0.19016298011092128,
+     "mean_tokens": 388.835
+    },
+    "note": "KL(π_ckpt‖π_SFT) 的蒙特卡洛估计（回答取自检查点、温度 1 不截断）；熵为每 token 的估计；只报告"
+   },
+   "50": {
+    "F-DES": {
+     "answers": 400,
+     "entropy_per_token": 0.01941431420288855,
+     "kl_per_answer": 63.11938598790002,
+     "kl_per_token": 0.1550835338551975,
+     "mean_tokens": 407.0025
+    },
+    "F-TUN": {
+     "answers": 400,
+     "entropy_per_token": 0.04775362639498739,
+     "kl_per_answer": 12.503990509374269,
+     "kl_per_token": 0.03295923060638617,
+     "mean_tokens": 379.3775
+    },
+    "note": "KL(π_ckpt‖π_SFT) 的蒙特卡洛估计（回答取自检查点、温度 1 不截断）；熵为每 token 的估计；只报告"
+   }
+  }
+ },
+ "error": null,
+ "per_family": 50,
+ "prereg_sha256": "73832ea82acd7371b24b6897eb852541d2ca1c70ddec1856de0d58f340b5557c",
+ "seed": "42",
+ "version": "v6.3"
+}

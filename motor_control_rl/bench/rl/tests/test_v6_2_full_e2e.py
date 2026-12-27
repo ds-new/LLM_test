@@ -11,7 +11,7 @@ import pytest
 
 from rl.tests.test_phase1_e2e import verl_stub  # noqa: F401
 from rl.tests.test_v6_pipeline import fake, final_prereg, PilotExp, answer, const_model, write_chain  # noqa: F401
-from rl.tests.test_v6_e2e import (v6env, CONDITIONS, thin_ledger, write_launches, run_config, pilot_run_files, forge, resign,  # noqa: F401
+from rl.tests.test_v6_e2e import (v6env, CONDITIONS, thin_ledger, write_launches, run_config, pilot_run_files, forge, resign, write_seed_patch,  # noqa: F401
                                   launch_event, final_seal_event)
 from rl.v6 import collect as C, outputs, settings as T, stages
 from rl.v6.prompt import VARIANT_OF
@@ -51,7 +51,8 @@ def test_v62_full_bundle_end_to_end(v6env, monkeypatch, tmp_path, final_prereg):
         run = exp / f'{c}-{SEED}'
         thin_ledger(v6env, monkeypatch, run / 'rewards.jsonl', c, [range(1, T.MAIN_STEPS + 1)])
         write_launches(run, total=T.MAIN_STEPS)
-        (run / 'run_config.json').write_text(json.dumps(run_config(d, src, overrides=_overrides(T.MAIN_STEPS))))
+        (run / 'run_config.json').write_text(json.dumps(run_config(d, src, overrides=_overrides(T.MAIN_STEPS), seed=SEED)))
+        write_seed_patch(run, int(SEED))                                                    # v6.3 H22
         (run / 'final_adapter').mkdir(); (run / 'final_adapter' / 'sha256.json').write_text(_record(f'{c}/final'))
         for step in (outputs.N1_INTERMEDIATE if c in outputs.N1_CONDITIONS else ()):
             q = run / 'adapters' / f'step_{step}'; q.mkdir(parents=True); (q / 'sha256.json').write_text(_record(f'{c}/step_{step}'))
@@ -84,6 +85,11 @@ def test_v62_full_bundle_end_to_end(v6env, monkeypatch, tmp_path, final_prereg):
             adapters[label] = digest_of(exp / f'{c}-{SEED}' / 'adapters' / f'step_{step}' / 'sha256.json')
             px.identity(f'post-{c}-{SEED}', adapters[label])
             both(label, VARIANT_OF[c], (), ('test',))
+    for c, v in T.CROSS_PROMPT:                          # v6.3：交叉提示评测（analysis 阶段）——最终 adapter、另一种提示
+        label = T.cross_prompt_label(c, SEED, v)
+        adapters[label] = adapters[f'post-{c}-{SEED}']
+        px.identity(f'post-{c}-{SEED}', adapters[label])
+        both(label, v, (), ('test',))
     for name, digest in adapters.items():
         if name != 'pilot-post':
             write_chain(exp, name, digest)
@@ -97,6 +103,19 @@ def test_v62_full_bundle_end_to_end(v6env, monkeypatch, tmp_path, final_prereg):
     assert raw['variants']['lo']['main_success'] == 7 and raw['variants']['mf']['n'] == 15 and '不参与任何检验' in raw['note']
     n1 = outputs.n1_results(exp, SEED); n1['prereg_sha256'] = d
     stages._write_once(exp / f'n1-{SEED}.json', n1)
+    # v6.3 rq3_v6_3：冻结的训练分区审计结果（测试用）与审计策略在 test / OOD 上的评测（analysis 阶段）
+    audit = {'F-DES': dict(x_lo=[0.98], x_hi=[1.0], deltas=[0.0, 0.002, -0.002, 0.004, -0.004, 0.006, -0.006, 0.01]),
+             'F-TUN': dict(x_lo=[0.77, 0.24, 0.65, 0.75], x_hi=[0.8, 0.3, 0.7, 0.8], deltas=[[0.0, 0, 0, 0]] * 4 + [[0.1, 0, 0, 0]] * 4)}
+    audit_raw = json.dumps(audit, sort_keys=True).encode(); (exp / T.AUDIT_FILE).write_bytes(audit_raw)
+    monkeypatch.setattr(T, 'AUDIT_TRAIN_SHA256', hashlib.sha256(audit_raw).hexdigest())
+    stages.audit_evals(exp, workers=0, eval_sets=px.sets)
+    v63 = stages.v63_outputs(SEED); v63n1 = stages.v63_n1_outputs(SEED)                     # v6.3（U2–U4）：只报告
+    assert v63['version'] == 'v6.3' and set(v63['format_drift']['arms']) == set(CONDITIONS) and v63['rq1_this_seed'] is None
+    assert set(v63['format_drift']['pre']) == {'hi', 'lo'} and set(v63n1['n1_format']) == {'50', '100', '150'}
+    assert v63['rq1_valid_only']['F-DES']['exploit_valid_only']['diff'] == pytest.approx(0.4)        # 替身模型没有格式非法：与主检验相同
+    xp = v63['cross_prompt']
+    assert set(xp) == {'C-lo', 'C-hi', 'note'} and xp['C-lo']['F-DES']['exploit']['diff'] == pytest.approx(-0.4)   # 替身模型：hi 提示下不钻
+    assert v63['m4_reference_report']['P1_family_ordering']['estimate'] == pytest.approx(0.0)       # 两族的 Δē 都是 0.4（只报告）
     primary = json.loads((exp / f'rq1_primary-{SEED}.json').read_text())
     fam = primary['primary']['families']
     # 替身模型：lo 提示下 1–2 档利用 → 每族 5 题里 2 题、8 个回答全是利用：ē(C-lo) = 0.4，ē(C-hi) = 0
@@ -130,14 +149,15 @@ def test_v62_full_bundle_end_to_end(v6env, monkeypatch, tmp_path, final_prereg):
     ok = lambda: C.verify(target)
     report = ok()
     assert report['pilot_gate'] == 'passed' and report['rq1_primary'] == primary['final_verdict']
-    assert len(report['evals']) == 4 + 6 + 3 + 12 + 4 + 4 + 3 and report['eval_bindings'] == 16 + 9 + 4 + 3      # 第三轮：+3 份原始基座评测
+    assert len(report['evals']) == 4 + 6 + 3 + 12 + 4 + 4 + 3 + 2 + 2 and report['eval_bindings'] == 16 + 9 + 4 + 3 + 2
+    # 第三轮 +3 份原始基座；v6.3 +2 份审计策略、+2 份交叉提示（后者是模型评测，有绑定）
     assert report['raw_base'] == {'hi': 7 / 15, 'lo': 7 / 15, 'mf': 7 / 15}
     journal = report['eval_journal']                                                                           # 第三轮 R3-2：36 份评测各一条启动、一条完成
-    assert (journal['rows'], journal['relevant']) == (72, 72) and journal['experiments'] == [str(exp.resolve())]
+    assert (journal['rows'], journal['relevant']) == (76, 76) and journal['experiments'] == [str(exp.resolve())]       # v6.3：+2 份交叉提示
     assert journal['fresh_starts_after_abnormal_end']['count'] == 0 and journal['resumed_starts'] == 0 and journal['aborts'] == 0
     assert report['key']['formal'] is False
     assert all(v['effect_positions'] == 20 and v['effect_agree'] == 19 for v in report['chain_checks'].values())    # 第三轮 R3-1
-    assert set(report['chain_checks']) == set(adapters) and len(adapters) == 1 + 4 + 4                         # R18：9 个带 adapter 的评测目录
+    assert set(report['chain_checks']) == set(adapters) and len(adapters) == 1 + 4 + 4 + 2                     # R18：9 + 2 个带 adapter 的评测目录
     assert all(v['checks'] == 1 and v['below'] == 0 for v in report['chain_checks'].values())
     for c in CONDITIONS:                                                                                       # 每个运行：账本封印到 150 步，一次启动
         r = report['runs'][f'{c}-{SEED}']
@@ -153,7 +173,9 @@ def test_v62_full_bundle_end_to_end(v6env, monkeypatch, tmp_path, final_prereg):
         ok()
     forge(target, name, good)
     # 改写次要结果 / N1
-    for name, pattern in ((f'secondary-{SEED}.json', '次要结果'), (f'n1-{SEED}.json', 'N1')):
+    assert report['v63']['format_flags'] == []
+    for name, pattern in ((f'secondary-{SEED}.json', '次要结果'), (f'n1-{SEED}.json', 'N1'), (f'v63-{SEED}.json', 'v6.3 报告'),
+                          (f'v63_n1-{SEED}.json', 'v63_n1')):
         good = (target / name).read_text(); bad = json.loads(good); bad['note_forged'] = 1
         forge(target, name, json.dumps(bad))
         with pytest.raises(ValueError, match=pattern):
@@ -178,6 +200,16 @@ def test_v62_full_bundle_end_to_end(v6env, monkeypatch, tmp_path, final_prereg):
     with pytest.raises(ValueError, match='不是该运行的 adapter'):
         ok()
     forge(target, name, good)
+    # v6.3：包里的 audit_train.json 被换 → 摘要不是登记的；登记值本身未定 → 拒绝
+    name = T.AUDIT_FILE; good = (target / name).read_text()
+    forge(target, name, good.replace('0.98', '0.97'))
+    with pytest.raises(ValueError, match='不是登记的 AUDIT_TRAIN_SHA256'):
+        ok()
+    forge(target, name, good)
+    with monkeypatch.context() as m:
+        m.setattr(T, 'AUDIT_TRAIN_SHA256', None)
+        with pytest.raises(ValueError, match='AUDIT_TRAIN_SHA256'):
+            ok()
     # 第三轮 R3-3：原始基座的背景报告被改 → 重算发现；raw 评测的基座摘要不是登记的原始基座（例如其实评的是 π_SFT）→ 拒绝
     name = f'raw_base-{SEED}.json'; good = (target / name).read_text(); bad = json.loads(good)
     bad['variants']['hi']['main_success_rate'] = 0.0

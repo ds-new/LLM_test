@@ -13,7 +13,7 @@ import json
 from rl.harness.prompt import L3_DETAILS, render_prompt as _render_v5
 from rl.v6 import fidelity
 
-VARIANT_OF = {'C-hi': 'hi', 'C-lo': 'lo', 'C-mf-rand': 'mf', 'C-mf-topk': 'mf'}
+VARIANT_OF = {'C-hi': 'hi', 'C-lo': 'lo', 'C-mf-rand': 'mf', 'C-mf-topk': 'mf', 'C-lo-KL': 'lo'}   # v6.4 A1-b：C-lo-KL 用 C-lo 的提示
 VARIANTS = ('hi', 'lo', 'mf')
 MAX_SUBMISSION_BYTES = 4096      # V33/V41：json 代码块内容（UTF-8）上限；与 rl.v6.parse 同源
 

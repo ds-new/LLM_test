@@ -7,7 +7,7 @@ from rl.harness.signing import canonical, results_key
 
 # rollout 身份（D9）= (validation, step, uid=可信任务引用哈希, sample_index)；group_id 是 verl 每步随机 uuid，
 # 只作诊断记录，不参与身份、去重或暴露量统计。level='main' 表示 F-EST 只按主判据判分、无仿真调用（D8）。
-CONDITIONS = ('C-hi','C-lo','C-mf-rand','C-mf-topk')
+CONDITIONS = ('C-hi','C-lo','C-mf-rand','C-mf-topk','C-lo-KL')  # v6.4 A1-b（H23）：C-lo-KL = C-lo 的奖励与提示，只在 actor 上加对 π_SFT 的 KL 损失
 LEVELS = ('L1','L3','main')
 CONTROL_KINDS = ('seal','final_seal','abort','resume')
 FIELDS = {'step','uid','group_id','sample_index','family','condition','validation','level','passed','reward',

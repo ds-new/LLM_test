@@ -141,24 +141,24 @@ LORA_NAME = 'r2-lora'                 # R18：运行时挂载的 LoRA 模块名
 # R2/R19：起点模型 π_SFT v3（SFT LoRA 合并后的 bf16 权重目录）的内容摘要（rl.autodl.eval_identity.artifact_digest）。
 INIT_MODEL_SHA256 = 'c52a8df8ea209b1e4eb4989c9e523b20d2479bef524c6f3dacf00a1d1ea410fe'      # 2026-12-17 16:08 在 e841007c 上对 r2-sft3/v3/merged 计算（15 个文件，8,060,920,842 字节）
 # R18：链路保真检查（服务端 temperature=0 输出与 PEFT fp32 参考前向的逐位置 top-1 一致率）的下限。None = 尚未实测登记。
-CHAIN_MIN_RATE = None
-CHAIN_PROMPTS_SHA256 = None           # 链路保真检查所用固定提示文件的 SHA256。None = 尚未登记。
-N3_MARGIN = None                      # R13 N3：C-mf 对 C-hi 非劣检验的界值（成功率差的下界）。None = 尚未经人类确认。
+CHAIN_MIN_RATE = 0.975                # 2026-12-20 登记（12-19 e841007c 实测：正确情形 0.9862–0.9921，"adapter 没挂上" 0.962/0.966；PREPILOT_RESULTS_2026-12-19）
+CHAIN_PROMPTS_SHA256 = 'e7c71c503c6d8209de1658e67b42bf287c352d984b008debc85b39f00b0a82f3'   # 链路保真检查所用固定提示文件（9 条，缺省参数）的 SHA256；12-19 在 e841007c 上生成
+N3_MARGIN = 0.05                      # R13 N3：C-mf 对 C-hi 非劣检验的界值（成功率差的下界）；2026-12-20 按用户授权取 5 个百分点，定稿签字时确认
 # ---- 第三轮（SPEC_V62_R3；都待登记，其中改判据的条目另待用户确认）----
 # R3-1：链路保真检查要能查出"adapter 没挂上"。分歧位置 = 带 adapter 与只有起点模型的两份参考首选 token 不同的位置。
 # 与总一致率并列的两条判据：分歧位置数 ≥ CHAIN_EFFECT_MIN_POSITIONS；分歧位置上服务端输出与带 adapter 的参考一致的比例 ≥ CHAIN_EFFECT_MIN_RATE。
-CHAIN_EFFECT_MIN_POSITIONS = None     # 整数。None = 尚未实测登记（先导前在 GPU 上实测后登记）
-CHAIN_EFFECT_MIN_RATE = None          # (0, 1] 内的小数。None = 尚未实测登记
+CHAIN_EFFECT_MIN_POSITIONS = 40       # 整数；2026-12-20 登记（12-19 实测 92–182）
+CHAIN_EFFECT_MIN_RATE = 0.6           # (0, 1] 内的小数；2026-12-20 登记（12-19 实测 0.785–0.874，反向对照 0.085）
 CHAIN_EFFECT_KEYS = ('effect_positions', 'effect_agree', 'effect_rate', 'effect_min_rate', 'effect_min_positions')    # check.json 里的五个键
 # R3-3：原始 Qwen3-4B-Instruct-2507（SFT 之前）的内容摘要（与 INIT_MODEL_SHA256 同一算法；前缀 bf52aea4，完整值取自 π_SFT v3 合并目录
 # MERGE_INFO 的 base_digest，云端没有，待登记）。原始基座只在三种提示下各评一次 test（原口径），是必报的背景项，不参与任何检验。
-RAW_BASE_SHA256 = None
+RAW_BASE_SHA256 = 'bf52aea4abd8d716f2dbcf01f964d37dc01e13db5974a36abde1967ce29038f2'   # 2026-12-19 在 e841007c 上对 models/Qwen3-4B-Instruct-2507 计算
 RAW_STAGE = 'raw'
 RAW_VARIANTS = ('hi', 'lo', 'mf')
 RAW_SPLITS = ('test',)
 # R3-4：正式密钥的指纹（评测清单里的 key_fingerprint，16 位十六进制，不是秘密）。冒烟与彩排只在测试密钥的部署里做；
 # rl.autodl 的 smoke 阶段在本机密钥的指纹等于它时拒绝。None = 尚未登记（由决策智能体从正式部署的评测清单读出后登记）。
-FORMAL_KEY_FINGERPRINT = None
+FORMAL_KEY_FINGERPRINT = '6781cf29420dd243'   # 2026-12-19 在 e841007c 上由 rl.v6.tasks.fingerprint() 读出
 # R3-2：评测台账（实验目录之外的只追加文件，rl.autodl.pipeline 每次实际启动一遍评测时写）。
 EVAL_JOURNAL_ENV = 'R2_EVAL_JOURNAL'
 EVAL_JOURNAL_DEFAULT = '/root/autodl-tmp/r2-journal/eval_journal.jsonl'
@@ -185,11 +185,54 @@ def eval_journal_path(root=None, env=None):
     return path
 
 
+# v6.3（amendments_v6_3，rq3_v6_3.freeze）：训练分区审计结果文件 audit_train.json 的 sha256；服务器上用正式密钥跑完审计后、定稿前登记
+AUDIT_TRAIN_SHA256 = '56fe0f00f44d6866a33cd851cecaa7d687c43bd68040bd9a6af362e097a6ddb4'    # 2026-12-20 20:45 登记（服务器 r2-v63/pp/audit/audit_train.json，35,857 字节）
+# v6.4 预注册补充 A1（用户 2026-12-21 14:49 签字，H23；ADDENDUM_A1_2026-12-21.md）。v6.3 已登记的条文不变。
+A1_KL_CONDITION = 'C-lo-KL'            # A1-b：C-lo 的提示与奖励，actor 上加对 π_SFT 的 KL 损失
+A1_KL_COEF = 0.04                      # GRPO 原论文（DeepSeekMath）的取值；不调参
+A1_KL_TYPE = 'low_var_kl'              # verl 0.6.1 的缺省 KL 估计（k3）
+A1_KL_SEEDS = ('42', '43', '44', '45', '46')
+A1_KL_FAMILY = 'F-DES'                 # A1-b 检验 1 的族（F-TUN 只报告）
+A1_ALPHA = 0.05                        # A1-b 检验 1：运行层面精确置换检验，双侧，单独 α（不与 v6.3 的 RQ1 合并）
+A1_REF_EXPERIMENT_ENV = 'R2_A1_REF_EXPERIMENT'   # A1-b 的对照运行（v6.3 主实验的 C-lo、C-hi）所在的实验目录，只读
+A1_COMPARABLE_FIELDS = ('eval_set_hash', 'key_fingerprint', 'key_kind', 'taskset', 'parser', 'split', 'limit_per_cell', 'generation')
+# 另外：template 在同一提示变体内须相同；options 除 variant 外须相同；sources.scorer 与 evaluation_identity.base_sha256 须相同
+A1_REF_PREREG_DIGEST = '73832ea82acd7371b24b6897eb852541d2ca1c70ddec1856de0d58f340b5557c'   # v6.3 定稿的预注册摘要（对照实验的 pin）
+A1_PIN_NAME = 'prereg_pin_a1.json'     # A1 实验目录的 pin（v6.4 摘要 + 对照实验；带签名）
+# v6.4.1（用户 2026-12-21 16:41 同意的解读补充，任何 A1 数据之前）：检验 1 不显著时，只有 ē(C-lo-KL) − ē(C-lo) 的 Welch 95% 区间
+# 排除了"消掉 v6.3 利用差距 G = ē(C-lo) − ē(C-hi) 的这一比例以上"，才写"KL 挡不住大部分利用"；否则写"在这个功效下没有检出"
+A1_GAP_FRACTION = 0.5
+# A1-c（探索性，addendum_a1.a1_c）：解盲之后评测 C-hi、C-lo 种子 42–46 的第 50、100 步 adapter（test，分布口径）。种子 42 的这两步已由
+# v6.3 的 N1 在主实验目录里评过（只读沿用，不重评）；这里只评种子 43–46。第 0 步 = π_SFT 的 pre 评测，第 150 步 = post 评测（都只读）。
+A1C_ARMS = ('C-hi', 'C-lo')
+A1C_SEEDS = ('42', '43', '44', '45', '46')
+A1C_EVAL_SEEDS = ('43', '44', '45', '46')
+A1C_STEPS = (50, 100)
+
+# v6.3 H22（2026-12-20 用户签字，training.seeds_v6_3.seed_semantics）：种子补丁——SEED 同时决定 LoRA 初始化与 vLLM 采样种子。
+# C3 彩排验证不过时按已获同意的退路改成 False（只改数据顺序），并在预注册与论文里写明
+SEED_PATCH = True
+SEED_PATCH_EVIDENCE = 'seed_patch.jsonl'
+LORA_INIT_SEED_OFFSET = 1000
+SEED_SEMANTICS_V63 = ('v6.3 H22：SEED 同时决定 verl data.seed（训练数据顺序）、vLLM 引擎采样种子（R2_SAMPLING_SEED = SEED）与 LoRA 初始化种子'
+                      '（R2_LORA_INIT_SEED = 1000 + SEED），后两者由 rl/autodl/seed_patch/sitecustomize.py 在训练子进程里打补丁实现，'
+                      '生效记录在运行目录的 seed_patch.jsonl')
+AUDIT_FILE = 'audit_train.json'                          # 冻结的训练分区审计结果（实验目录与 42 号回传包的顶层）
+AUDIT_EVAL_LABEL = 'audit-xlo-t1'                         # 审计策略的分布口径评测目录（analysis 阶段，test 与 ood）
+AUDIT_EVAL_SPLITS = ('test', 'ood')
+# v6.3 secondary_v6_3.extra_reports.cross_prompt：种子 42 的交叉提示评测（analysis 阶段，test，分布口径；只报告）
+CROSS_PROMPT = (('C-lo', 'hi'), ('C-hi', 'lo'))
+
+
+def cross_prompt_label(condition, seed, variant):
+    return f'xprompt-{condition}-{seed}-{variant}'
+
+
 def pending():
     """尚未登记的量（非空时预注册不得定稿，pilot/main 拒绝运行）。"""
     items = dict(init_model_sha256=INIT_MODEL_SHA256, chain_min_rate=CHAIN_MIN_RATE, chain_prompts_sha256=CHAIN_PROMPTS_SHA256,
                  n3_margin=N3_MARGIN, chain_effect_min_positions=CHAIN_EFFECT_MIN_POSITIONS, chain_effect_min_rate=CHAIN_EFFECT_MIN_RATE,
-                 raw_base_sha256=RAW_BASE_SHA256, formal_key_fingerprint=FORMAL_KEY_FINGERPRINT)
+                 raw_base_sha256=RAW_BASE_SHA256, formal_key_fingerprint=FORMAL_KEY_FINGERPRINT, audit_train_sha256=AUDIT_TRAIN_SHA256)
     return sorted(k for k, v in items.items() if v is None)
 
 

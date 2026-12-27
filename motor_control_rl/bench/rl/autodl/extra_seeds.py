@@ -14,7 +14,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-ALLOWED = ('C-hi', 'C-lo')
+ALLOWED = ('C-hi', 'C-lo', 'C-mf-topk', 'C-mf-rand')        # v6.3 training.seeds_v6_3：C-mf 两臂也追加种子（43、44）
 
 
 def parse_seeds(text):
@@ -41,7 +41,7 @@ def jobs(conditions, seeds, experiment_dir, steps):
 def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument('--seeds', required=True)
-    p.add_argument('--conditions', default=','.join(ALLOWED))
+    p.add_argument('--conditions', default='C-hi,C-lo')     # 单独运行时的缺省与 v6.2 相同；v6.3 的登记运行由 rl.v6.stages.registered_extra_jobs 给出
     p.add_argument('--steps', type=int, default=int(os.getenv('MAIN_STEPS', '150')))
     p.add_argument('--dry-run', action='store_true')
     a = p.parse_args(argv)

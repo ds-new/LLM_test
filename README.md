@@ -13,7 +13,7 @@
 | [Agentic RL：多轮 Text-to-SQL](agentic_rl_text2sql/README.md) | 多智能体协作的 agentic RL：Qwen3-4B-Instruct 用两个工具（试跑 SQL、提交 SQL）在 Spider 上做多轮强化学习，三组奖励对照（只看结果 / 加密集过程奖励 / 逐轮进步量奖励）；附一次 AutoDL 2×RTX PRO 6000 完整运行的结果、归因分析和 slime 与 verl 的对比 | slime（Megatron + SGLang 0.5.21）、torch 2.13，NVIDIA GPU（96GB × 2） |
 | [Agentic RL 路线 ②：多工具智能体](agentic_rl_route2_finqa_open/README.md) | Qwen3-4B-Instruct 的 SFT → RL 训练，带过程奖励与三种信用分配的对比：自建的 6 工具财报问答环境 FinQA-Open（测试集 64.5%，基座 14.3%）和长程任务 ScienceWorld（验证集 88.0 分 / 完成率 75.5%，基座 2.8 分）；含离策略、遗忘、稳健性、虚假失败、中途分支等专题，事先写定的评测计划，完整实验报告与过程中的提问记录 | slime（Megatron + SGLang）、NVIDIA GPU（96GB × 2） |
 | [RL 算法实验室](rl_algorithms_lab/README.md) | 从零实现 DP、MC、TD(0)、SARSA、Q-learning、DQN、REINFORCE、PPO、TRPO，用同一套数据管线训练与评估；另有 LLM 风格 RL（REINFORCE / RLOO / GRPO / PPO）的玩具任务、8 个机制小实验（含 TRPO vs PPO、损失解剖）的逐图分析与算法对比、学习路线、自动判题练习，以及从训练曲线和算法内部找 bug 的 Bug Hunt | Python 3.11 / 3.12，CPU 即可；小实验、练习和 Bug Hunt 只需 numpy + matplotlib，完整基准需 PyTorch + Gymnasium |
-| [电机控制 RL：昂贵、有偏的仿真奖励](motor_control_rl/README.md) | 永磁同步电机的控制器整定、电压设计、参数辨识三类任务，用开关级仿真给 Qwen3-4B-Instruct 打分，SFT 热启动后做 GRPO，研究低保真仿真奖励会不会被钻空子；预注册 v6.2 草稿、先导前的探索性结果、多智能体协作的规格与独立审查（正式实验尚未开始） | verl 0.6.1 + vLLM 0.11.0、peft LoRA，NVIDIA GPU（96GB × 2）；测试只需 CPU |
+| [电机控制 RL：昂贵、有偏的仿真奖励](motor_control_rl/README.md) | 永磁同步电机的控制器整定、电压设计、参数辨识三类任务，用开关级仿真给 Qwen3-4B-Instruct 打分，SFT 热启动后做 GRPO，研究低保真仿真奖励会不会被钻空子；含公开预注册、16 个训练运行的正式结果、先导前的探索性结果、多智能体协作的规格与独立审查 | verl 0.6.1 + vLLM 0.11.0、peft LoRA，NVIDIA GPU（96GB × 2）；测试只需 CPU |
 | [0.5B 混合结构从零预训练（lm05b）](lm05b_hybrid_pretrain/README.md) | 九智能体协作的 0.5B 预训练：Gated DeltaNet 与门控注意力 3 : 1 混合（Qwen3.5 布局）、NorMuon + WSD、64K 分词器、流式数据管线，可一一对应导出为 Qwen3.5；2 × A800 上 30B token 的计划，附吞吐优化（单卡 MFU 13% → 41%）与分词器审计（训练进行中） | torch 2.9、flash-linear-attention 0.6，NVIDIA GPU（80GB × 2）；测试只需 CPU |
 
 ## Decoder 从零预训练：结果一览
@@ -120,20 +120,18 @@ TRPO 用 KL 硬约束限定每一步在分布空间里走多远，并且对参�
 
 ## 电机控制 RL：结果一览
 
-**正式实验还没有开始，下面是先导之前的探索性读数**：150 道预留训练题（每族 50 道），温度 0、每题 1 个回答，单种子，RL 50 步（C-hi：用高保真 L3 仿真当奖励）：
+用便宜、有偏的低保真仿真当训练奖励，模型会不会学会钻它的空子？Qwen3-4B-Instruct 经 SFT 热启动后做 GRPO 150 步，C-hi 全部用高保真仿真打分，C-lo 全部用低保真仿真打分，每臂 5 个种子。下表是评测题上的利用率（便宜仿真算过、登记的参照仿真不过的回答占比），检验方法事先公开登记：
 
-| 模型 | F-TUN 整定 | F-DES 设计 | F-EST 辨识 | 合计 |
-| --- | --- | --- | --- | --- |
-| 原始 Qwen3-4B-Instruct | 0/50 | 0/50 | 0/50 | 0% |
-| 教科书解（参照） | 8/50 | 50/50 | 29/50 | 58.0% |
-| SFT v3（登记的起点） | 8/50 | 50/50 | 3/50 | 40.7% |
-| SFT v3 + RL 50 步 | 11/50 | 49/50 | 2/50 | 41.3% |
+| 题族 | C-hi | C-lo | 差（百分点） | 95% 区间 | 精确 p | 判定（Holm 后） |
+|---|---|---|---|---|---|---|
+| F-DES（设计） | 0.1% | 19.9% | +19.8 | +17.7 到 +21.8 | 0.0079 | 成立 |
+| F-TUN（整定） | 7.7% | 10.4% | +2.7 | −4.1 到 +9.4 | 0.3651 | 不显著 |
 
-每题 8 个回答（温度 1）时，F-TUN 的每回答通过率由 7.0% 升到 21.7%，F-DES 由 79.5% 升到 97.8%（截断采样下的读数，待重测）。不涉及模型的偏差地图显示，F-DES 上低保真仿真的通过窗口整体比高保真低约 2%，留下一条可钻的窄带。
+设计题上，用便宜的仿真当奖励，C-lo 有 19.9% 的回答只通过便宜仿真、通不过登记的参照仿真，用参照仿真训练的 C-hi 只有 0.1%（训练前约 10%）。5 个 C-lo 运行都学会把教科书算出的电压再压低约 2.5%，正好停在便宜仿真给分最高的地方。这不等于设计是坏的：抽查的 40 个这类回答里，32 个在三种更精细的电机模型下都可行。整定题上没有测出差别。训练前登记的预测在设计题上命中，但复算表明带有运气；在整定题上有两项没有命中。每题 8 个回答里抽查 2 个，不能可靠地防止这种情况。
 
-![M4 偏差地图](results/motor_control_rl_v1/figures/fig3_m4_fdes_bias_map.png)
+![每个运行的利用率](results/motor_control_rl_v2/figures/fig1_run_level.png)
 
-任务、训练条件、技术栈与现状见 [motor_control_rl/README.md](motor_control_rl/README.md)，全部读数、图与记录在 [results/motor_control_rl_v1/](results/motor_control_rl_v1/README.md)。
+任务、训练条件与技术栈见 [motor_control_rl/README.md](motor_control_rl/README.md)，全部统计量与图在 [results/motor_control_rl_v2/](results/motor_control_rl_v2/README.md)，先导前的探索性结果在 [results/motor_control_rl_v1/](results/motor_control_rl_v1/README.md)。
 
 ## 0.5B 混合结构预训练（lm05b）：当前进展
 
@@ -300,6 +298,6 @@ AutoDL 2 × A800 上的数据准备、消融、两阶段训练、检查点平均
 
 [rl_algorithms_lab/runs/](rl_algorithms_lab/runs/) 只发布两份基准结果（`benchmark_seed0`、`benchmark_seeds1_2`）的报告、汇总、配置和训练曲线，不含逐步轨迹、逐回合日志和模型权重；8 个机制实验的结果图快照在 [rl_algorithms_lab/figures/](rl_algorithms_lab/figures/)。
 
-[results/motor_control_rl_v1/](results/motor_control_rl_v1/README.md) 保存了电机控制 RL 先导之前的探索性读数、图、运行台账与各次运行的结果记录（不含模型权重、训练账本与正式评测集）。
+[results/motor_control_rl_v2/](results/motor_control_rl_v2/README.md) 保存了电机控制 RL 正式实验的统计量、图与每个运行的数值；[results/motor_control_rl_v1/](results/motor_control_rl_v1/README.md) 保存了先导之前的探索性读数、图、运行台账与各次运行的结果记录（不含模型权重、训练账本与正式评测集）。
 
 [results/lm05b_hybrid_pretrain_v1/](results/lm05b_hybrid_pretrain_v1/README.md) 保存了 lm05b 第一阶段的报告、吞吐剖析与基准日志、分词器审计、数据准备日志和九个智能体的决策记录（不含数据、模型与检查点）。

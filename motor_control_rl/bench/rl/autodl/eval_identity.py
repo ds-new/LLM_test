@@ -50,7 +50,7 @@ def expected_identity(label, seed, base_sha256, adapter_sha256=None, run_id=None
                  else label.removeprefix('post-').removesuffix('-'+str(seed)))
     if label not in NO_ADAPTER_LABELS + ('pilot-post', 'smoke') and label != 'post-'+condition+'-'+str(seed):
         raise ValueError('非法评测阶段')
-    if condition not in ('base', 'C-hi', 'C-lo', 'C-mf-rand', 'C-mf-topk'):
+    if condition not in ('base', 'C-hi', 'C-lo', 'C-mf-rand', 'C-mf-topk', 'C-lo-KL'):   # v6.4 A1-b
         raise ValueError('非法评测条件')
     if label in PRE_LABELS:
         if adapter_sha256 is not None: raise ValueError('pre 不得有 adapter')

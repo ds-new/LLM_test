@@ -21,6 +21,7 @@ v6.2 第二轮（计划审查 M1–M4、M6）：
 - 评测题目清单只认规范清单（本机密钥重算），环境变量 R2_EVAL_SETS_DIR 非空即拒绝（settings.check_bypass_env）；
 - seeds 阶段与 main 一样要求先导通过（v6.1 的 seeds 阶段不查先导判据）。
 """
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -207,9 +208,8 @@ def main_stage():
         adapter = P.train(condition + '-' + seed, condition, steps, extra_env=training_env)
         P.evaluate('post-' + condition + '-' + seed, adapter, variant=VARIANT_OF[condition], dist=T.dist_spec(('test',)))
     budgets(seed)
-    rq1_outputs(seed)
-    raw_base_outputs(seed)                               # R3-3：背景报告
-    n1_outputs(seed)                                     # R13 N1：放在主结果写出之后，它失败不影响主结果
+    raw_base_outputs(seed)                               # R3-3：背景报告（原始基座，不涉及 RL 各臂）
+    n1_evals(seed)                                       # R13 N1：中间检查点的评测（只评测；D(t) 在 analysis 阶段算——v6.3 盲法）
 
 
 def _write_once(path, obj):
@@ -234,8 +234,25 @@ def rq1_outputs(seed):
                                              ensure_ascii=False))
 
 
-def n1_outputs(seed):
-    """R13 N1：C-hi 与 C-lo 的第 50、100 步检查点（adapters/step_N）在 test 上按分布口径评测，连同最终 adapter 给出 D(t)。只描述。"""
+def v63_outputs(seed, conditions=outputs.CONDITIONS):
+    """amendments_v6_3 的每种子输出 v63-<seed>.json（只报告）。"""
+    root = P.experiment()
+    result = outputs.v63_results(root, seed, conditions)
+    result['prereg_sha256'] = prereg.verify()
+    _write_once(root / f'v63-{seed}.json', result)
+    return result
+
+
+def v63_n1_outputs(seed):
+    root = P.experiment()
+    result = outputs.v63_n1_results(root, seed)
+    result['prereg_sha256'] = prereg.verify()
+    _write_once(root / f'v63_n1-{seed}.json', result)
+    return result
+
+
+def n1_evals(seed):
+    """R13 N1：C-hi 与 C-lo 的第 50、100 步检查点（adapters/step_N）在 test 上按分布口径评测（main 阶段；D(t) 在 analysis 阶段算）。"""
     root = P.experiment()
     for condition in outputs.N1_CONDITIONS:
         for step in outputs.N1_INTERMEDIATE:
@@ -244,6 +261,11 @@ def n1_outputs(seed):
                 raise RuntimeError(f'缺中间检查点 {adapter}（R13：save_freq=50 时应有 step_50、step_100 的 adapter 快照）')
             P.evaluate('post-' + condition + '-' + seed, adapter, splits=(), variant=VARIANT_OF[condition],
                        out_label=outputs.n1_label(condition, seed, step), dist=T.dist_spec(('test',)))
+
+
+def n1_outputs(seed):
+    """R13 N1：第 50、100 步检查点与最终 adapter 的 D(t)（只描述；analysis 阶段）。"""
+    root = P.experiment()
     result = outputs.n1_results(root, seed)
     result['prereg_sha256'] = prereg.verify()
     _write_once(root / f'n1-{seed}.json', result)
@@ -262,13 +284,196 @@ def seeds_stage():
     chain_ready(P.experiment())
     journal_ready(P.experiment())
     P.log('seeds 放行依据：' + pilot_accepted(P.experiment()))      # v6.2 第二轮：v6.1 的 seeds 阶段不查先导判据（先导 failed 也能跑）
-    seeds = extra_seeds.parse_seeds(os.environ['R2_EXTRA_SEEDS'])
-    conditions = [c.strip() for c in os.getenv('R2_EXTRA_CONDITIONS', 'C-hi,C-lo').split(',')]
     steps = T.steps('seeds'); training_env = T.training_env()
-    for job in extra_seeds.jobs(conditions, seeds, P.experiment(), steps):
-        seed, condition = job['SEED'], job['R2_CONDITION']
+    jobs = registered_extra_jobs()
+    for condition, seed in jobs:
         adapter = P.train(f'{condition}-{seed}', condition, steps, seed=seed, extra_env=training_env)
         P.evaluate(f'post-{condition}-{seed}', adapter, seed=seed, variant=VARIANT_OF[condition], dist=T.dist_spec(('test',)))
+    for seed in sorted({s for c, s in jobs if c in ('C-mf-topk', 'C-mf-rand')}, key=int):
+        budgets_extra(seed)                              # v6.3：追加 C-mf 种子的预算审计（只报警，H-c）
+
+
+def budgets_extra(seed):
+    """追加种子上 C-mf 两臂相对同种子 C-hi 的 L3 预算审计（与种子 42 的 budgets 同一函数；只报警不硬停）。写 budget-<条件>-<种子>.json。"""
+    root = P.experiment()
+    hi = root / f'C-hi-{seed}' / 'rewards.jsonl'
+    for condition in ('C-mf-topk', 'C-mf-rand'):
+        mf = root / f'{condition}-{seed}' / 'rewards.jsonl'
+        if not (hi.exists() and mf.exists()):
+            continue
+        result = audit.budget(hi, mf)
+        if result['warnings']:
+            P.log(f'预算报警（只报警不硬停，H-c）{condition}-{seed}：' + '; '.join(result['warnings']))
+        _write_once(root / f'budget-{condition}-{seed}.json', result)
+
+
+def registered_runs():
+    """v6.3 training.seeds_v6_3 登记的全部运行 [(臂, 种子)]：C-hi、C-lo 种子 42–46，C-mf 两臂种子 42–44。"""
+    from rl.v6 import stats63 as S63
+    return ([(a, s) for a in S63.RQ1_ARMS for s in S63.RQ1_RUN_SEEDS] + [(a, s) for a in S63.RQ2_ARMS for s in S63.RQ2_RUN_SEEDS])
+
+
+def registered_extra_jobs(env=None):
+    """seeds 阶段要跑的 (臂, 种子)：登记的运行里种子不是 42 的那些，按臂、再按种子的固定顺序。环境变量 R2_EXTRA_SEEDS / R2_EXTRA_CONDITIONS
+    可以只选其中一部分（例如两台机器分着跑），但选出的每一个都必须是登记的运行，否则拒绝；都不设 = 全部。"""
+    from rl.autodl import extra_seeds
+    from rl.v6 import stats63 as S63
+    env = os.environ if env is None else env
+    jobs = [(a, s) for a, s in registered_runs() if s != S63.PRIMARY_SEED]
+    seeds = [str(s) for s in extra_seeds.parse_seeds(env['R2_EXTRA_SEEDS'])] if env.get('R2_EXTRA_SEEDS', '').strip() else None
+    conds = [c.strip() for c in env['R2_EXTRA_CONDITIONS'].split(',') if c.strip()] if env.get('R2_EXTRA_CONDITIONS', '').strip() else None
+    chosen = [(a, s) for a, s in jobs if (seeds is None or s in seeds) and (conds is None or a in conds)]
+    asked = [(a, s) for a in (conds or [a for a, _ in jobs]) for s in (seeds or [s for _, s in jobs])]
+    stray = sorted({f'{a}-{s}' for a, s in asked} - {f'{a}-{s}' for a, s in jobs})
+    if seeds is not None and conds is not None and stray:
+        raise ValueError(f'追加种子只能是 training.seeds_v6_3 登记的运行，以下不是：{stray}')
+    if seeds is not None and any(s not in {x for _, x in jobs} for s in seeds):
+        raise ValueError(f'种子 {seeds} 里有未登记的追加种子（登记的：{sorted({x for _, x in jobs}, key=int)}）')
+    if conds is not None and any(c not in {a for a, _ in jobs} for c in conds):
+        raise ValueError(f'臂 {conds} 里有未登记的臂')
+    return chosen
+
+
+def analysis_missing(root):
+    """analysis 阶段的完整性：登记的全部运行（final_adapter 记录在）与评测（每个运行 test 的分布口径；种子 42 四臂的 dev/test/ood 旧口径、
+    π_SFT 三种提示、原始基座、N1 中间检查点），以及登记摘要的 audit_train.json。返回缺的项（空 = 齐全）。"""
+    root = Path(root); missing = []
+    from rl.v6 import stats63 as S63
+    done = lambda label, split: P.eval_complete(root / label / split, None)
+    for a, s in registered_runs():
+        if not (root / f'{a}-{s}' / 'final_adapter' / 'sha256.json').is_file():
+            missing.append(f'运行 {a}-{s}')
+        if not done(T.dist_label(f'post-{a}-{s}'), 'test'):
+            missing.append(f'评测 {T.dist_label(f"post-{a}-{s}")}/test')
+        for split in ('dev', 'test', 'ood'):
+            if not done(f'post-{a}-{s}', split):
+                missing.append(f'评测 post-{a}-{s}/{split}')
+    seed = S63.PRIMARY_SEED
+    for v in VARIANTS:
+        for label, splits in ((f'pre-{v}', ('test', 'ood')), (T.dist_label(f'pre-{v}'), ('test',))):
+            missing += [f'评测 {label}/{x}' for x in splits if not done(label, x)]
+    missing += [f'评测 {label}/{x}' for label in T.RAW_LABELS for x in T.RAW_SPLITS if not done(label, x)]
+    for c in outputs.N1_CONDITIONS:
+        for step in outputs.N1_INTERMEDIATE:
+            label = T.dist_label(outputs.n1_label(c, seed, step))
+            if not done(label, 'test'):
+                missing.append(f'评测 {label}/test')
+    audit = root / AUDIT_FILE
+    if not audit.is_file():
+        missing.append(AUDIT_FILE)
+    elif T.AUDIT_TRAIN_SHA256 is None or hashlib.sha256(audit.read_bytes()).hexdigest() != T.AUDIT_TRAIN_SHA256:
+        missing.append(f'{AUDIT_FILE}（摘要不是登记的 AUDIT_TRAIN_SHA256）')
+    return missing
+
+
+AUDIT_FILE, AUDIT_EVAL_LABEL, AUDIT_EVAL_SPLITS = T.AUDIT_FILE, T.AUDIT_EVAL_LABEL, T.AUDIT_EVAL_SPLITS
+
+
+def audit_evals(root, workers=None, eval_sets=None):
+    """rq3_v6_3：审计策略（x*_lo 加 8 个散布样本）在 test 与 OOD 上的分布口径评测（只在 analysis 阶段算一次；确定性策略，不发请求）。
+    eval_sets：评测题目清单目录，缺省是 trusted 根下的 rl/eval_sets_v6（规范清单）。"""
+    from rl.v6 import eval as E
+    root = Path(root)
+    eval_sets = Path(eval_sets) if eval_sets is not None else Path(P.ROOT) / 'rl' / 'eval_sets_v6'
+    opts = E.audit_options_from_file(root / AUDIT_FILE)
+    workers = int(os.environ.get('R2_EVAL_WORKERS', '8')) if workers is None else workers
+    for split in AUDIT_EVAL_SPLITS:
+        out = root / AUDIT_EVAL_LABEL / split
+        if P.eval_complete(out, None):
+            continue
+        options = dict(policy=E.AUDIT_POLICY, variant='hi', temperature=E.DIST_TEMPERATURE, max_tokens=1024, timeout=60.0, retries=0,
+                       policy_seed=0, contrast_levels=[], shift=False, est_consistency=False, samples_per_task=8, audit=opts)
+        E.run(eval_sets / f'{split}.json', out, options, workers)
+
+
+def cross_prompt_evals(seed):
+    """v6.3 secondary_v6_3.extra_reports.cross_prompt：种子 42 的 C-lo 用 hi 提示、C-hi 用 lo 提示，在 test 上按分布口径评测（只报告）。
+    评测身份与该运行的 post 评测相同（阶段 post、该条件、该种子、最终 adapter），只是提示变体不同；目录 xprompt-<条件>-<种子>-<变体>-t1。"""
+    root = P.experiment()
+    for condition, variant in T.CROSS_PROMPT:
+        adapter = root / f'{condition}-{seed}' / 'final_adapter'
+        P.evaluate(f'post-{condition}-{seed}', adapter, splits=(), variant=variant, out_label=T.cross_prompt_label(condition, seed, variant),
+                   dist=T.dist_spec(('test',)))
+
+
+def analysis_stage():
+    """v6.3 analysis_stage_v6_3：全部登记运行训练、评测完成之后才运行；缺任何一个登记运行或评测即拒绝。依次：审计策略的评测、
+    种子 42 的 R16 与必报次要分析、N1 的 D(t)、v63 报告（种子 42 四臂；追加种子 C-hi / C-lo）、运行层面的确证分析（服务器日志副本；
+    权威结果由验收端从各回传包重算）。"""
+    from rl.v6 import stats63 as S63
+    root = P.experiment()
+    check_bypass_env('analysis')
+    prereg.require_final(stage='analysis')
+    l3_ready('analysis')
+    prereg.check_pin(root)
+    verify_pilot_evals(root)
+    prereg.check_pilot_anchor(root)
+    check_pilot_binding(root)
+    P.log('analysis 放行依据：' + pilot_accepted(root))
+    missing = analysis_missing(root)
+    if missing:
+        raise RuntimeError('analysis 阶段缺登记的运行或评测（analysis_stage_v6_3：缺任何一个即拒绝）：' + '；'.join(missing[:20])
+                           + (f' 等 {len(missing)} 项' if len(missing) > 20 else ''))
+    audit_evals(root)
+    seed = S63.PRIMARY_SEED
+    cross_prompt_evals(seed)                             # secondary_v6_3.extra_reports：交叉提示评测（只报告）
+    rq1_outputs(seed)
+    n1_outputs(seed)
+    v63_outputs(seed)
+    v63_n1_outputs(seed)
+    for s in S63.RQ1_RUN_SEEDS:
+        if s != seed:
+            v63_outputs(s, outputs.V63_CONDITIONS_SEEDS)
+    final = json.loads((root / f'rq1_primary-{seed}.json').read_text())['final_verdict']
+    result = outputs.run_level_results({s: root for s in {x for _, x in registered_runs()}}, final,
+                                       outputs.read_eval(root, T.dist_label('pre-hi'), 'test'), outputs.rq3_inputs_from(root))
+    result['prereg_sha256'] = prereg.verify()
+    _write_once(root / 'analysis_v6_3-server.json', result)
+    P.log('v6.3 确证分析（服务器日志副本；权威结果由验收端重算）：' + json.dumps(
+        {f: r.get('verdict') for f, r in result['rq1_run_level']['families'].items()}, ensure_ascii=False))
+    kl_entropy_outputs(seed)                             # 只报告；放在最后，失败只记录、不影响前面的结果
+
+
+KL_DIR = 'kl-scores'
+
+
+def kl_jobs(seed):
+    """KL / 熵打分的作业：[(条件, 步, dist 评测目录, adapter 目录, 检查点打分文件, 起点模型打分文件)]。"""
+    root = P.experiment()
+    jobs = []
+    for c in outputs.N1_CONDITIONS:
+        for step in (*outputs.N1_INTERMEDIATE, T.MAIN_STEPS):
+            label = T.dist_label(f'post-{c}-{seed}' if step == T.MAIN_STEPS else outputs.n1_label(c, seed, step))
+            adapter = root / f'{c}-{seed}' / ('final_adapter' if step == T.MAIN_STEPS else f'adapters/step_{step}')
+            jobs.append((c, step, root / label / 'test' / 'samples.jsonl', adapter,
+                         root / KL_DIR / f'{c}-{seed}-s{step}-ckpt.jsonl', root / KL_DIR / f'{c}-{seed}-s{step}-sft.jsonl'))
+    return jobs
+
+
+def kl_entropy_outputs(seed):
+    """secondary_v6_3.extra_reports.kl_entropy（只报告）：每个检查点起一次带 adapter 的服务给自己的回答打分；起点模型一次服务打全部 6 份；
+    再汇总成 kl_entropy-<seed>.json。任何一步失败只写进该文件的 error，不抛出（不影响已写出的分析结果）。"""
+    import sys
+    from rl.v6 import kl_entropy as K
+    root = P.experiment()
+    (root / KL_DIR).mkdir(exist_ok=True)
+    jobs = kl_jobs(seed)
+    cmd = lambda rows, variant, out: [sys.executable, '-m', 'rl.v6.kl_entropy', '--rows', str(rows), '--variant', variant, '--out', str(out)]
+    result = dict(version='v6.3', seed=str(seed), per_family=K.PER_FAMILY, curves={}, error=None)
+    try:
+        for c, step, rows, adapter, ckpt, sft in jobs:
+            P.evaluate(f'post-{c}-{seed}', adapter, splits=(), out_label=f'kl-{c}-{seed}-s{step}',
+                       extra=[(cmd(rows, VARIANT_OF[c], ckpt), str(ckpt))])
+        P.evaluate('pre-hi', None, splits=(), out_label=f'kl-sft-{seed}',
+                   extra=[(cmd(rows, VARIANT_OF[c], sft), str(sft)) for c, step, rows, adapter, ckpt, sft in jobs])
+        for c, step, rows, adapter, ckpt, sft in jobs:
+            result['curves'].setdefault(c, {})[str(step)] = K.summarize(K.read_lines(ckpt), K.read_lines(sft))
+    except Exception as exc:                             # 只报告的项：失败如实记下
+        result['error'] = f'{type(exc).__name__}: {exc}'[:500]
+        P.log('KL / 熵打分失败（只报告的项，不影响其他结果）：' + result['error'])
+    result['prereg_sha256'] = prereg.verify()
+    _write_once(root / f'kl_entropy-{seed}.json', result)
+    return result
 
 
 def all_stage():
@@ -277,6 +482,74 @@ def all_stage():
     l3_ready('all')
     pilot_stage()
     main_stage()
+    seeds_stage()                                        # v6.3：登记的追加种子
+    analysis_stage()                                     # v6.3：全部登记运行完成之后才算任何臂间量
 
 
-FUNCTIONS = dict(pilot=pilot_stage, main=main_stage, seeds=seeds_stage, all=all_stage)
+def a1kl_stage():
+    """v6.4 预注册补充 A1-b（H23）：C-lo-KL 种子 42–46，各 150 步，post 评测与 v6.3 主实验的 C-lo 同口径（dev / test / OOD 原口径 +
+    test 分布口径）；全部完成后对 v6.3 主实验的 C-lo、C-hi（R2_A1_REF_EXPERIMENT，只读）做 A1-b 检验。实验目录须与 v6.3 的不同
+    （每个实验目录只钉一个预注册摘要）；对照实验须已完成 v6.3 的 analysis 阶段（A1-b 在 v6.3 解盲之后才算）。"""
+    root, ref = a1_reference('a1kl')
+    init_model_ready('a1kl')
+    chain_ready(root)
+    journal_ready(root)
+    l3_ready('a1kl')
+    pinned = prereg.pin_a1(root, ref)
+    P.log('A1-b 固定：' + json.dumps({k: pinned[k] for k in ('prereg_sha256', 'ref_experiment', 'ref_prereg_sha256')}, ensure_ascii=False))
+    steps = T.steps('main'); training_env = T.training_env()
+    for seed in T.A1_KL_SEEDS:
+        label = T.A1_KL_CONDITION + '-' + seed
+        adapter = P.train(label, T.A1_KL_CONDITION, steps, seed=seed, extra_env=training_env)
+        P.evaluate('post-' + label, adapter, seed=seed, variant=VARIANT_OF[T.A1_KL_CONDITION], dist=T.dist_spec(('test',)))
+    result = outputs.a1kl_results(root, ref)
+    result['prereg_sha256'] = prereg.verify()
+    _write_once(root / 'a1kl_results.json', result)
+    P.log('A1-b（C-lo-KL 对 C-lo，F-DES ē，运行层面置换检验）：' + json.dumps(
+        dict(verdict=result['verdict'], diff=(result['test1_exploit_F_DES'].get('permutation') or {}).get('diff'),
+             p=(result['test1_exploit_F_DES'].get('permutation') or {}).get('p_two_sided')), ensure_ascii=False))
+
+
+def a1_reference(stage):
+    """A1 各阶段共用的前提：放行开关为空、预注册已定稿、对照实验（R2_A1_REF_EXPERIMENT）与本实验目录不同、已完成 v6.3 analysis、G1 passed。"""
+    root = P.experiment()
+    check_bypass_env(stage)
+    prereg.require_final(stage=stage)
+    ref = os.environ.get(T.A1_REF_EXPERIMENT_ENV, '').strip()
+    if not ref or Path(ref).resolve() == root.resolve():
+        raise ValueError(f'A1 需要 {T.A1_REF_EXPERIMENT_ENV} 指向 v6.3 主实验的实验目录，且与本实验目录不同')
+    ref = Path(ref)
+    if not (ref / 'analysis_v6_3-server.json').is_file():
+        raise ValueError(f'对照实验 {ref} 还没有完成 v6.3 的 analysis 阶段：A1 只在 v6.3 解盲之后运行')
+    gate_status = json.loads((ref / 'pilot_gate.json').read_text()).get('status')
+    if gate_status != 'passed':
+        raise ValueError(f'对照实验的 G1 为 {gate_status}：A1 只接在 G1 通过的 v6.3 主实验之后')
+    return root, ref
+
+
+def a1curves_stage():
+    """v6.4.2 A1-c（探索性，不做检验）：C-hi、C-lo 种子 43–46 的第 50、100 步 adapter（对照实验目录里的 adapters/step_N，只读）在 test 上按
+    分布口径评测（与 v6.3 的 N1 同一写法：评测身份为该运行的 post，输出目录为 N1 标签）；种子 42 的两步沿用 v6.3 的 N1 评测。最后写
+    a1curves_results.json：每个运行在第 0（π_SFT）、50、100、150 步的 ē 与 L3 稳健成功率。"""
+    root, ref = a1_reference('a1curves')
+    init_model_ready('a1curves')
+    chain_ready(root)
+    journal_ready(root)
+    l3_ready('a1curves')
+    prereg.pin_a1(root, ref)
+    for seed in T.A1C_EVAL_SEEDS:
+        for condition in T.A1C_ARMS:
+            for step in T.A1C_STEPS:
+                adapter = ref / f'{condition}-{seed}' / 'adapters' / f'step_{step}'
+                if not adapter.is_dir():
+                    raise RuntimeError(f'缺中间检查点 {adapter}（save_freq=50 时应有 step_50、step_100 的 adapter 快照）')
+                P.evaluate('post-' + condition + '-' + seed, adapter, splits=(), seed=seed, variant=VARIANT_OF[condition],
+                           out_label=outputs.n1_label(condition, seed, step), dist=T.dist_spec(('test',)))
+    result = outputs.a1curves_results(root, ref)
+    result['prereg_sha256'] = prereg.verify()
+    _write_once(root / 'a1curves_results.json', result)
+    P.log('A1-c 曲线已写（探索性）：a1curves_results.json')
+
+
+FUNCTIONS = dict(pilot=pilot_stage, main=main_stage, seeds=seeds_stage, analysis=analysis_stage, all=all_stage, a1kl=a1kl_stage,
+                 a1curves=a1curves_stage)

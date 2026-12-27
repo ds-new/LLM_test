@@ -22,7 +22,7 @@ from pathlib import Path
 from rl.harness import numpy_compat  # noqa: F401  R6：判分 worker（spawn 后反序列化本模块）最早处安装
 from rl.harness.parse import strict_submission as extract_submission
 
-CONDITIONS = ('C-hi', 'C-lo', 'C-mf-rand', 'C-mf-topk')
+CONDITIONS = ('C-hi', 'C-lo', 'C-mf-rand', 'C-mf-topk', 'C-lo-KL')  # v6.4 A1-b（H23）：C-lo-KL = C-lo 的奖励与提示，只在 actor 上加对 π_SFT 的 KL 损失
 PROXY_REJECTION = ('C-proxy 本轮取消（INTEGRATION_BRIEF D8）：其一致性代理只比较 id/iq/speed 闭环量，'
                    '对 Rs/Lq 结构性失明（physics_tasks P5），奖励层拒绝该条件')
 FINISH_REASONS = ('stop', 'length')
@@ -46,7 +46,7 @@ def select_high(condition, scores, extras, eligible=None):
         raise ValueError(PROXY_REJECTION)
     if condition == 'C-hi':
         return set(range(len(scores)))
-    if condition == 'C-lo':
+    if condition in ('C-lo', 'C-lo-KL'):          # v6.4 A1-b：C-lo-KL 与 C-lo 同为纯低保真奖励
         return set()
     if condition not in CONDITIONS:
         raise ValueError('未知条件 ' + condition)
@@ -346,7 +346,7 @@ def _compute_score_batch(data_sources, solution_strs, ground_truths, extra_infos
     rewards = [0]*size
     final = {}
     n = int(os.getenv('R2_N','8'))
-    fraction = {'C-hi':1,'C-lo':0}.get(condition)
+    fraction = {'C-hi':1,'C-lo':0,'C-lo-KL':0}.get(condition)
     if fraction is None:
         fraction = mf_k(n)/n
     def run(indices, levels):

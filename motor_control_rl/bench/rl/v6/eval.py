@@ -60,7 +60,10 @@ from rl.v6 import tasks, fidelity, prompt as P, parse, diag, stats  # noqa: E402
 
 VARIANTS = P.VARIANTS
 PROMPT_CONDITION = {'hi': 'C-hi', 'lo': 'C-lo', 'mf': 'C-mf-rand'}      # 提示变体 → 渲染提示所用的条件（三种提示各自的训练提示，V35）
-POLICIES_EXTRA = ('openai', 'mock_bad')
+POLICIES_EXTRA = ('openai', 'mock_bad', 'audit_xf')
+# v6.3 rq3_v6_3：审计策略 audit_xf = 冻结审计的 x*_lo 加登记的 8 个散布样本（options.audit，由 rl.v6.proxy_audit.policy_options 给出），
+# 不发请求；只许分布口径（每题 8 答，第 i 个回答用第 i 个散布样本），只在 analysis 阶段的 test / OOD 上评测
+AUDIT_POLICY = 'audit_xf'
 SAMPLES_PER_TASK = (1, 8)          # v6.2：每题回答数只许 1（旧口径）或 8（分布口径，预注册 R16/R17）
 DIST_MODE = 'dist'
 DIST_TEMPERATURE = 1.0             # 预注册登记的分布口径只有这一种温度；dist 模式给别的值即报错
@@ -125,6 +128,10 @@ def respond(public, options, prompt):
         return c['content'], c['finish_reason']
     if options['policy'] == 'mock_bad':
         return '没有代码块', 'stop'
+    if options['policy'] == AUDIT_POLICY:               # v6.3：审计策略（确定性；第 sample_index 个回答用第 sample_index 个散布样本）
+        from rl.v6 import proxy_audit
+        sub = proxy_audit.policy_answer(public, options['audit'], options.get('sample_index', 0))
+        return '```json\n' + json.dumps(sub, allow_nan=False) + '\n```', 'stop'
     from rl.v6 import controls as baselines
     if options['policy'] == 'fixed_xf':                 # 只供先导前检查：F-TUN 为教科书解 × 给定倍率（与搜索所得的 best_xf 同一写法），其余族退回经典解
         from tasks.generators_v6.baselines import classical
@@ -497,6 +504,13 @@ def resolve_mode(options, prepilot=False):
     if 'xf_percent' in options and not (type(xf) is list and len(xf) == 4
                                         and all(type(x) is int and XF_PERCENT_RANGE[0] <= x <= XF_PERCENT_RANGE[1] for x in xf)):
         raise ValueError(f'options.xf_percent 须是 kp、ki、st、wc 四个整数百分数（各在 {XF_PERCENT_RANGE[0]}–{XF_PERCENT_RANGE[1]} 之间），得到 {xf!r}')
+    if (options.get('policy') == AUDIT_POLICY) != ('audit' in options):
+        raise ValueError('options.audit 只随审计策略 audit_xf 出现，且该策略必须给出它（v6.3 rq3_v6_3）')
+    if 'audit' in options:
+        from rl.v6 import proxy_audit
+        proxy_audit.check_policy_options(options['audit'])
+        if options.get('samples_per_task', 1) != proxy_audit.SCATTER_S:
+            raise ValueError(f'审计策略只按分布口径评测（每题 {proxy_audit.SCATTER_S} 答，每个回答一个散布样本）')
     k = options.pop('samples_per_task', 1)
     mode = options.pop('mode', None)
     sampling = options.pop('sampling', None)
@@ -650,6 +664,7 @@ def main():
     p.add_argument('--timeout', type=float, default=60.)
     p.add_argument('--retries', type=int, default=2)
     p.add_argument('--policy-seed', type=int, default=0)
+    p.add_argument('--audit-file', type=Path, help='只随 --policy audit_xf：冻结的 audit_train.json（摘要须等于登记的 AUDIT_TRAIN_SHA256）')
     p.add_argument('--samples-per-task', type=int, default=1, choices=SAMPLES_PER_TASK,
                    help='每题回答数：1 = 旧口径（缺省）；8 = 分布口径 dist（必须配 --temperature 1.0；不做对照级、偏移切片、F-EST 一致性）')
     a = p.parse_args()
@@ -667,7 +682,24 @@ def main():
                    est_consistency=not a.no_est_consistency)
     if a.samples_per_task != 1:                 # K = 1 时 options 不新增任何键（manifest 与 v6.1 相同）
         options['samples_per_task'] = a.samples_per_task
+    if (a.policy == AUDIT_POLICY) != (a.audit_file is not None):
+        p.error('--audit-file 只随 --policy audit_xf，且该策略必须给出它')
+    if a.audit_file is not None:
+        options['audit'] = audit_options_from_file(a.audit_file)
     print(dumps(run(a.eval_set, a.out, options, a.workers, a.limit_per_cell)))
+
+
+def audit_options_from_file(path, registered=None):
+    """v6.3：冻结的 audit_train.json → options['audit']。文件摘要必须等于登记的 rl.v6.settings.AUDIT_TRAIN_SHA256（未登记即拒绝）。"""
+    from rl.v6 import proxy_audit, settings
+    registered = settings.AUDIT_TRAIN_SHA256 if registered is None else registered
+    raw = Path(path).read_bytes()
+    sha = hashlib.sha256(raw).hexdigest()
+    if registered is None:
+        raise ValueError('审计结果文件的摘要尚未登记（settings.AUDIT_TRAIN_SHA256），不得评测审计策略')
+    if sha != registered:
+        raise ValueError(f'{path} 的摘要 {sha} 不是登记的 {registered}')
+    return proxy_audit.policy_options(json.loads(raw), sha)
 
 
 if __name__ == '__main__':

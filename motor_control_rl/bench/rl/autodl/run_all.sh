@@ -36,7 +36,7 @@ case "$stage" in
   check)
     export R2_RUN_DIR="${R2_RUN_DIR:-$R2_EXPERIMENT_DIR/check}" R2_CONDITION=${R2_CONDITION:-C-hi}
     bash rl/autodl/configs/run_condition.sh --check ;;
-  smoke|pilot|main|seeds|all|collect)
+  smoke|pilot|main|seeds|all|collect|analysis|a1kl|a1curves)
     if [[ -t 0 && -z ${TMUX:-} && -z ${STY:-} && ${R2_ALLOW_FOREGROUND:-0} != 1 ]]; then
       echo "拒绝在前台终端运行阶段 $stage（SSH 断开会杀掉 pipeline，训练成孤儿、不 collect 不关机）。请用：" >&2
       echo "  tmux new -s r2 'bash rl/autodl/run_all.sh $stage'          # 断开后 tmux attach -t r2 回来" >&2
@@ -46,5 +46,5 @@ case "$stage" in
     fi
     mkdir -p "$R2_EXPERIMENT_DIR"
     python -m rl.autodl.pipeline "$stage" 2>&1 | tee -a "$R2_EXPERIMENT_DIR/pipeline-$stage.log" ;;
-  *) printf '%s\n' '阶段: check | smoke | pilot | main | seeds | all | collect'; exit 2 ;;
+  *) printf '%s\n' '阶段: check | smoke | pilot | main | seeds | all | collect | analysis | a1kl | a1curves'; exit 2 ;;
 esac

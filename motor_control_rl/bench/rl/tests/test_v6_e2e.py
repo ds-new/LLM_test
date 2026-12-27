@@ -174,7 +174,8 @@ def run_config(digest, src, overrides=None, **over):
     """run_config.json 的内容（真机上由 launch 写）：预注册摘要、源码哈希、基座摘要、登记的训练超参与训练侧采样参数（M8）。"""
     rc = dict(prereg_sha256=digest, max_prompt_length=4096, scorer_sources=src['scorer'], rl_v6_sources=src['rl_v6'],
               base_sha256=T.INIT_MODEL_SHA256, overrides=PILOT_OVERRIDES if overrides is None else overrides,
-              rollout_sampling=dict(T.ROLLOUT_SAMPLING), val_temperature=T.VAL_TEMPERATURE)
+              rollout_sampling=dict(T.ROLLOUT_SAMPLING), val_temperature=T.VAL_TEMPERATURE,
+              seed='42', seed_semantics=T.SEED_SEMANTICS_V63)                      # v6.3 H22：种子补丁
     rc.update(over)
     return rc
 
@@ -229,7 +230,14 @@ def pilot_run_files(v6env, monkeypatch, px, plan=None, events=None):
     write_launches(px.run, events)
     rc = run_config(px.digest, C.local_sources())
     (px.run / 'run_config.json').write_text(json.dumps(rc))
+    write_seed_patch(px.run, 42)
     return rc
+
+
+def write_seed_patch(run, seed):
+    """v6.3 H22：真机上由训练子进程里的种子补丁写（rl/autodl/seed_patch/sitecustomize.py）；两类各一行。"""
+    (Path(run) / T.SEED_PATCH_EVIDENCE).write_text(json.dumps(dict(kind='vllm', seed=seed, pid=1)) + '\n'
+                                                   + json.dumps(dict(kind='lora', seed=T.LORA_INIT_SEED_OFFSET + seed, pid=2)) + '\n')
 
 
 def collect_pilot(px, tmp_path, name='collected'):
@@ -1431,7 +1439,8 @@ def test_v74_full_and_seeds_require_pilot_parts():
             'rq1_primary-42.json'} <= top
     # v6.2 R18：链路检查证据按带 adapter 的评测目录名收（先导 1 个、四个条件各 1 个、N1 的中间检查点 4 个）
     assert C.chain_names(evals) == sorted(['pilot-post'] + [f'post-{c}-42' for c in ('C-hi', 'C-lo', 'C-mf-topk', 'C-mf-rand')]
-                                          + [f'post-{c}-42-s{s}' for c in ('C-hi', 'C-lo') for s in (50, 100)])
+                                          + [f'post-{c}-42-s{s}' for c in ('C-hi', 'C-lo') for s in (50, 100)]
+                                          + ['xprompt-C-lo-42-hi', 'xprompt-C-hi-42-lo'])          # v6.3：交叉提示评测也挂 adapter
     runs, evals, top = C.required('seeds', '43', pilot_run='pilot-42')
     assert 'pilot-42' in runs and 'pilot-post' in evals and {'pilot_gate.json', 'pilot_pre_check.json'} <= top
     assert evals['post-C-hi-43-t1'] == ('test',) and evals['pilot-post-t1'] == ('dev',) and evals['pre-hi'] == ('dev',)

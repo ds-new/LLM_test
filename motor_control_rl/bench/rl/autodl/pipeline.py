@@ -77,7 +77,7 @@ SMOKE_STEPS = 4
 SMOKE_KILL_AFTER = 3
 DEV_CELLS = 15
 POLL_S = 5
-STAGES = ('smoke', 'pilot', 'main', 'seeds', 'all', 'collect')
+STAGES = ('smoke', 'pilot', 'main', 'seeds', 'analysis', 'all', 'collect', 'a1kl', 'a1curves')      # analysis：v6.3；a1kl、a1curves：v6.4 A1（只在 R2_TASKSET=v6 下有）
 
 
 # ---- v6.2 评测服务链（只在 R2_TASKSET=v6 生效）----
@@ -1025,9 +1025,21 @@ def collect_stage(stage, status):
     modes = {'pilot': ['pilot'], 'main': ['full'], 'all': ['full', 'pilot'], 'collect': ['full', 'pilot']}.get(stage, [])
     if stage == 'seeds':
         modes = ['seeds']
+    v63 = os.environ.get('R2_TASKSET', 'v5') == 'v6'
+    if v63:
+        # v6.3（analysis_stage_v6_3）：分析文件只在 analysis 阶段写出，正式回传包（种子 42 的 full 包 + 各追加种子的 seeds 包）
+        # 只在 analysis / all / collect 之后收；main、seeds 结束时只留诊断副本
+        modes = {'pilot': ['pilot'], 'analysis': ['v63'], 'all': ['v63', 'pilot'], 'collect': ['v63', 'pilot']}.get(stage, [])
     errors = []
     for mode in modes:
         try:
+            if mode == 'v63':
+                from rl.v6 import stats63 as S63
+                from rl.v6.stages import registered_runs
+                paths = [str(collect(root, out/f'seed-{S63.PRIMARY_SEED}', os.environ['R2_RUN_ID'], 'full', int(S63.PRIMARY_SEED)))]
+                for s in sorted({x for _, x in registered_runs()} - {S63.PRIMARY_SEED}, key=int):
+                    paths.append(str(collect(root, out/f'seed-{s}', os.environ['R2_RUN_ID'], 'seeds', int(s))))
+                return paths
             if mode == 'seeds':
                 from rl.autodl.extra_seeds import parse_seeds
                 return [str(collect(root, out/f'seed-{s}', os.environ['R2_RUN_ID'], 'seeds', s))
@@ -1040,7 +1052,20 @@ def collect_stage(stage, status):
     return dict(diagnostic=str(target), files=count, formal_collect_errors=errors)
 
 
-FUNCTIONS = dict(smoke=smoke_stage, pilot=pilot_stage, main=main_stage, seeds=seeds_stage, all=all_stage, collect=lambda: None)
+def _analysis_v5():
+    raise SystemExit('analysis 阶段只在 R2_TASKSET=v6（v6.3）下有')
+
+
+def _a1kl_v5():
+    raise SystemExit('a1kl 阶段只在 R2_TASKSET=v6（v6.4 预注册补充 A1-b）下有')
+
+
+def _a1curves_v5():
+    raise SystemExit('a1curves 阶段只在 R2_TASKSET=v6（v6.4.2 预注册补充 A1-c）下有')
+
+
+FUNCTIONS = dict(smoke=smoke_stage, pilot=pilot_stage, main=main_stage, seeds=seeds_stage, analysis=_analysis_v5, all=all_stage,
+                 collect=lambda: None, a1kl=_a1kl_v5, a1curves=_a1curves_v5)
 
 
 def check_environment():

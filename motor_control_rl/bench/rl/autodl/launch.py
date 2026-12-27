@@ -73,6 +73,18 @@ def condition(env):
     return name
 
 
+def kl_values(run_condition, d=None):
+    """KL 相关的 verl 键：v6.3 的四个条件 use_kl_loss=False（D5）；v6.4 A1-b 的 C-lo-KL 为登记的 β 与估计式。"""
+    d = defaults() if d is None else d
+    if d['use_kl_loss'] is not False:
+        raise ValueError('defaults.json 的 use_kl_loss 必须为 false（D5）；A1-b 的 KL 只由条件 C-lo-KL 打开')
+    from rl.v6.settings import A1_KL_CONDITION, A1_KL_COEF, A1_KL_TYPE
+    if run_condition == A1_KL_CONDITION:
+        return {'actor_rollout_ref.actor.use_kl_loss': True, 'actor_rollout_ref.actor.kl_loss_coef': A1_KL_COEF,
+                'actor_rollout_ref.actor.kl_loss_type': A1_KL_TYPE}
+    return {'actor_rollout_ref.actor.use_kl_loss': False}
+
+
 def _taskset_v6(env):
     """V34：R2_TASKSET=v6 时走 rl/v6 的数据与预检；默认 v5 不变。"""
     from rl.v6.settings import active
@@ -146,8 +158,10 @@ def values(env=None, hw=None):
       'actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu': 1,
       'actor_rollout_ref.actor.use_dynamic_bsz': d['use_dynamic_bsz'],
       'actor_rollout_ref.actor.ppo_max_token_len_per_gpu': ppo_tokens,
-      # D5：去掉 KL（所有条件一致）；LoRA 下 ref 角色因此不创建（main_ppo.py add_ref_policy_worker）。
-      'actor_rollout_ref.actor.use_kl_loss': d['use_kl_loss'],
+      # D5：去掉 KL（v6.3 的四个条件一致）；LoRA 下 ref 角色因此不创建（main_ppo.py add_ref_policy_worker）。
+      # v6.4 A1-b（H23）：只有 C-lo-KL 加对 π_SFT 的 KL 损失（登记 β 与估计式；LoRA 下参考策略 = 不挂 adapter 的同一模型，
+      # verl fsdp_workers 在 is_lora 时用 disable_adapter 计算 ref log_prob）。
+      **kl_values(run_condition, d),
       'actor_rollout_ref.actor.clip_ratio_low': d['clip_low'], 'actor_rollout_ref.actor.clip_ratio_high': d['clip_high'],
       'actor_rollout_ref.actor.fsdp_config.param_offload': offload,
       'actor_rollout_ref.actor.fsdp_config.optimizer_offload': offload,
@@ -230,7 +244,7 @@ def run_config(table, args, env=None, resolved=None):
                 condition=condition(env), seed=str(table['data.seed']), overrides=args,
                 # 适配事项 6 / M4 后半：奖励语义源码哈希；续跑时奖励代码变化即拒绝混用。
                 reward_sources=reward_sources(),
-                seed_semantics=SEED_SEMANTICS, smoke=_bool(_env(env, 'R2_SMOKE', '0')),
+                seed_semantics=seed_semantics(env), smoke=_bool(_env(env, 'R2_SMOKE', '0')),
                 checkpoint_keep=table['trainer.max_actor_ckpt_to_keep'],
                 **(_v6_run_config(env, resolved) if _taskset_v6(env) else {}))
 
@@ -243,6 +257,16 @@ def _v6_run_config(env, resolved=None):
     # M8：采样参数是"解析后的事实"（不是从覆盖表推出来的——launch 不覆盖 temperature/top_p/top_k，取 verl 0.6.1 的缺省值）；
     # 是否等于登记值由 config_check.check_resolved(sampling=True) 在启动前断言，验收端再拿这两个字段与 rl.v6.settings 的登记值比对。
     return dict(run_config_extra(env['R2_DATA_DIR'], env), **sampling_facts(resolved))
+
+
+def seed_semantics(env=None):
+    """run_config 的 seed_semantics：v6.3（R2_TASKSET=v6 且登记的 SEED_PATCH 为真）用 settings.SEED_SEMANTICS_V63，否则沿用 R5 的写法。"""
+    env = os.environ if env is None else env
+    if _taskset_v6(env):
+        from rl.v6 import settings as T
+        if T.SEED_PATCH:
+            return T.SEED_SEMANTICS_V63
+    return SEED_SEMANTICS
 
 
 KEEP_KEYS = ('trainer.max_actor_ckpt_to_keep=', 'trainer.max_critic_ckpt_to_keep=')
@@ -269,8 +293,23 @@ def watch_disks(disk):
     return None
 
 
-def verl_env(env, run, smoke):
-    """verl 子进程环境（F7/F8/D12）。"""
+SEED_PATCH_DIR = ROOT/'rl/autodl/seed_patch'
+
+
+def seed_patch_env(env, seed):
+    """v6.3（training.seeds_v6_3.seed_semantics，H22 采用）：R2_TASKSET=v6 且登记的 SEED_PATCH 为真时，verl 子进程的 PYTHONPATH 前加
+    rl/autodl/seed_patch（sitecustomize），并给出 R2_SEED_PATCH=1、R2_SAMPLING_SEED = SEED、R2_LORA_INIT_SEED = 1000 + SEED。其余情形返回 {}。"""
+    if not _taskset_v6(env):
+        return {}
+    from rl.v6 import settings as T
+    if not T.SEED_PATCH:
+        return {}
+    path = str(SEED_PATCH_DIR) + (os.pathsep + env['PYTHONPATH'] if env.get('PYTHONPATH') else '')
+    return {'PYTHONPATH': path, 'R2_SEED_PATCH': '1', 'R2_SAMPLING_SEED': str(int(seed)), 'R2_LORA_INIT_SEED': str(T.LORA_INIT_SEED_OFFSET + int(seed))}
+
+
+def verl_env(env, run, smoke, seed=None):
+    """verl 子进程环境（F7/F8/D12）；v6.3：种子补丁的环境（seed_patch_env）。"""
     child = {**env, 'VERL_FILE_LOGGER_PATH': str(Path(run)/'metrics'/time.strftime('metrics-%Y%m%dT%H%M%SZ.jsonl', time.gmtime())),
              # ray.init() 不带 address（main_ppo.py:73）：RAY_ADDRESS=local 让它总是新起本地集群，绝不连上已有集群
              # （ray 2.60 worker.py:1686-1693、services.py:707）；新集群 raylet 继承本环境（services.py:994），TaskRunner 拿到本次 R2_*。
@@ -280,6 +319,8 @@ def verl_env(env, run, smoke):
     if smoke:
         # F8：vllm_rollout_spmd.py:93 的 logger 级别取 VERL_LOGGING_LEVEL（默认 WARN），:490 "vLLM load weights" 是 info。
         child['VERL_LOGGING_LEVEL'] = env.get('VERL_LOGGING_LEVEL', 'INFO')
+    if seed is not None:
+        child.update(seed_patch_env(env, seed))
     return child
 
 
@@ -350,7 +391,7 @@ def execute(run, table, command, env=None, start=None, guard=None):
             raise RuntimeError(problem + '，拒绝启动')
         exclusive = guard(str(run))
         (run/'metrics').mkdir(parents=True, exist_ok=True)
-        child = verl_env(env, run, _bool(env.get('R2_SMOKE', '0')))
+        child = verl_env(env, run, _bool(env.get('R2_SMOKE', '0')), seed=table.get('data.seed'))
         # v6.2 第二轮（只在 R2_TASKSET=v6；v5 的 launches.jsonl 与 v6.1 相同）：launch 行另记总步数与启动时账本的概况
         # （ledger.last_train_step = 账本最后一个会话边界之后最后封印的训练步；续跑或从头重训时，它就是被中断的那一段会话完成到第几步）。
         # verl 非正常结束时另记一行 interrupted（见 record_interruption）。

@@ -1,0 +1,13 @@
+# torch>=2.5 is expected to be preinstalled (AutoDL images ship it); FlexAttention needs >= 2.5
+numpy>=1.24
+pyyaml>=6.0
+tokenizers>=0.20
+huggingface_hub>=0.23    # streaming downloads (lm05b.data.fetch)
+transformers>=4.57        # Qwen3.5 (qwen3_5_text) for HF export; tokenizer utilities
+pyarrow>=14
+zstandard>=0.22
+wandb>=0.17
+flash-linear-attention>=0.3   # Gated DeltaNet Triton kernels (required for hybrid configs on GPU)
+lm_eval>=0.4.5            # downstream evaluation
+pytest>=8
+# optional, fastest attention on A800: pip install flash-attn --no-build-isolation

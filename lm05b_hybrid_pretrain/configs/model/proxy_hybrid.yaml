@@ -1,0 +1,16 @@
+# ~130M-body proxy for ablations (same head dims and ratios as main_hybrid).
+name: proxy_hybrid
+vocab_size: 65536
+d_model: 768
+n_layers: 12
+layer_pattern: GGGA
+n_heads: 6
+n_kv_heads: 2
+head_dim: 256
+gdn_n_heads: 12
+gdn_n_v_heads: 12
+gdn_head_k_dim: 128
+gdn_head_v_dim: 128
+d_ff: 2304
+max_seq_len: 4096
+sep_token_id: 0

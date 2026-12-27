@@ -1,0 +1,21 @@
+# 0.51B dense baseline: 24 gated full-attention layers, wider MLP to match the hybrid's parameter count.
+name: main_dense
+vocab_size: 65536
+d_model: 1024
+n_layers: 24
+layer_pattern: A
+n_heads: 8
+n_kv_heads: 2
+head_dim: 256
+attn_gate: elementwise
+qk_norm: true
+rope_theta: 1000000.0
+rope_fraction: 0.25
+mlp_type: swiglu
+d_ff: 3584
+norm_eps: 1.0e-6
+tie_embeddings: true
+init_std: 0.02
+out_proj_init: scaled
+max_seq_len: 4096
+sep_token_id: 0

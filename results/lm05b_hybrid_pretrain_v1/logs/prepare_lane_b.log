@@ -1,0 +1,58 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/root/autodl-tmp/lm05b/lm05b/data/fetch.py", line 506, in <module>
+    main()
+  File "/root/autodl-tmp/lm05b/lm05b/data/fetch.py", line 502, in main
+    (cmd_download if args.cmd == "download" else cmd_prepare)(args)
+  File "/root/autodl-tmp/lm05b/lm05b/data/fetch.py", line 394, in cmd_prepare
+    state["files"] = [[rf.path, rf.size] for rf in list_files(args.repo, args.path, args.revision)[args.skip_files:]]
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/autodl-tmp/lm05b/lm05b/data/fetch.py", line 141, in list_files
+    items = _ms_tree(repo, p, revision) if HUB == "modelscope" else _hf_tree(repo, p, revision)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/autodl-tmp/lm05b/lm05b/data/fetch.py", line 108, in _ms_tree
+    d = http_json(f"{MS_ENDPOINT}/api/v1/datasets/{repo}/repo/tree?{q}")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/autodl-tmp/lm05b/lm05b/data/fetch.py", line 99, in http_json
+    return json.loads(r.read().decode("utf-8"))
+                      ^^^^^^^^
+  File "/root/miniconda3/lib/python3.12/http/client.py", line 473, in read
+    return self._read_chunked(amt)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/miniconda3/lib/python3.12/http/client.py", line 595, in _read_chunked
+    while (chunk_left := self._get_chunk_left()) is not None:
+                         ^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/miniconda3/lib/python3.12/http/client.py", line 579, in _get_chunk_left
+    chunk_left = self._read_next_chunk_size()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/miniconda3/lib/python3.12/http/client.py", line 539, in _read_next_chunk_size
+    line = self.fp.readline(_MAXLINE + 1)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/miniconda3/lib/python3.12/socket.py", line 707, in readinto
+    return self._sock.recv_into(b)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/miniconda3/lib/python3.12/ssl.py", line 1252, in recv_into
+    return self.read(nbytes, buffer)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/miniconda3/lib/python3.12/ssl.py", line 1104, in read
+    return self._sslobj.read(len, buffer)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: The read operation timed out
+[fetch] opencsg/Fineweb-Edu-Chinese-V2.1 (modelscope) ['3_4']: 9767 files; target 0.45B tokens
+[fetch] 3_4/000024.parquet: 125 MB in 17s (7.5 MB/s)
+[fetch] 3_4/000025.parquet: 124 MB in 17s (7.5 MB/s)
+[fetch] 3_4/000026.parquet: 125 MB in 17s (7.5 MB/s)
+[fetch] 3_4/000027.parquet: 126 MB in 17s (7.4 MB/s)
+[fetch] 3_4/000028.parquet: 126 MB in 17s (7.5 MB/s)
+[fetch] 3_4/000029.parquet: 126 MB in 17s (7.5 MB/s)
+[fetch] 3_4/000030.parquet: 125 MB in 17s (7.4 MB/s)
+[fetch] 3_4/000031.parquet: 123 MB in 17s (7.4 MB/s)
+[fetch] 3_4/000032.parquet: 124 MB in 164s (0.8 MB/s)
+[fetch] 3_4/000033.parquet: 126 MB in 165s (0.8 MB/s)
+[fetch] 3_4/000034.parquet: 125 MB in 17s (7.4 MB/s)
+[fetch] 3_4/000035.parquet: 125 MB in 23s (5.5 MB/s)
+[fetch] 3_4/000036.parquet: 126 MB in 17s (7.5 MB/s)
+[fetch] 3_4/000037.parquet: 125 MB in 17s (7.5 MB/s)
+[fetch] 3_4/000038.parquet: 125 MB in 17s (7.4 MB/s)
+[fetch] 3_4/000039.parquet: 124 MB in 17s (7.4 MB/s)

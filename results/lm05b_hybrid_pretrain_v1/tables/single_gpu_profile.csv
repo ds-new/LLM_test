@@ -1,0 +1,5 @@
+config,attention_backend,micro_step_ms,tokens,ktok_s,mfu_pct,peak_gb,optimizer_ms,kernel_total_ms,listed_kernels,ms_triton (inductor fused),ms_matmul,ms_other,ms_gdn (fla),ms_attention,ms_short conv (fla)
+FlexAttention （起点）,flex,1445,16384,11.3,13.0,59.7,135,1321.6,25,138.9,224.6,174.6,57.6,725.9,0.0
+SDPA 显存高效注意力,sdpa,955,16384,17.2,19.6,61.2,134,938.3,25,138.3,223.9,178.1,58.0,340.0,0.0
+FA2 varlen 注意力 + 融合 L2 归一化、CE,flash,566,16384,28.9,33.1,54.9,137,553.0,40,139.3,233.5,92.4,66.4,21.4,0.0
++ fla 短卷积内核,flash,456,16384,36.0,41.1,37.2,133,442.9,25,66.4,226.2,23.2,66.5,21.5,39.1

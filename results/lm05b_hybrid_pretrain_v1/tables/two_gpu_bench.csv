@@ -1,0 +1,6 @@
+config,micro_batch,accum,tokens_per_step_per_gpu,ms_per_step,ktok_s_per_gpu,mfu_pct,peak_gb,log
+FlexAttention（最初）,4,4,65536,3338,9.8,11.2,63.4,bench_main_2gpu_mb4.log
+FA2 + 融合 L2 归一化、CE（G0）,4,4,65536,2188,30.0,34.2,51.2,bench_main_2gpu_mb4_v2.log
++ fla 短卷积内核,4,4,65536,2023,32.4,37.0,40.3,bench_main_2gpu_mb4_conv.log
++ fla 短卷积内核,8,2,65536,1965,33.3,38.1,67.4,bench_main_2gpu_mb8_conv.log
++ fla 短卷积内核 + expandable_segments,8,2,65536,1962,33.4,38.2,67.4,bench_main_2gpu_mb8_conv_expseg.log

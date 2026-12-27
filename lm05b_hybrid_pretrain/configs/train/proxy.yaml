@@ -1,0 +1,25 @@
+# Ablation run for the ~130M-body proxy: one WSD stage with a 20% 1-sqrt cooldown, 3B tokens.
+run_name: proxy
+out_dir: /root/autodl-tmp/runs
+seed: 1234
+seq_len: 4096
+micro_batch_size: 8              # 16 x 4096 tokens would need ~70 GB of activations on the 130M proxy
+global_batch_tokens: 262144
+train_tokens: 3000000000
+optim:
+  lr: 2.0e-3
+  weight_decay: 0.1
+schedule:
+  warmup_steps: 300
+  decay_fraction: 0.2
+  decay_type: 1-sqrt
+compile: true
+log_interval: 10
+eval_interval: 500
+eval_tokens_per_domain: 2097152
+diag_interval: 1000
+ckpt_interval: 1000
+keep_last_ckpts: 2
+keep_every_ckpt: 0
+wandb_project: lm05b-ablations
+wandb_mode: auto

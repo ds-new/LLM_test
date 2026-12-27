@@ -1,0 +1,30 @@
+{
+  "vocab_size": 65536,
+  "sources": {
+    "/root/autodl-tmp/raw/HuggingFaceFW__fineweb-edu/sample/100BT/*.parquet": {
+      "bytes_per_token": 4.327993592823416,
+      "docs": 2000,
+      "tokens": 2343622
+    },
+    "/root/autodl-tmp/raw/opencsg__Fineweb-Edu-Chinese-V2.1/3_4/*.parquet": {
+      "bytes_per_token": 5.044720309504461,
+      "docs": 2000,
+      "tokens": 2346719
+    },
+    "/root/autodl-tmp/raw/OpenCoder-LLM__opc-fineweb-code-corpus/data/*.parquet": {
+      "bytes_per_token": 4.234443413755497,
+      "docs": 2000,
+      "tokens": 1055389
+    },
+    "/root/autodl-tmp/raw/HuggingFaceTB__finemath/finemath-3plus/*.parquet": {
+      "bytes_per_token": 2.536526257627835,
+      "docs": 2000,
+      "tokens": 5415036
+    },
+    "/root/autodl-tmp/raw/wikimedia__wikipedia/20231101.zh/*.parquet": {
+      "bytes_per_token": 3.9128551356032557,
+      "docs": 2000,
+      "tokens": 565805
+    }
+  }
+}

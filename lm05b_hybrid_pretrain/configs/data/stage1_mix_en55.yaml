@@ -1,0 +1,16 @@
+# Stage-1 mixture with a larger English share (user approval 2026-12-26 06:26): from the stage-1 checkpoint where it
+# is switched in, en_web_edu 0.42 -> 0.55, zh_web_edu 0.25 -> 0.15, wiki 0.08 -> 0.05; code and math unchanged.
+# Same source names and order as stage1_mix.yaml, so a resumed run keeps every source's cursor and permutation.
+tokenizer: /root/autodl-tmp/tokenizer
+sources:
+  - {name: en_web_edu, path: /root/autodl-tmp/data/tok/fineweb_edu, weight: 0.55}
+  - {name: zh_web_edu, path: /root/autodl-tmp/data/tok/zh_fineweb_edu, weight: 0.15}
+  - {name: code,       path: /root/autodl-tmp/data/tok/code,           weight: 0.15}
+  - {name: math,       path: /root/autodl-tmp/data/tok/finemath,       weight: 0.10}
+  - {name: wiki,       path: /root/autodl-tmp/data/tok/wiki,           weight: 0.05}
+val:
+  - {name: en_web,  path: /root/autodl-tmp/data/tok/fineweb_edu}
+  - {name: zh_web,  path: /root/autodl-tmp/data/tok/zh_fineweb_edu}
+  - {name: code,    path: /root/autodl-tmp/data/tok/code}
+  - {name: math,    path: /root/autodl-tmp/data/tok/finemath}
+  - {name: wiki,    path: /root/autodl-tmp/data/tok/wiki}

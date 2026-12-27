@@ -1,0 +1,33 @@
+# Stage 1 (warmup + stable) of the 50B-token WSD run: 40B tokens at peak LR, no decay.
+# Stage 2 (configs/train/main_anneal.yaml) branches from the last checkpoint and decays to 0 on the anneal mix.
+run_name: main_hybrid_s1
+out_dir: /root/autodl-tmp/runs
+seed: 1234
+seq_len: 4096
+micro_batch_size: 4            # per GPU; 8 x 4096 tokens needs >80 GB (measured on A800-80G), 4 peaks at ~51 GB
+global_batch_tokens: 1048576   # 1M tokens: Step-Law / DeepSeek batch size for D ~ 50B
+train_tokens: 40000000000
+optim:
+  lr: 2.0e-3                   # sweep {1e-3, 2e-3, 4e-3} on the proxy first (see plan section 8)
+  weight_decay: 0.1
+  muon_rms: 0.2
+  muon_split: head
+  normuon: true
+  cautious_wd: true
+  adam_beta2: 0.95
+  grad_clip: 1.0
+  zclip: true
+schedule:
+  warmup_steps: 1000
+  decay_steps: 0               # stable phase only: a branch point for cooldowns
+z_loss: 0.0
+compile: true
+log_interval: 10
+eval_interval: 1000
+eval_tokens_per_domain: 4194304
+diag_interval: 1000
+ckpt_interval: 1000
+keep_last_ckpts: 3
+keep_every_ckpt: 5000          # milestones kept for WSD branching and checkpoint averaging
+wandb_project: lm05b
+wandb_mode: auto               # online when WANDB_API_KEY / ~/.netrc exists, offline otherwise

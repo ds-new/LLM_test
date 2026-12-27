@@ -1,0 +1,16 @@
+# Ablation a14 on the frozen ablation data: a third of the English web share replaced by FinePhrase rephrasings.
+# Prepare with FINEPHRASE=0.25e9 PRESET=abl bash scripts/prepare_data.sh (adds data/tok/finephrase/meta_abl.json).
+tokenizer: /root/autodl-tmp/tokenizer
+sources:
+  - {name: en_web_edu, path: /root/autodl-tmp/data/tok/fineweb_edu/meta_abl.json,    weight: 0.28}
+  - {name: finephrase, path: /root/autodl-tmp/data/tok/finephrase/meta_abl.json,     weight: 0.14}
+  - {name: zh_web_edu, path: /root/autodl-tmp/data/tok/zh_fineweb_edu/meta_abl.json, weight: 0.25}
+  - {name: code,       path: /root/autodl-tmp/data/tok/code/meta_abl.json,           weight: 0.15}
+  - {name: math,       path: /root/autodl-tmp/data/tok/finemath/meta_abl.json,       weight: 0.10}
+  - {name: wiki,       path: /root/autodl-tmp/data/tok/wiki/meta_abl.json,           weight: 0.08}
+val:
+  - {name: en_web,  path: /root/autodl-tmp/data/tok/fineweb_edu/meta_abl.json}
+  - {name: zh_web,  path: /root/autodl-tmp/data/tok/zh_fineweb_edu/meta_abl.json}
+  - {name: code,    path: /root/autodl-tmp/data/tok/code/meta_abl.json}
+  - {name: math,    path: /root/autodl-tmp/data/tok/finemath/meta_abl.json}
+  - {name: wiki,    path: /root/autodl-tmp/data/tok/wiki/meta_abl.json}

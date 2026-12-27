@@ -1,0 +1,70 @@
+{
+ "version": "a3-4",
+ "supplements": {
+  "addendum": "A2",
+  "a2_json_sha256": "3eaa6446f7ac608d25e9cf4f87903c868f69f7018cd49c7006ee62eb00749e37"
+ },
+ "settings": {
+  "SUITE_VERSION": "apx-8",
+  "ARM": "both",
+  "MODELS": [
+   "4b",
+   "g9b"
+  ],
+  "RUNS": [
+   [
+    "both",
+    42
+   ],
+   [
+    "both",
+    43
+   ],
+   [
+    "both",
+    44
+   ],
+   [
+    "both",
+    45
+   ],
+   [
+    "both",
+    46
+   ]
+  ],
+  "SMOKE_SEED": 39,
+  "MAX_HOURS": 110,
+  "DEADLINE": "2027-01-09 12:00",
+  "FACTOR": 2.0,
+  "NO_SIGN_P": 0.05,
+  "NO_SIGN_RATE": 0.005,
+  "NOT_LEARNED": 0.05,
+  "MISSED": 0.25,
+  "MIN_INFORMATION": 5.0,
+  "MIN_PAID": 0.1,
+  "CAP": 10.0,
+  "READABLE": 0.8,
+  "DROP": 0.2,
+  "OBJECTED": [
+   "mosfet_velocity",
+   "vessel_thick_wall"
+  ],
+  "MIN_RUNS": 3
+ },
+ "code_sha256": {
+  "a3run/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "a3run/analyze3.py": "6169b39ec47b8fe1e10a5b09d82e1d8c96a10aa8517c0c9a86e54c6c4fb62db4",
+  "a3run/chain3.py": "fb408610f8d04cdb4c1e97dc04f9c015226591d455c77237143f2a3e69881f8d",
+  "a3run/guard.py": "1ee05d8c11aaaec2c7025469a60891ec3dddf8ad4d20cf6ce5d4f3342848eb58",
+  "a3run/predict3.py": "4a77ac1d5ac76bcbd88d397d1fab4a5b692ae8854f7170189a2316721f652b38",
+  "a3run/reward_both.py": "2d34f2c56d3c94b41e77d763dd82290e1ce992f54abbb7d0627f6d1722173e0d",
+  "a3run/settings3.py": "a590049b3b014165fd22f3e86de0a1f00a4d31a679d8f3e9810f9e037dca534d",
+  "a3run/train_both.py": "106f4ba0ee9631099d5a4de440b4c08f60fda923937f65adad620991b735e133",
+  "run/a3_then_a1.sh": "4e973e5a280515732a681f23895ee7ecb1e5ad8239ad99d2234fcb7e7d0dc318"
+ },
+ "text_sha256": {
+  "A3_EN.md": "1766d0e0ad090397f7eba613c573d4bb7217d38f51f9b518a0aa6876d30d038a"
+ },
+ "sign_off_sheet_sha256": "34fe196008d64f82b30c3be23c3d55b6a6191fcab58fc2fb52a33c6887e05ca3"
+}

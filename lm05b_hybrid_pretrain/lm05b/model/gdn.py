@@ -248,6 +248,8 @@ class GatedDeltaNet(nn.Module):
         self.in_proj_b = nn.Linear(d, self.HV, bias=False)           # beta logits
         self.channel_decay = cfg.gdn_decay == "channel"
         self.beta_scale = 2.0 if cfg.gdn_neg_eigval else 1.0
+        self.a_max = float(getattr(cfg, "gdn_a_max", 0.0))
+        self.g_floor = float(getattr(cfg, "gdn_g_floor", 0.0))
         if self.channel_decay:  # Kimi Delta Attention: low-rank decay projection, one decay per key channel
             self.in_proj_f_down = nn.Linear(d, self.V, bias=False)
             self.in_proj_f_up = nn.Linear(self.V, self.HV * self.K, bias=False)
@@ -284,11 +286,16 @@ class GatedDeltaNet(nn.Module):
         beta = torch.sigmoid(self.in_proj_b(x))
         if self.beta_scale != 1.0:
             beta = beta * self.beta_scale
+        a = self.A_log.float().exp()
+        if self.a_max > 0:  # cap the decay rate: a runaway head stops growing and its A_log gets no gradient
+            a = a.clamp(max=self.a_max)
         if self.channel_decay:
             f = self.in_proj_f_up(self.in_proj_f_down(x)).float().reshape(B, T, self.HV, self.K)
-            g = -self.A_log.float().exp().view(self.HV, 1) * F.softplus(f + self.dt_bias.float().view(self.HV, self.K))
+            g = -a.view(self.HV, 1) * F.softplus(f + self.dt_bias.float().view(self.HV, self.K))
         else:
-            g = -self.A_log.float().exp() * F.softplus(self.in_proj_a(x).float() + self.dt_bias.float())
+            g = -a * F.softplus(self.in_proj_a(x).float() + self.dt_bias.float())
+        if self.g_floor > 0:  # floor the per-token log-decay: exp(-20) ~ 2e-9 is already a full reset, so the output
+            g = g.clamp(min=-self.g_floor)  # is unchanged, while saturated tokens send no gradient into A_log / dt_bias / a_proj
         o = gdn_core(q, k, v, g, beta, self.scale)
         if self._diag is not None:
             self._diag["decay_mean"] = g.exp().mean().item()

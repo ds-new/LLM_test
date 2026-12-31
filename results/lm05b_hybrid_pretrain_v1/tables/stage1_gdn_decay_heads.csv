@@ -1,0 +1,26 @@
+step,series,head,A,softplus_dt_bias,source,log_decay_at_zero_input
+3000,L0 h0,L0 h0,21.6,0.078,red-team check 12-26 21:00,-1.7
+4000,L0 h0,L0 h0,66.4,0.224,check 12-27 01:30,-14.9
+5000,L0 h0,L0 h0,243.0,0.652,check 12-27 01:30,-158.4
+6000,L0 h0,L0 h0,420.6,0.958,check 12-27 01:30,-402.9
+7000,L0 h0,L0 h0,581.2,1.176,check 12-27 05:40,-683.5
+7671,L0 h0,L0 h0,633.7,1.234,check 12-27 08:55 (stop checkpoint),-782.0
+8000,L0 h0,L0 h0,645.7,1.239,check 12-27 09:40; forward caps A at 620 and floors g at -20,-20.0
+4000,L0 h4,L0 h4,13.8,0.027,check 12-27 09:40 (re-read),-0.4
+5000,L0 h4,L0 h4,13.5,0.028,check 12-27 09:40 (re-read),-0.4
+6000,L0 h4,L0 h4,19.4,0.036,check 12-27 09:40 (re-read),-0.7
+7000,L0 h4,L0 h4,26.1,0.051,check 12-27 09:40 (re-read),-1.3
+7671,L0 h4,L0 h4,35.0,0.07,check 12-27 08:55 (stop checkpoint),-2.5
+8000,L0 h4,L0 h4,35.6,0.086,check 12-27 09:40; forward caps A at 620 and floors g at -20,-3.1
+4000,L0 h5,L0 h5,18.5,0.041,check 12-27 01:30,-0.8
+5000,L0 h5,L0 h5,22.2,0.046,check 12-27 01:30,-1.0
+6000,L0 h5,L0 h5,53.7,0.126,check 12-27 01:30,-6.8
+7000,L0 h5,L0 h5,67.4,0.164,check 12-27 05:40,-11.1
+7671,L0 h5,L0 h5,75.3,0.188,check 12-27 08:55 (stop checkpoint),-14.2
+8000,L0 h5,L0 h5,76.3,0.222,check 12-27 09:40; forward caps A at 620 and floors g at -20,-16.9
+4000,max of other 17 layers,L5 h12,17.5,0.065,check 12-27 01:30,-1.1
+5000,max of other 17 layers,L5 h12,17.5,0.066,check 12-27 01:30,-1.2
+6000,max of other 17 layers,L4 h7,17.5,0.003,check 12-27 01:30,-0.1
+7000,max of other 17 layers,L5 h12,18.1,0.071,check 12-27 05:40,-1.3
+7671,max of other 17 layers,L5 h12,18.6,0.074,check 12-27 08:55 (stop checkpoint),-1.4
+8000,max of other 17 layers,L4 h7,18.3,0.003,check 12-27 09:40; forward caps A at 620 and floors g at -20,-0.1

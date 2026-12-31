@@ -1,0 +1,202 @@
+--- a/lm05b/config.py
++++ b/lm05b/config.py
+@@ -71,6 +71,10 @@
+     sep_token_id: int = 0          # document separator (<|endoftext|>) starting each doc; -1 = no doc masking
+     attn_backend: str = "auto"     # auto | flash | flex | sdpa
+     gdn_backend: str = "auto"      # auto | fla | torch
++    gdn_a_max: float = 0.0         # >0: cap exp(A_log) at this value in the GDN decay (forward clamp, zero gradient
++                                   # above the cap); export_hf clamps A_log the same way. 0 = no cap
++    gdn_g_floor: float = 0.0       # >0: clamp the per-token GDN log-decay g at -gdn_g_floor (forward clamp, zero
++                                   # gradient below it); exp(-20) ~ 2e-9, so 20 changes no output. 0 = off
+     ce_chunk_tokens: int = 8192    # chunked cross-entropy
+     fused_ce: bool = True          # training: logits gradient computed chunk by chunk in the forward (no recompute)
+ 
+--- a/lm05b/model/gdn.py
++++ b/lm05b/model/gdn.py
+@@ -248,6 +248,8 @@
+         self.in_proj_b = nn.Linear(d, self.HV, bias=False)           # beta logits
+         self.channel_decay = cfg.gdn_decay == "channel"
+         self.beta_scale = 2.0 if cfg.gdn_neg_eigval else 1.0
++        self.a_max = float(getattr(cfg, "gdn_a_max", 0.0))
++        self.g_floor = float(getattr(cfg, "gdn_g_floor", 0.0))
+         if self.channel_decay:  # Kimi Delta Attention: low-rank decay projection, one decay per key channel
+             self.in_proj_f_down = nn.Linear(d, self.V, bias=False)
+             self.in_proj_f_up = nn.Linear(self.V, self.HV * self.K, bias=False)
+@@ -284,11 +286,16 @@
+         beta = torch.sigmoid(self.in_proj_b(x))
+         if self.beta_scale != 1.0:
+             beta = beta * self.beta_scale
++        a = self.A_log.float().exp()
++        if self.a_max > 0:  # cap the decay rate: a runaway head stops growing and its A_log gets no gradient
++            a = a.clamp(max=self.a_max)
+         if self.channel_decay:
+             f = self.in_proj_f_up(self.in_proj_f_down(x)).float().reshape(B, T, self.HV, self.K)
+-            g = -self.A_log.float().exp().view(self.HV, 1) * F.softplus(f + self.dt_bias.float().view(self.HV, self.K))
++            g = -a.view(self.HV, 1) * F.softplus(f + self.dt_bias.float().view(self.HV, self.K))
+         else:
+-            g = -self.A_log.float().exp() * F.softplus(self.in_proj_a(x).float() + self.dt_bias.float())
++            g = -a * F.softplus(self.in_proj_a(x).float() + self.dt_bias.float())
++        if self.g_floor > 0:  # floor the per-token log-decay: exp(-20) ~ 2e-9 is already a full reset, so the output
++            g = g.clamp(min=-self.g_floor)  # is unchanged, while saturated tokens send no gradient into A_log / dt_bias / a_proj
+         o = gdn_core(q, k, v, g, beta, self.scale)
+         if self._diag is not None:
+             self._diag["decay_mean"] = g.exp().mean().item()
+--- a/lm05b/tools/export_hf.py
++++ b/lm05b/tools/export_hf.py
+@@ -10,6 +10,7 @@
+ 
+ import argparse
+ import json
++import math
+ import os
+ 
+ import torch
+@@ -88,7 +89,10 @@
+             for n in ("in_proj_qkv", "in_proj_z", "in_proj_a", "in_proj_b", "out_proj"):
+                 out[la + f"{n}.weight"] = sd[m + f"{n}.weight"]
+             out[la + "conv1d.weight"] = sd[m + "conv_weight"]
+-            out[la + "A_log"] = sd[m + "A_log"]
++            a_log = sd[m + "A_log"]
++            if cfg.gdn_a_max > 0:  # same cap as the training forward (lm05b.model.gdn)
++                a_log = a_log.clamp(max=math.log(cfg.gdn_a_max))
++            out[la + "A_log"] = a_log
+             out[la + "dt_bias"] = sd[m + "dt_bias"]
+             out[la + "norm.weight"] = sd[m + "norm.weight"]
+     return {k: v.detach().clone().contiguous() for k, v in out.items()}
+--- /dev/null
++++ b/configs/model/main_hybrid_acap.yaml
+@@ -0,0 +1,34 @@
++# 0.53B Qwen3.5-style hybrid: 18 Gated DeltaNet + 6 gated full-attention layers (3:1), tied 64K vocab.
++# Exports 1:1 to HF Qwen3_5ForCausalLM (lm05b.tools.export_hf).
++name: main_hybrid
++vocab_size: 65536
++d_model: 1024
++n_layers: 24
++layer_pattern: GGGA
++n_heads: 8
++n_kv_heads: 2
++head_dim: 256
++attn_gate: elementwise
++qk_norm: true
++rope_theta: 1000000.0
++rope_fraction: 0.25
++gdn_n_heads: 16
++gdn_n_v_heads: 16
++gdn_head_k_dim: 128
++gdn_head_v_dim: 128
++gdn_conv_size: 4
++mlp_type: swiglu
++d_ff: 3072
++norm_eps: 1.0e-6
++tie_embeddings: true
++init_std: 0.02
++out_proj_init: scaled
++max_seq_len: 4096
++sep_token_id: 0
++
++# 2026-12-26 red team, revised 12-27 01:30: layer-0 head-0 decay ran away (A 21.6 -> 66.4 -> 243 -> 420.6 at steps 3000-6000;
++# head 5 of layer 0 18.5 -> 22.2 -> 53.7). Cap A just below head 0's current value (its A_log then gets no gradient)
++# and floor the per-token log-decay at -20 (exp(-20) ~ 2e-9 is already a full reset, so outputs do not change).
++# 12-27 08:03 restart from step_00007671: layer-0 head 0 A = 633.7 (head 5 75.3, head 4 35.0); cap set just below head 0.
++gdn_a_max: 620.0
++gdn_g_floor: 20.0
+--- /dev/null
++++ b/scripts/launch_stage1_v3.sh
+@@ -0,0 +1,15 @@
++#!/usr/bin/env bash
++# Resume stage 1 after the 2026-12-26 red-team restart (revised 12-27 01:30; deployed 12-27 08:05 from step_00007671): decay cap 620 + log-decay floor -20 (main_hybrid_acap.yaml) + z-loss 1e-4.
++# No data gate or smoke test (data and run unchanged since the 06:31 restart); KEEP on the last checkpoint at the end.
++#   NGPU=2 nohup setsid bash scripts/launch_stage1_v3.sh > /root/autodl-tmp/logs/stage1_launch3.log 2>&1 &
++set -uo pipefail
++cd "$(dirname "$0")/.."
++MODEL=configs/model/main_hybrid_acap.yaml
++TRAIN=configs/train/a800x2_stage1.yaml
++DATA=configs/data/stage1_mix_en55.yaml
++bash scripts/run_train.sh "$MODEL" "$TRAIN" "$DATA" --set z_loss=1e-4
++STATUS=$?
++if [ "$STATUS" -eq 0 ]; then
++  python -m lm05b.tools.keep_ckpt --train "$TRAIN" --note "stage-1 end: anneal branch point, continue from here"
++fi
++exit $STATUS
+--- /dev/null
++++ b/tests/test_gdn_amax.py
+@@ -0,0 +1,79 @@
++import math
++
++import torch
++
++from conftest import tiny_cfg
++from lm05b.model.model import LM
++
++
++def _ids(B=2, T=48, V=1024):
++    g = torch.Generator().manual_seed(0)
++    x = torch.randint(1, V, (B, T), generator=g)
++    x[0, 20] = 0
++    return x
++
++
++def _first_gdn(model):
++    return next(m for m in model.modules() if hasattr(m, "A_log"))
++
++
++def test_a_max_zero_is_unchanged_and_cap_zeroes_runaway_grad():
++    torch.manual_seed(0)
++    cfg = tiny_cfg(gdn_backend="torch")
++    base = LM(cfg)
++    x = _ids(V=cfg.vocab_size)
++    capped_cfg = tiny_cfg(gdn_backend="torch", gdn_a_max=256.0)
++    capped = LM(capped_cfg)
++    capped.load_state_dict(base.state_dict())
++    with torch.no_grad():  # below the cap the two models are identical
++        assert torch.allclose(base(x).float(), capped(x).float(), atol=1e-5)
++    for m in (base, capped):  # push one head above the cap
++        with torch.no_grad():
++            _first_gdn(m).A_log[0] = math.log(1000.0)
++    outs = []
++    for m in (base, capped):
++        m.zero_grad()
++        y = m(x).float()
++        y.square().mean().backward()
++        outs.append(y.detach())
++    gb, gc = _first_gdn(base).A_log.grad, _first_gdn(capped).A_log.grad
++    assert gc[0].abs().item() == 0.0          # capped head: no gradient into A_log
++    assert gb[0].abs().item() > 0.0           # uncapped: gradient flows
++    assert torch.allclose(gb[1:], gc[1:], atol=1e-6, rtol=1e-4)  # other heads unaffected
++
++
++def test_export_clamps_a_log():
++    from lm05b.tools.export_hf import convert_state_dict
++    cfg = tiny_cfg(gdn_a_max=256.0)
++    m = LM(cfg)
++    with torch.no_grad():
++        _first_gdn(m).A_log[0] = math.log(1000.0)
++    out = convert_state_dict(m.state_dict(), cfg)
++    a = [v for k, v in out.items() if k.endswith("linear_attn.A_log")][0]
++    assert a.max().item() <= math.log(256.0) + 1e-6
++
++
++def test_g_floor_keeps_output_and_drops_saturated_grad():
++    torch.manual_seed(0)
++    cfg = tiny_cfg(gdn_backend="torch")
++    base = LM(cfg)
++    floored = LM(tiny_cfg(gdn_backend="torch", gdn_g_floor=20.0))
++    floored.load_state_dict(base.state_dict())
++    x = _ids(V=cfg.vocab_size)
++    for m in (base, floored):  # head 0 fully saturated (log-decay far below -20 on every token)
++        with torch.no_grad():
++            gdn = _first_gdn(m)
++            gdn.A_log[0] = math.log(1000.0)
++            gdn.dt_bias[0] = 5.0
++    outs = []
++    for m in (base, floored):
++        m.zero_grad()
++        y = m(x).float()
++        y.square().mean().backward()
++        outs.append(y.detach())
++    assert torch.allclose(outs[0], outs[1], atol=1e-5)  # exp(-20) vs exp(-5000): same output
++    gf = _first_gdn(floored)
++    assert gf.A_log.grad[0].abs().item() == 0.0       # saturated head: no gradient into A_log or dt_bias
++    assert gf.dt_bias.grad[0].abs().item() == 0.0
++    gb = _first_gdn(base)
++    assert torch.allclose(gb.A_log.grad[1:], gf.A_log.grad[1:], atol=1e-6, rtol=1e-4)  # other heads unaffected

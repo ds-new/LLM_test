@@ -71,6 +71,10 @@ class ModelConfig:
     sep_token_id: int = 0          # document separator (<|endoftext|>) starting each doc; -1 = no doc masking
     attn_backend: str = "auto"     # auto | flash | flex | sdpa
     gdn_backend: str = "auto"      # auto | fla | torch
+    gdn_a_max: float = 0.0         # >0: cap exp(A_log) at this value in the GDN decay (forward clamp, zero gradient
+                                   # above the cap); export_hf clamps A_log the same way. 0 = no cap
+    gdn_g_floor: float = 0.0       # >0: clamp the per-token GDN log-decay g at -gdn_g_floor (forward clamp, zero
+                                   # gradient below it); exp(-20) ~ 2e-9, so 20 changes no output. 0 = off
     ce_chunk_tokens: int = 8192    # chunked cross-entropy
     fused_ce: bool = True          # training: logits gradient computed chunk by chunk in the forward (no recompute)
 

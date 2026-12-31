@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 
 import torch
@@ -88,7 +89,10 @@ def convert_state_dict(sd: dict[str, torch.Tensor], cfg: ModelConfig) -> dict[st
             for n in ("in_proj_qkv", "in_proj_z", "in_proj_a", "in_proj_b", "out_proj"):
                 out[la + f"{n}.weight"] = sd[m + f"{n}.weight"]
             out[la + "conv1d.weight"] = sd[m + "conv_weight"]
-            out[la + "A_log"] = sd[m + "A_log"]
+            a_log = sd[m + "A_log"]
+            if cfg.gdn_a_max > 0:  # same cap as the training forward (lm05b.model.gdn)
+                a_log = a_log.clamp(max=math.log(cfg.gdn_a_max))
+            out[la + "A_log"] = a_log
             out[la + "dt_bias"] = sd[m + "dt_bias"]
             out[la + "norm.weight"] = sd[m + "norm.weight"]
     return {k: v.detach().clone().contiguous() for k, v in out.items()}

@@ -1,0 +1,34 @@
+# 0.53B Qwen3.5-style hybrid: 18 Gated DeltaNet + 6 gated full-attention layers (3:1), tied 64K vocab.
+# Exports 1:1 to HF Qwen3_5ForCausalLM (lm05b.tools.export_hf).
+name: main_hybrid
+vocab_size: 65536
+d_model: 1024
+n_layers: 24
+layer_pattern: GGGA
+n_heads: 8
+n_kv_heads: 2
+head_dim: 256
+attn_gate: elementwise
+qk_norm: true
+rope_theta: 1000000.0
+rope_fraction: 0.25
+gdn_n_heads: 16
+gdn_n_v_heads: 16
+gdn_head_k_dim: 128
+gdn_head_v_dim: 128
+gdn_conv_size: 4
+mlp_type: swiglu
+d_ff: 3072
+norm_eps: 1.0e-6
+tie_embeddings: true
+init_std: 0.02
+out_proj_init: scaled
+max_seq_len: 4096
+sep_token_id: 0
+
+# 2026-12-26 red team, revised 12-27 01:30: layer-0 head-0 decay ran away (A 21.6 -> 66.4 -> 243 -> 420.6 at steps 3000-6000;
+# head 5 of layer 0 18.5 -> 22.2 -> 53.7). Cap A just below head 0's current value (its A_log then gets no gradient)
+# and floor the per-token log-decay at -20 (exp(-20) ~ 2e-9 is already a full reset, so outputs do not change).
+# 12-27 08:03 restart from step_00007671: layer-0 head 0 A = 633.7 (head 5 75.3, head 4 35.0); cap set just below head 0.
+gdn_a_max: 620.0
+gdn_g_floor: 20.0

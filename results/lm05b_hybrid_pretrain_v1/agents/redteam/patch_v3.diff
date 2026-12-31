@@ -1,0 +1,424 @@
+--- a/lm05b/config.py
++++ b/lm05b/config.py
+@@ -188,6 +188,7 @@
+     optim: OptimConfig = field(default_factory=OptimConfig)
+     schedule: ScheduleConfig = field(default_factory=ScheduleConfig)
+     z_loss: float = 0.0
++    allow_config_change: bool = False  # resume/branch even if the model config or z-loss differs from the source
+     compile: bool = True
+     activation_checkpointing: bool = False
+     dtype: str = "bfloat16"
+@@ -196,6 +197,7 @@
+     eval_interval: int = 500
+     eval_tokens_per_domain: int = 2_097_152
+     diag_interval: int = 500
++    gdn_stats_interval: int = 50     # log raw GDN decay parameters (exp(A_log), softplus(dt_bias)) every N steps; 0 = off
+     ckpt_interval: int = 1000
+     keep_last_ckpts: int = 3
+     keep_every_ckpt: int = 10000     # milestone checkpoints kept forever (for WSD branching / averaging)
+--- a/lm05b/train.py
++++ b/lm05b/train.py
+@@ -4,7 +4,9 @@
+         --model configs/model/main_hybrid.yaml --train configs/train/main_stage1.yaml --data configs/data/stage1_mix.yaml
+ 
+ Resumes automatically from the newest complete checkpoint in <out_dir>/<run_name>/ckpt. To branch a cooldown from a
+-stable-phase checkpoint, set `init_from` in the train config (see configs/train/main_anneal.yaml).
++stable-phase checkpoint, set `init_from` in the train config (see configs/train/main_anneal.yaml). A resume or branch
++that would change the model config or the z-loss the source checkpoint was trained with stops at start-up unless
++`allow_config_change=true` (see config_changes).
+ """
+ from __future__ import annotations
+ 
+@@ -13,12 +15,14 @@
+ import json
+ import math
+ import os
++import re
+ import signal
+ import sys
+ import time
+ 
+ import torch
+ import torch.distributed as dist
++import torch.nn.functional as F
+ from torch.nn.parallel import DistributedDataParallel as DDP
+ 
+ from .config import apply_overrides, load_data_config, load_model_config, load_train_config, to_dict
+@@ -31,6 +35,111 @@
+ 
+ _STOP = {"flag": False}
+ 
++# Model fields that change how the model is computed or initialised, not what a trained checkpoint computes.
++_EXEC_ONLY = {"name", "max_seq_len", "attn_backend", "gdn_backend", "ce_chunk_tokens", "fused_ce", "init_std",
++              "out_proj_init"}
++_GDN_PARAM = re.compile(r"blocks\.(\d+)\.(?:.*\.)?(A_log|dt_bias)$")
++
++
++def _write_status(outcome: str) -> None:
++    """Tell scripts/run_train.sh how this attempt ended (finished / stopped / config_refused). torchrun reports every
++    worker failure as exit status 1 (worker exit 3 or 4 included, torch 2.8), so the launcher cannot read it from the
++    exit status. Rank 0 writes the file named by $LM05B_STATUS_FILE, which run_train.sh sets per attempt."""
++    path = os.environ.get("LM05B_STATUS_FILE")
++    if path and is_main():
++        tmp = f"{path}.tmp{os.getpid()}"
++        with open(tmp, "w") as f:
++            f.write(outcome + "\n")
++        os.replace(tmp, path)
++
++
++def _same(a, b) -> bool:
++    nums = (int, float)
++    if isinstance(a, nums) and isinstance(b, nums) and not isinstance(a, bool) and not isinstance(b, bool):
++        return math.isclose(float(a), float(b), rel_tol=1e-9, abs_tol=0.0)
++    return a == b
++
++
++def config_changes(meta: dict, src: str, mcfg, tcfg) -> list[str]:
++    """What a resume or branch from `src` would change relative to what that checkpoint was trained with: model-config
++    fields (except _EXEC_ONLY) and the z-loss weight. A field missing from an older checkpoint counts as its default.
++    The GDN decay cap and floor and the z-loss leave the weights' shapes alone, so the strict state_dict load cannot
++    notice them (red-team review 2026-12-27: the anneal's launch command would have dropped the decay patch)."""
++    changes = []
++    defaults = to_dict(type(mcfg)())
++    old, new = meta.get("model_config") or {}, to_dict(mcfg)
++    for k in sorted((set(old) | set(new)) - _EXEC_ONLY):
++        a, b = old.get(k, defaults.get(k)), new.get(k, defaults.get(k))
++        if k == "layer_pattern" and isinstance(a, str) and isinstance(b, str):
++            a, b = a.strip().upper(), b.strip().upper()  # read case-insensitively by ModelConfig.layer_kinds
++        if not _same(a, b):
++            changes.append(f"model.{k}: {a!r} -> {b!r}")
++    src_z, where = z_loss_source(meta, src)
++    if src_z is None:
++        changes.append(f"train.z_loss: unknown for the source (no train_config in its meta.json and no config.json "
++                       f"in its run directory) -> {tcfg.z_loss!r}")
++    elif not _same(src_z, float(tcfg.z_loss)):
++        changes.append(f"train.z_loss: {src_z!r} -> {tcfg.z_loss!r} (source: {where})")
++    return changes
++
++
++def z_loss_source(meta: dict, src: str):
++    """The z-loss weight the source checkpoint was trained with, and where that value came from: the checkpoint's own
++    meta (saved since v3), else its run's config.json. config.json holds the run's LATEST launch, so for a checkpoint
++    saved by an earlier launch it can be wrong (step_00007671 and earlier were trained with 0.0, while config.json says
++    1e-4 since the 12-27 08:05 restart). Returns (None, None) when neither exists."""
++    if meta.get("train_config") is not None:
++        return float(meta["train_config"].get("z_loss", 0.0)), "checkpoint meta"
++    cfg_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(src))), "config.json")
++    if os.path.exists(cfg_path):
++        with open(cfg_path) as f:
++            return float((json.load(f).get("train") or {}).get("z_loss", 0.0)), cfg_path + " (latest launch)"
++    return None, None
++
++
++@torch.no_grad()
++def gdn_decay_stats(model, cap: float = 0.0) -> dict:
++    """Raw GDN decay parameters, before any cap: exp(A_log) and softplus(dt_bias) (mean over channels with channel
++    decay) for every head of the first GDN layer, and the largest exp(A_log) of every GDN layer. gdn_a_max and
++    gdn_g_floor bound what the forward uses, so a runaway they mask still shows here (red-team review 2026-12-27).
++    With a cap, a head above it gets no gradient on A_log and stays put (layer 0 head 0 at ~634 > 620), so
++    gdn/A_max_below_cap and gdn/n_heads_at_cap are the ones to watch for a new runaway."""
++    a_log, dt = {}, {}
++    for name, p in model.named_parameters():
++        m = _GDN_PARAM.search(name)
++        if m:
++            (a_log if m.group(2) == "A_log" else dt)[int(m.group(1))] = p.detach().float()
++    if not a_log:
++        return {}
++    layers = sorted(a_log)
++    first = layers[0]
++    a0 = a_log[first].exp().flatten()
++    sp0 = F.softplus(dt[first]).reshape(a0.numel(), -1).mean(1)
++    vals = torch.cat([a0, sp0, torch.stack([a_log[i].exp().max() for i in layers])]).tolist()
++    n = a0.numel()
++    out = {f"gdn_l{first}/A_h{h}": vals[h] for h in range(n)}
++    out.update({f"gdn_l{first}/dt_softplus_h{h}": vals[n + h] for h in range(n)})
++    out.update({f"gdn_A_max/l{i}": vals[2 * n + j] for j, i in enumerate(layers)})
++    if cap > 0:
++        all_a = torch.cat([a_log[i].exp().flatten() for i in layers])
++        below = all_a[all_a < cap]
++        out["gdn/n_heads_at_cap"] = float((all_a >= cap).sum().item())
++        out["gdn/A_max_below_cap"] = float(below.max().item()) if below.numel() else float("nan")
++    return out
++
++
++def _gdn_summary(gs: dict, cap: float = 0.0) -> str:
++    a = [v for k, v in gs.items() if "/A_h" in k]
++    sp = [v for k, v in gs.items() if "/dt_softplus_h" in k]
++    lmax = [v for k, v in gs.items() if k.startswith("gdn_A_max/")]
++    h = max(range(len(sp)), key=sp.__getitem__)
++    text = (f"first GDN layer A per head: {' '.join(f'{x:.1f}' for x in a)} | max softplus(dt_bias) {sp[h]:.3f} "
++            f"(head {h}) | largest A in the other GDN layers {max(lmax[1:], default=float('nan')):.1f}")
++    if cap > 0:
++        text += (f" | heads at or above the cap {cap:g}: {gs['gdn/n_heads_at_cap']:.0f}, largest A below it "
++                 f"{gs['gdn/A_max_below_cap']:.1f}")
++    return text
++
+ 
+ def _on_signal(signum, frame):
+     _STOP["flag"] = True
+@@ -42,8 +151,12 @@
+     ap.add_argument("--model", required=True)
+     ap.add_argument("--train", required=True)
+     ap.add_argument("--data", required=True)
+-    ap.add_argument("--set", nargs="*", default=[], help="train-config overrides, e.g. optim.lr=3e-3 max_steps=200")
+-    ap.add_argument("--model_set", nargs="*", default=[], help="model-config overrides, e.g. layer_pattern=A d_ff=3584")
++    # action="extend": a repeated --set adds to the earlier ones (with the default "store" the last --set silently
++    # replaced the others, e.g. `--set z_loss=1e-4 --set allow_config_change=true` lost the z-loss; red team 12-27)
++    ap.add_argument("--set", nargs="*", action="extend", default=[],
++                    help="train-config overrides, e.g. optim.lr=3e-3 max_steps=200")
++    ap.add_argument("--model_set", nargs="*", action="extend", default=[],
++                    help="model-config overrides, e.g. layer_pattern=A d_ff=3584")
+     args = ap.parse_args(argv)
+ 
+     mcfg = apply_overrides(load_model_config(args.model), args.model_set)
+@@ -87,6 +200,17 @@
+     if src:
+         with open(os.path.join(src, "meta.json")) as f:
+             meta = json.load(f)
++        changes = config_changes(meta, src, mcfg, tcfg)
++        if changes:
++            msg = f"[train] this launch changes what {src} was trained with:\n  " + "\n  ".join(changes)
++            if not tcfg.allow_config_change:
++                _write_status("config_refused")  # run_train.sh: no retry, no power-off
++                raise SystemExit(msg + "\n[train] if that is intended (and approved), relaunch with "
++                                       "--set allow_config_change=true")
++            print0(msg + "\n[train] allow_config_change=true: continuing")
++        else:
++            src_z, where = z_loss_source(meta, src)
++            print0(f"[train] config check: same model config and z_loss {src_z:g} (source: {where}) as {src}")
+         model.load_state_dict(torch.load(os.path.join(src, "model.pt"), map_location=device, weights_only=True))
+         if not (branching and tcfg.reset_optimizer):
+             optim.load_state_dict(torch.load(os.path.join(src, "optim.pt"), map_location=device, weights_only=False))
+@@ -135,6 +259,7 @@
+ 
+     # ------------------------------------------------------------ loop
+     skipped_in_row, t_last, steps_since_log = 0, time.time(), 0
++    gdn_stats_on = bool(tcfg.gdn_stats_interval)
+     run_stats = torch.zeros(3, device=device)  # ce_sum, lse_sum, tokens since last log
+     step = start_step
+     while step < total_steps:
+@@ -203,6 +328,16 @@
+                 d = model.run_diagnostics(batch.inputs[0][:1, :1024].to(device))
+             logger.log(d, step)
+             t_last, steps_since_log = time.time(), 0
++        if gdn_stats_on and step % tcfg.gdn_stats_interval == 0 and is_main():
++            try:  # logging only: an error here must not cost the run (red team 12-27)
++                gs = gdn_decay_stats(model, mcfg.gdn_a_max)
++                if gs:
++                    logger.log(gs, step)
++                    if step % (10 * tcfg.gdn_stats_interval) == 0:
++                        print0(f"[gdn] step {step} " + _gdn_summary(gs, mcfg.gdn_a_max))
++            except Exception as e:
++                gdn_stats_on = False
++                print0(f"[gdn] decay statistics failed at step {step} ({e!r}); turned off for this launch")
+         stop = _STOP["flag"]
+         if world > 1:
+             flag = torch.tensor([1.0 if stop else 0.0], device=device)
+@@ -211,13 +346,14 @@
+         if step % tcfg.ckpt_interval == 0 or step == total_steps or stop:
+             save_checkpoint(run_dir, step, model, optim, loader, zclip,
+                             {"tokens_seen": tokens_seen, "stage_start": stage_start, "total_steps": total_steps,
+-                             "data_skip_done": data_skip_done},
++                             "data_skip_done": data_skip_done, "train_config": to_dict(tcfg)},
+                             tcfg.keep_last_ckpts, tcfg.keep_every_ckpt, tcfg.ckpt_keep_optim)
+             barrier()
+             t_last, steps_since_log = time.time(), 0
+         if stop:
+             break
+ 
++    _write_status("finished" if step >= total_steps else "stopped")  # while is_main() still knows the rank
+     loader.close()
+     logger.finish()
+     if dist.is_initialized():
+--- a/scripts/run_train.sh
++++ b/scripts/run_train.sh
+@@ -2,9 +2,12 @@
+ # Launch / auto-resume a training stage on all local GPUs. Uses the active python (python -m torch.distributed.run):
+ # a bare `torchrun` is the system script on AutoDL images and would start workers without the venv (no fla kernels).
+ #   NGPU=8 AUTO_SHUTDOWN=1 MAX_RETRIES=2 scripts/run_train.sh MODEL.yaml TRAIN.yaml DATA.yaml [--set k=v ...]
+-# Exit status of lm05b.train: 0 finished, 3 stopped by a signal (checkpoint saved), other = crash.
++# How an attempt ended comes from the status file that lm05b.train writes ($LM05B_STATUS_FILE): finished -> 0,
++# stopped by a signal (checkpoint saved) -> 3, refused by the start-up config check -> 4; no file = crash. (torchrun
++# turns every worker failure into exit status 1, so status 3 never reached this script before 12-27.)
+ # Crashes are retried from the newest checkpoint; with AUTO_SHUTDOWN=1 the machine powers off when the stage
+-# finishes or when retries are exhausted (an unrecoverable failure), but not after a manual stop.
++# finishes or when retries are exhausted (an unrecoverable failure), but not after a manual stop or a refused config
++# (the machine stays up so the launch can be fixed).
+ set -uo pipefail
+ cd "$(dirname "$0")/.."
+ MODEL=$1; TRAIN=$2; DATA=$3; shift 3
+@@ -15,20 +18,29 @@
+ export OMP_NUM_THREADS=${OMP_NUM_THREADS:-8}
+ export PYTORCH_CUDA_ALLOC_CONF=${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}   # less fragmentation at mb 8 (same speed in the bench)
+ ulimit -n 65536 2>/dev/null || ulimit -n "$(ulimit -Hn)" 2>/dev/null || true   # one memmap per shard
++export LM05B_STATUS_FILE="$LOG_DIR/run_status_$$.txt"
+ attempt=0
+ while true; do
+   LOG="$LOG_DIR/train_$(date +%Y%m%d_%H%M%S)_$$.log"
+   echo "[run] attempt $attempt on $NGPU GPU(s), log $LOG"
++  rm -f "$LM05B_STATUS_FILE"
+   python -m torch.distributed.run --standalone --nproc_per_node="$NGPU" -m lm05b.train --model "$MODEL" --train "$TRAIN" --data "$DATA" "$@" 2>&1 | tee "$LOG"
+   STATUS=${PIPESTATUS[0]}
+-  echo "[run] exit status $STATUS"
+-  if [ "$STATUS" -eq 0 ] || [ "$STATUS" -eq 3 ]; then break; fi
++  OUTCOME=$(cat "$LM05B_STATUS_FILE" 2>/dev/null || true)
++  case "$OUTCOME" in
++    finished) STATUS=0 ;;
++    stopped) STATUS=3 ;;
++    config_refused) STATUS=4 ;;
++  esac
++  echo "[run] exit status $STATUS${OUTCOME:+ ($OUTCOME)}"
++  if [ "$STATUS" -eq 0 ] || [ "$STATUS" -eq 3 ] || [ "$STATUS" -eq 4 ]; then break; fi
+   attempt=$((attempt + 1))
+   if [ "$attempt" -gt "$MAX_RETRIES" ]; then echo "[run] retries exhausted"; break; fi
+   sleep 30
+ done
++rm -f "$LM05B_STATUS_FILE"
+ bash scripts/pack_wandb_offline.sh || true
+-if [ "${AUTO_SHUTDOWN:-0}" = "1" ] && [ "$STATUS" -ne 3 ]; then
++if [ "${AUTO_SHUTDOWN:-0}" = "1" ] && [ "$STATUS" -ne 3 ] && [ "$STATUS" -ne 4 ]; then
+   echo "[run] AUTO_SHUTDOWN=1: powering off"
+   sync; shutdown || /usr/bin/shutdown || echo "[run] shutdown command unavailable"
+ fi
+--- a/scripts/launch_stage1.sh
++++ b/scripts/launch_stage1.sh
+@@ -7,17 +7,20 @@
+ #  4. when the stage finishes, its last checkpoint is marked KEEP: checkpoint retention never prunes it or strips its
+ #     optim.pt, so the anneal branches from it and the stable phase can be continued from it later with more tokens.
+ #   NGPU=2 bash scripts/launch_stage1.sh [MODEL] [TRAIN] [DATA]
++# Defaults follow the running stage 1 since 12-27 (decay patch + z-loss 1e-4, the 55% English mix of 12-26); the old
++# defaults (main_hybrid.yaml, stage1_mix.yaml, no z-loss) would be refused by train.py's start-up config check.
+ set -uo pipefail
+ cd "$(dirname "$0")/.."
+-MODEL=${1:-configs/model/main_hybrid.yaml}
++MODEL=${1:-configs/model/main_hybrid_acap.yaml}
+ TRAIN=${2:-configs/train/a800x2_stage1.yaml}
+-DATA=${3:-configs/data/stage1_mix.yaml}
++DATA=${3:-configs/data/stage1_mix_en55.yaml}
++ZLOSS=${ZLOSS:-1e-4}
+ python -m lm05b.tools.check_data --data "$DATA" --train "$TRAIN" --max_epochs "${MAX_EPOCHS:-2.5}" \
+   || { echo "[stage1] data gate failed: not starting"; exit 1; }
+ if [ "${SKIP_SMOKE:-0}" != 1 ]; then
+-  bash scripts/smoke_test.sh "$MODEL" "$TRAIN" "$DATA" || { echo "[stage1] smoke test failed: not starting"; exit 1; }
++  bash scripts/smoke_test.sh "$MODEL" "$TRAIN" "$DATA" --set z_loss="$ZLOSS" || { echo "[stage1] smoke test failed: not starting"; exit 1; }
+ fi
+-bash scripts/run_train.sh "$MODEL" "$TRAIN" "$DATA"
++bash scripts/run_train.sh "$MODEL" "$TRAIN" "$DATA" --set z_loss="$ZLOSS"
+ STATUS=$?
+ if [ "$STATUS" -eq 0 ]; then
+   python -m lm05b.tools.keep_ckpt --train "$TRAIN" --note "stage-1 end: anneal branch point, continue from here"
+--- a/configs/train/long_ctx.yaml
++++ b/configs/train/long_ctx.yaml
+@@ -1,5 +1,7 @@
+ # Optional stage 3: extend context 4K -> 32K on long documents after the anneal (or on the averaged checkpoint).
+ # Launch with a larger RoPE base, e.g.  --model_set rope_theta=10000000 max_seq_len=32768
++# The RoPE change differs from the source checkpoint's config, so train.py's start-up check stops the launch unless
++# it also has --set allow_config_change=true (record that decision); keep the decay patch and z-loss (decisions 12-27).
+ # and a data config whose sources are long documents (books, repository-level code, long wiki/papers).
+ run_name: main_hybrid_long32k
+ out_dir: /root/autodl-tmp/runs
+--- a/tests/test_train_e2e.py
++++ b/tests/test_train_e2e.py
+@@ -1,15 +1,20 @@
+ import json
++import math
+ import os
++import shutil
+ 
++import pytest
++import torch
+ import yaml
+ 
+ from lm05b.train import main as train_main
+ 
+ 
+-def _write_cfgs(synth, tmp_path, run_name, max_steps=40, extra=None):
++def _write_cfgs(synth, tmp_path, run_name, max_steps=40, extra=None, model_extra=None):
+     model = dict(name="e2e", vocab_size=1024, d_model=64, n_layers=4, layer_pattern="GGGA", n_heads=2, n_kv_heads=1,
+                  head_dim=64, gdn_n_heads=2, gdn_n_v_heads=2, gdn_head_k_dim=32, gdn_head_v_dim=32, d_ff=192,
+                  max_seq_len=128, sep_token_id=0)
++    model.update(model_extra or {})
+     train = dict(run_name=run_name, out_dir=str(tmp_path / "runs"), seed=7, seq_len=128, micro_batch_size=4,
+                  global_batch_tokens=1024, max_steps=max_steps, compile=False, log_interval=10, eval_interval=20,
+                  eval_tokens_per_domain=4096, diag_interval=20, ckpt_interval=10, keep_last_ckpts=2,
+@@ -50,3 +55,80 @@
+     assert 0.7 < scales[0] < 1.0 and scales[-1] < 0.05 and all(a >= b for a, b in zip(scales, scales[1:]))
+     meta = json.load(open(tmp_path / "runs" / "anneal" / "ckpt" / "step_00000060" / "meta.json"))
+     assert meta["step"] == 60 and meta["stage_start"] == 40
++
++
++def _run(p, *more):
++    return train_main(["--model", p["model"], "--train", p["train"], "--data", p["data"], *more])
++
++
++def test_branch_refuses_silent_config_change_and_logs_gdn_decay(synth, tmp_path, monkeypatch):
++    """12-27 red-team reviews: a branch or resume must not silently drop the GDN decay cap/floor or the z-loss (the
++    strict state_dict load cannot see them); a refusal must reach run_train.sh through the status file (torchrun turns
++    every worker exit status into 1); the raw decay parameters are logged so a masked runaway still shows."""
++    status = tmp_path / "status.txt"
++    monkeypatch.setenv("LM05B_STATUS_FILE", str(status))
++    patch = dict(gdn_a_max=50.0, gdn_g_floor=20.0)
++    p = _write_cfgs(synth, tmp_path, "s1", max_steps=20, model_extra=patch,
++                    extra=dict(z_loss=1e-4, gdn_stats_interval=10, schedule=dict(warmup_steps=10, decay_steps=0)))
++    assert _run(p) == 0 and status.read_text().strip() == "finished"
++    ck = tmp_path / "runs" / "s1" / "ckpt" / "step_00000020"
++    meta = json.load(open(ck / "meta.json"))
++    assert meta["train_config"]["z_loss"] == pytest.approx(1e-4) and meta["model_config"]["gdn_a_max"] == 50.0
++    # raw decay parameters in the metrics: first GDN layer per head, and every GDN layer's largest A
++    rec = [r for r in _metrics(tmp_path, "s1") if "gdn_l0/A_h0" in r]
++    assert [r["step"] for r in rec] == [10, 20]
++    last = rec[-1]
++    sd = torch.load(ck / "model.pt", map_location="cpu", weights_only=True)
++    a0 = sd["blocks.0.mixer.A_log"].float().exp()
++    assert all(math.isclose(last[f"gdn_l0/A_h{h}"], a0[h].item(), rel_tol=1e-5) for h in range(a0.numel()))
++    sp0 = torch.nn.functional.softplus(sd["blocks.0.mixer.dt_bias"].float())
++    assert math.isclose(last["gdn_l0/dt_softplus_h1"], sp0[1].item(), rel_tol=1e-5)
++    assert sorted(k for k in last if k.startswith("gdn_A_max/")) == ["gdn_A_max/l0", "gdn_A_max/l1", "gdn_A_max/l2"]
++    all_a = [v.float().exp() for k, v in sd.items() if k.endswith("A_log")]
++    assert last["gdn/n_heads_at_cap"] == 0 and math.isclose(last["gdn/A_max_below_cap"],
++                                                             max(float(a.max()) for a in all_a), rel_tol=1e-5)
++
++    def branch(name, model_extra, **extra):
++        return _write_cfgs(synth, tmp_path, name, max_steps=10, model_extra=model_extra,
++                           extra=dict(init_from=str(ck), schedule=dict(warmup_steps=0, decay_steps=-1), **extra))
++
++    with pytest.raises(SystemExit, match="gdn_a_max"):      # the anneal mistake: plain model config
++        _run(branch("b_nocap", {}, z_loss=1e-4))
++    assert status.read_text().strip() == "config_refused"
++    with pytest.raises(SystemExit, match="z_loss"):         # z-loss left out
++        _run(branch("b_noz", patch))
++    # a repeated --set adds to the earlier one: the z-loss survives next to the override (argparse "extend")
++    assert _run(branch("b_twoset", {}), "--set", "z_loss=1e-4", "--set", "allow_config_change=true") == 0
++    m2 = json.load(open(tmp_path / "runs" / "b_twoset" / "ckpt" / "step_00000030" / "meta.json"))
++    assert m2["train_config"]["z_loss"] == pytest.approx(1e-4) and m2["train_config"]["allow_config_change"]
++    assert _run(branch("b_ok", patch, z_loss=1e-4)) == 0    # same model config and z-loss: branches as before
++    assert status.read_text().strip() == "finished"
++    # a checkpoint saved before v3 (no train_config): the z-loss comes from its run's config.json ...
++    meta.pop("train_config")
++    (ck / "meta.json").write_text(json.dumps(meta))
++    with pytest.raises(SystemExit, match="z_loss"):
++        _run(branch("b_noz_old", patch))
++    # ... and with no config.json next to it (a copied or averaged checkpoint) the source z-loss is unknown: refused
++    loose = tmp_path / "loose" / "step_00000020"
++    shutil.copytree(ck, loose)
++    pl = _write_cfgs(synth, tmp_path, "b_loose", max_steps=10, model_extra=patch,
++                     extra=dict(init_from=str(loose), z_loss=1e-4, schedule=dict(warmup_steps=0, decay_steps=-1)))
++    with pytest.raises(SystemExit, match="unknown"):
++        _run(pl)
++
++
++def test_gdn_decay_stats_flags_heads_at_cap():
++    from lm05b.config import load_model_config
++    from lm05b.model.model import LM
++    from lm05b.train import _gdn_summary, gdn_decay_stats
++    cfg = load_model_config(dict(vocab_size=256, d_model=64, n_layers=4, layer_pattern="GGGA", n_heads=2,
++                                 n_kv_heads=1, head_dim=64, gdn_n_heads=4, gdn_n_v_heads=4, gdn_head_k_dim=16,
++                                 gdn_head_v_dim=16, d_ff=128, max_seq_len=64, gdn_a_max=5.0, gdn_backend="torch"))
++    torch.manual_seed(0)
++    model = LM(cfg)
++    gs = gdn_decay_stats(model, cfg.gdn_a_max)
++    a = torch.cat([b.mixer.A_log.detach().exp() for b in model.blocks if hasattr(b.mixer, "A_log")])
++    assert gs["gdn/n_heads_at_cap"] == float((a >= 5.0).sum()) > 0
++    assert math.isclose(gs["gdn/A_max_below_cap"], float(a[a < 5.0].max()), rel_tol=1e-6)
++    assert "heads at or above the cap 5" in _gdn_summary(gs, cfg.gdn_a_max)
++    assert gdn_decay_stats(torch.nn.Linear(2, 2)) == {}

@@ -2,7 +2,7 @@
 
 用 [pretrain-index](https://github.com/Sudhendra/pretrain-index) 整理的近期预训练技术，从零写了一套 0.5B 语言模型的预训练代码（模型、优化器、数据管线、训练、评估、导出），全部带测试；在 AutoDL 的 2 × A800 上由九个智能体（都由 Claude 担任）协作推进一次 30B token 的训练。
 
-**更新于 2026-12-26 01:15，阶段 1 训练中**：10 组 tiny 消融已完成，闸门 G1 保留混合结构、NorMuon、cautious weight decay 和 WSD，峰值学习率改为 4e-3；两卡 60 步短测通过（71.6k tok/s，显存峰值 67.4 GB）。阶段 1（24B token，22,889 步）于 12-26 00:22 启动，12-26 06:31 起英文网页占比从 0.42 提到 0.55（中文网页 0.25 → 0.15、维基 0.08 → 0.05，`configs/data/stage1_mix_en55.yaml`），按实测吞吐约 12-29 22:30 结束，之后是 6B token 退火。同算力门槛：阶段 1 结束时与 Pythia-410M step14000 比，八项完形平均 43.77。过程、图表和结论见 [results/lm05b_hybrid_pretrain_v1/REPORT.md](../results/lm05b_hybrid_pretrain_v1/REPORT.md)。
+**更新于 2026-12-26 18:10，阶段 1 训练中**：10 组 tiny 消融已完成，闸门 G1 保留混合结构、NorMuon、cautious weight decay 和 WSD，峰值学习率改为 4e-3；两卡 60 步短测通过（71.6k tok/s，显存峰值 67.4 GB）。阶段 1（24B token，22,889 步）于 12-26 00:22 启动，12-26 06:31 起英文网页占比从 0.42 提到 0.55（中文网页 0.25 → 0.15、维基 0.08 → 0.05，`configs/data/stage1_mix_en55.yaml`），按实测吞吐约 12-29 22:30 结束，之后是 6B token 退火。12-26 17:53 训到第 4240 步，没有 loss 尖峰；第 4000 步五个领域的平均验证 BPB 为 1.0242（第 1000 步 1.1703），曲线见 REPORT 第 10 节。同算力门槛：阶段 1 结束时与 Pythia-410M step14000 比，八项完形平均 43.77。过程、图表和结论见 [results/lm05b_hybrid_pretrain_v1/REPORT.md](../results/lm05b_hybrid_pretrain_v1/REPORT.md)。
 
 | 项目 | 内容 |
 |---|---|
@@ -52,7 +52,8 @@ python -m lm05b.tools.summarize_runs --prefix tiny_ --seeds tiny_a0_base_s1,tiny
 
 PRESET=lean60 bash scripts/prepare_data.sh   # 第二遍：15B token，约 30 GB 分片，原始文件按批下载、分词后删除
 NGPU=2 bash scripts/launch_stage1.sh        # 数据闸门（每个源最多重复 2.5 轮）→ 主配置 60 步短测 → 阶段 1 → 最后的检查点打 KEEP（保留优化器状态，可接着训）
-NGPU=2 AUTO_SHUTDOWN=1 bash scripts/run_train.sh configs/model/main_hybrid.yaml configs/train/a800x2_anneal.yaml configs/data/anneal_mix.yaml
+NGPU=2 nohup setsid bash scripts/launch_stage1_v3.sh > /root/autodl-tmp/logs/stage1_launch3.log 2>&1 &   # 12-27 起的续训：衰减补丁 main_hybrid_acap.yaml（衰减上限 620、每步对数衰减下限 −20）加 z-loss 1e-4
+NGPU=2 AUTO_SHUTDOWN=1 bash scripts/run_train.sh configs/model/main_hybrid_acap.yaml configs/train/a800x2_anneal.yaml configs/data/anneal_mix.yaml --set z_loss=1e-4   # 退火也要带着补丁，用 main_hybrid.yaml 会悄悄去掉它
 
 python -m lm05b.tools.avg_ckpt --run /root/autodl-tmp/runs/a800x2_anneal --last 4 --out /root/autodl-tmp/runs/avg4
 python -m lm05b.eval.bpb --ckpt /root/autodl-tmp/runs/avg4 --data configs/data/stage1_mix.yaml
@@ -77,6 +78,7 @@ lm_eval --model hf --model_args pretrained=hf_export,dtype=bfloat16 --tasks hell
 - 文档之间严格隔离：注意力用 varlen（`cu_seqlens`），GDN 和短卷积在文档边界处重置状态，测试确认跨文档没有信息泄漏。
 - 为消融准备的开关（默认关闭）：`value_residual`、`peri_ln`、`xsa`、`mlp_type: relu2`、`attn_gate: headwise`、`gdn_decay: channel`（Kimi 式按通道衰减，KDA）、`gdn_neg_eigval: true`（β ∈ (0, 2)）。打开后不能再导出为 Qwen3.5，`ModelConfig.hf_compatible()` 会说明原因。
 - 同规模的纯注意力对照：`configs/model/main_dense.yaml`；消融用的小模型：`tiny_*.yaml`、`proxy_*.yaml`。
+- 12-27 起阶段 1 用 `configs/model/main_hybrid_acap.yaml`：结构和 main_hybrid.yaml 相同，另加 `gdn_a_max: 620`（GDN 衰减率 exp(A_log) 的上限，超过上限的 A_log 不再收到梯度）和 `gdn_g_floor: 20`（每步对数衰减 g 不低于 −20），续训命令同时加 z-loss 1e-4。原因是第 0 层 head 0 的衰减率失控，带出梯度范数尖峰，见 results 报告第 10、12 节；导出到 Hugging Face 格式时 A_log 按上限截断。
 
 ## 优化器与训练方案
 

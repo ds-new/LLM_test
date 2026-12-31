@@ -1,0 +1,12 @@
+--- a/configs/train/a800x2_anneal.yaml	2026-12-27 08:26:11.817190867 +0800
++++ b/configs/train/a800x2_anneal.yaml	2026-12-28 19:01:31.064388855 +0800
+@@ -1,7 +1,8 @@
+ # 2 x A800-80G, ~60 GB free data disk: stage 2 of the 30B-token run. Branch from the last stage-1 checkpoint and
+ # decay LR to 0 over 6B tokens (20% of the run) on the anneal mix.
+ #   rm -rf /root/autodl-tmp/runs/a800x2_s1/ckpt/step_00022000     # keep only the branch point (frees ~4.5 GB)
+-#   NGPU=2 AUTO_SHUTDOWN=1 bash scripts/run_train.sh configs/model/main_hybrid_acap.yaml configs/train/a800x2_anneal.yaml configs/data/anneal_mix.yaml --set z_loss=1e-4
++#   NGPU=2 AUTO_SHUTDOWN=0 bash scripts/run_train.sh configs/model/main_hybrid_acap.yaml configs/train/a800x2_anneal.yaml configs/data/anneal_mix.yaml --set z_loss=1e-4
++#   (12-28 red team R1, R12: never AUTO_SHUTDOWN=1 here; the anneal is started by lm05b_agents/relay_v2/relay_after_stage1_v2.sh)
+ #   Since 12-27 the decay patch must stay on (main_hybrid_acap.yaml + z-loss 1e-4); with main_hybrid.yaml the anneal would silently drop it (agents/decisions.md, 12-27 08:30).
+ # Disk: the newest checkpoint is full (resumable); the 3 before it keep weights only (2.1 GB each) for
+ # tools/avg_ckpt.py. Peak ~20 GB including the stage-1 branch point.

@@ -1,0 +1,183 @@
+{
+  "psi_fundamental_wb": 0.29251796922532547,
+  "electrical_offset_rad": 1.5707961142026496,
+  "flux_harmonic_rms_relative": 0.005588386182420477,
+  "phase_flux_zero_sequence_offset_wb": 1.3946361120381178e-08,
+  "machine": {
+    "rs": 0.12348068811582324,
+    "ld": 0.002814262470729417,
+    "lq": 0.0027933155699037893,
+    "psi": 0.29251796922532547,
+    "pole_pairs": 4,
+    "inertia": 0.010400052777778217,
+    "friction": 0.001
+  },
+  "inductance_matrix_dq_h": [
+    [
+      0.002814262470729417,
+      1.2031997793926497e-09
+    ],
+    [
+      1.2031997828403252e-09,
+      0.0027933155699037893
+    ]
+  ],
+  "inductance_samples": [
+    {
+      "rotor_angle_deg": 0.0,
+      "matrix_h": [
+        [
+          0.0028145138788916724,
+          2.176459117098073e-08
+        ],
+        [
+          2.176459119428271e-08,
+          0.0027917891075752684
+        ]
+      ],
+      "reciprocity_relative": 8.31278020982201e-15
+    },
+    {
+      "rotor_angle_deg": 3.75,
+      "matrix_h": [
+        [
+          0.0028142733247391166,
+          -7.510344381400635e-07
+        ],
+        [
+          -7.510344381103022e-07,
+          0.0027932239689406925
+        ]
+      ],
+      "reciprocity_relative": 1.0614842264220443e-14
+    },
+    {
+      "rotor_angle_deg": 22.5,
+      "matrix_h": [
+        [
+          0.0028139862942797855,
+          -1.2507507224368553e-08
+        ],
+        [
+          -1.2507507251779513e-08,
+          0.002794990709057592
+        ]
+      ],
+      "reciprocity_relative": 9.773960768817932e-15
+    },
+    {
+      "rotor_angle_deg": 26.25,
+      "matrix_h": [
+        [
+          0.002814274832033309,
+          7.479576770719198e-07
+        ],
+        [
+          7.479576770379843e-07,
+          0.002793262363874179
+        ]
+      ],
+      "reciprocity_relative": 1.2103540935426424e-14
+    },
+    {
+      "rotor_angle_deg": 45.0,
+      "matrix_h": [
+        [
+          0.002814512958005652,
+          2.1273435887869674e-08
+        ],
+        [
+          2.1273435881447788e-08,
+          0.0027917887779370446
+        ]
+      ],
+      "reciprocity_relative": 2.2909527425380533e-15
+    },
+    {
+      "rotor_angle_deg": 48.75,
+      "matrix_h": [
+        [
+          0.002814272050446265,
+          -7.524761854171835e-07
+        ],
+        [
+          -7.524761853589619e-07,
+          0.002793217540553742
+        ]
+      ],
+      "reciprocity_relative": 2.07656762327003e-14
+    },
+    {
+      "rotor_angle_deg": 67.5,
+      "matrix_h": [
+        [
+          0.0028139857680795077,
+          -1.276945452155509e-08
+        ],
+        [
+          -1.2769454509301038e-08,
+          0.00279498972755426
+        ]
+      ],
+      "reciprocity_relative": 4.369443983931315e-15
+    },
+    {
+      "rotor_angle_deg": 71.25,
+      "matrix_h": [
+        [
+          0.0028142806593600272,
+          7.474174794075417e-07
+        ],
+        [
+          7.474174793793524e-07,
+          0.0027932623637375344
+        ]
+      ],
+      "reciprocity_relative": 1.0054049115097684e-14
+    }
+  ],
+  "phase_resistance_estimate_ohm_20c": 0.12348068811582324,
+  "conductor_area_m2": 4.448789721794422e-06,
+  "mean_turn_length_m": 0.3319192382841364,
+  "rotor_inertia_estimate_kg_m2": 0.010400052777778217,
+  "load_inertia_assumed_kg_m2": 0.0,
+  "friction_assumed_nm_per_rad_s": 0.001,
+  "torque_constant_nm_per_a": 1.7551078153519528,
+  "mean_fem_incremental_q20_torque_nm": 35.211656107355644,
+  "mean_dq_q20_torque_nm": 35.10215630703905,
+  "mean_torque_consistency_relative": 0.003119460792060602,
+  "angle_sampling_refinement_relative": 0.0005758520886586238,
+  "flux_24_samples_even": {
+    "psi_fundamental_wb": 0.2924337214264609,
+    "electrical_offset_rad": 1.570796670289801,
+    "flux_harmonic_rms_relative": 0.0052167270037870375,
+    "phase_flux_zero_sequence_offset_wb": 2.0631665281238028e-08
+  },
+  "flux_24_samples_odd": {
+    "psi_fundamental_wb": 0.29260221702428046,
+    "electrical_offset_rad": 1.5707955584357223,
+    "flux_harmonic_rms_relative": 0.005922452810833252,
+    "phase_flux_zero_sequence_offset_wb": 1.961461032638642e-08
+  },
+  "no_load_torque_peak_to_peak_nm": 3.905557533732852,
+  "maximum_reciprocity_relative": 2.07656762327003e-14,
+  "ld_variation_relative": 0.00018765513794730048,
+  "lq_variation_relative": 0.0011462833469466137,
+  "off_diagonal_relative": 4.2913648826533827e-07,
+  "electrical_angle_samples": 48,
+  "solver_cases": 128,
+  "mesh_level": "fine",
+  "maximum_steel_b99_t": 2.1309653108846205,
+  "maximum_torque_contour_spread_nm": 1.098859576333723,
+  "elapsed_s": 616.7,
+  "parameter_sha256": "05e67a94d95d1384750c08d1f75a1c506309a86cd7392354fe8091056196c087",
+  "assumptions": [
+    "Baseline assumed 48-slot / 8-pole SPM geometry; linear steel relative permeability 1000, no BH saturation",
+    "Fundamental averaged dq parameters; spatial harmonics and cogging omitted from the dynamic plant",
+    "2D active-stack inductance excludes end-winding leakage",
+    "Rs estimated at 20 C from copper fill and idealized end-turn arc; not measured",
+    "Rotor inertia estimated with steel 7650 kg/m3 and PM 7500 kg/m3; no shaft or external load inertia",
+    "Friction 0.001 Nm/(rad/s) assumed; no iron, switching, eddy-current or thermal losses"
+  ],
+  "angle_sweep_csv": "/Users/cuiweihua/Documents/Codex/2026-10-11/zai/outputs/pmsm-foc/identification/angle-sweep.csv"
+}

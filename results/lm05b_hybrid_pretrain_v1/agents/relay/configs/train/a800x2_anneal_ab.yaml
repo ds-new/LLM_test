@@ -1,0 +1,31 @@
+# Anneal mix A/B arms (pre-registered 12-28 14:15, agents/anneal_ab_design_1415.md): from the stage-1 end checkpoint, 400
+# steps (0.42B tokens) with the full anneal's schedule shape compressed (LR 4e-3 -> 0, 1-sqrt), one eval at the end.
+# One run per arm: --set run_name=a800x2_ab_<arm>; the data config names the arm's mix. Same model config, z-loss and
+# optimizer settings as the full anneal (configs/train/a800x2_anneal.yaml), so the arms differ only in the data.
+run_name: a800x2_ab
+out_dir: /root/autodl-tmp/runs
+init_from: /root/autodl-tmp/runs/a800x2_s1/ckpt/step_00022889
+seed: 1234
+seq_len: 4096
+micro_batch_size: 8
+global_batch_tokens: 1048576
+max_steps: 400
+optim:
+  lr: 4.0e-3
+  weight_decay: 0.1
+schedule:
+  warmup_steps: 0
+  decay_steps: -1              # decay over this whole (short) stage
+  decay_type: 1-sqrt
+  min_lr_ratio: 0.0
+compile: true
+log_interval: 10
+eval_interval: 400             # one eval, at the end
+eval_tokens_per_domain: 4194304
+diag_interval: 400
+ckpt_interval: 400             # one checkpoint, at the end (the relay removes its optim.pt after the eval)
+keep_last_ckpts: 1
+keep_every_ckpt: 0
+ckpt_keep_optim: 1
+wandb_project: lm05b
+wandb_mode: auto

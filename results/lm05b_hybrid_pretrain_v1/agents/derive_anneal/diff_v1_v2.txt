@@ -1,0 +1,238 @@
+# diff -ru out_v1 out (v1: out/ before the 04:30 red-team fixes, kept as out_v1/; v2: out/ re-derived by mk_anneal.py after them)
+diff -ru out_v1/check_a24000_chainA.sh out/check_a24000_chainA.sh
+--- out_v1/check_a24000_chainA.sh	2026-12-30 05:07:35.941487863 +0800
++++ out/check_a24000_chainA.sh	2026-12-30 05:51:02.033255491 +0800
+@@ -5,7 +5,7 @@
+ # together with chain B (at most two heavy jobs). logitsplit (chain E at 22:40) runs here because it reads P;
+ # chain D (duplicate-document tests) and chain F (l03p16, l03c117) are not part of the anneal set (00:55 item 1).
+ # CPU only (CUDA_VISIBLE_DEVICES empty), nice 19, 3 threads; noclobber and the guard below keep every output new.
+-# Started by check_a24000_start.sh (or: set -C; bash check_a24000_chainA.sh > chainA_a24000.log 2>&1 &).
++# Started by check_a24000_start.sh (or: (set -C; bash check_a24000_chainA.sh > chainA_a24000.log 2>&1 < /dev/null &)).
+ cd /root/autodl-tmp/lm05b_agents || exit 1
+ export CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=3 MKL_NUM_THREADS=3
+ set -C
+diff -ru out_v1/check_a24000_chainB.sh out/check_a24000_chainB.sh
+--- out_v1/check_a24000_chainB.sh	2026-12-30 05:07:35.941499927 +0800
++++ out/check_a24000_chainB.sh	2026-12-30 05:51:02.033269584 +0800
+@@ -4,7 +4,7 @@
+ # and the swap on N = 24000, 7671 from runs/a800x2_s1; cf <= pos also for the previous check's step 22889 (its ablate4 file).
+ # The 64-document duplicate DiD (dupnll, did) is not part of the anneal set (00:55 item 1). Runs with chain A.
+ # CPU only (CUDA_VISIBLE_DEVICES empty), nice 19, 3 threads; noclobber and the guard below keep every output new.
+-# Started by check_a24000_start.sh (or: set -C; bash check_a24000_chainB.sh > chainB_a24000.log 2>&1 &).
++# Started by check_a24000_start.sh (or: (set -C; bash check_a24000_chainB.sh > chainB_a24000.log 2>&1 < /dev/null &)).
+ cd /root/autodl-tmp/lm05b_agents || exit 1
+ export CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=3 MKL_NUM_THREADS=3
+ set -C
+diff -ru out_v1/check_a24000_chainC.sh out/check_a24000_chainC.sh
+--- out_v1/check_a24000_chainC.sh	2026-12-30 05:07:35.941510034 +0800
++++ out/check_a24000_chainC.sh	2026-12-30 05:51:02.033278244 +0800
+@@ -3,10 +3,11 @@
+ # Chain C (follows check_2240_chainC.sh): heads outside layer 0 (11:15 rules, judged on the rows 22889/23000/24000, (iii) scaled per
+ # 1000 steps), the flip analysis for flagged heads on (P, N), the single-head baselines (check_0600_ablate6.py) for the
+ # set in ab6_a24000_vars.txt (written by chain A's table script unless it already exists) and the 0.95 branch (b095).
+-# Waits for chain A (at most two heavy jobs: B and C). Saves the compute-apps reading about 60 s after the longest job
+-# (the single-head baselines) starts.
++# Waits for chain A (at most two heavy jobs: B and C): at most 90 minutes for its done line, and it stops with one line
++# when chain A has exited without it. Saves the compute-apps reading about 60 s after the longest job (the single-head
++# baselines) starts.
+ # CPU only (CUDA_VISIBLE_DEVICES empty), nice 19, 3 threads; noclobber and the guard below keep every output new.
+-# Started by check_a24000_start.sh (or: set -C; bash check_a24000_chainC.sh > chainC_a24000.log 2>&1 &).
++# Started by check_a24000_start.sh (or: (set -C; bash check_a24000_chainC.sh > chainC_a24000.log 2>&1 < /dev/null &)).
+ cd /root/autodl-tmp/lm05b_agents || exit 1
+ export CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=3 MKL_NUM_THREADS=3
+ set -C
+@@ -18,7 +19,16 @@
+ for f in /root/autodl-tmp/runs/a800x2_s1/ckpt/step_00022000/model.pt /root/autodl-tmp/runs/a800x2_s1/ckpt/step_00022889/model.pt /root/autodl-tmp/runs/a800x2_anneal/ckpt/step_00023000/model.pt /root/autodl-tmp/runs/a800x2_anneal/ckpt/step_00024000/model.pt /root/autodl-tmp/runs/a800x2_anneal/ckpt/step_00023000/model.pt; do
+   if [ ! -e "$f" ]; then echo "missing: $f"; exit 1; fi
+ done
+-while ! grep -q '^done' chainA_a24000.log 2>/dev/null; do sleep 10; done
++T0=$(date +%s)
++while ! grep -q '^done' chainA_a24000.log 2>/dev/null; do
++  if ! pgrep -f 'check_a24000_chainA\.sh' > /dev/null; then
++    sleep 5
++    if grep -q '^done' chainA_a24000.log 2>/dev/null; then break; fi
++    echo "chain A exited without its done line: chain C stops $(date +%T)"; exit 1
++  fi
++  if [ $(( $(date +%s) - T0 )) -ge 5400 ]; then echo "no done line from chain A in 90 minutes: chain C stops $(date +%T)"; exit 1; fi
++  sleep 10
++done
+ for f in floor_all_7671.json floor_all_11000.json floor_all_12000.json floor_all_13000.json floor_all_14000.json floor_all_15000.json floor_all_16000.json floor_all_17000.json floor_all_18000.json floor_all_19000.json floor_all_20000.json floor_all_21000.json floor_all_22000.json floor_all_22889.json floor_all_23000.json floor_all_24000.json /root/autodl-tmp/runs/a800x2_s1/ckpt/step_00022000/model.pt /root/autodl-tmp/runs/a800x2_s1/ckpt/step_00022889/model.pt /root/autodl-tmp/runs/a800x2_anneal/ckpt/step_00023000/model.pt /root/autodl-tmp/runs/a800x2_anneal/ckpt/step_00024000/model.pt /root/autodl-tmp/runs/a800x2_anneal/ckpt/step_00023000/model.pt; do
+   if [ ! -e "$f" ]; then echo "missing: $f"; exit 1; fi
+ done
+diff -ru out_v1/check_a24000_heads.py out/check_a24000_heads.py
+--- out_v1/check_a24000_heads.py	2026-12-30 05:07:35.941594413 +0800
++++ out/check_a24000_heads.py	2026-12-30 05:51:02.033369908 +0800
+@@ -1,5 +1,5 @@
+ # 2026-12-30 04:30 check: derived for the first anneal measurement check (N = 24000) by mk_anneal.py from check_2240_heads.py (sha256 7ecf34425cddd9c1).
+-# Changed lines: the checkpoint path literal wrapped by the path map; FS and AS with the anneal rows, the A cache, N as the current step, (iii) scaled by the row spacing, labels and heads_a24000_flags.txt; every other line is the source's.
++# Changed lines: the checkpoint path literal wrapped by the path map; FS and AS with the anneal rows, the A cache, N as the current step, (iii) scaled by the row spacing and descriptive on a segment starting before 23000 (12-30 04:30 decision (2)), labels and heads_a24000_flags.txt; every other line is the source's.
+ # >>> checkpoint path map (mk_anneal.py)
+ # Steps <= 22889 are stage 1 (runs/a800x2_s1), later steps the anneal (runs/a800x2_anneal, same model config and
+ # checkpoint format); '%' on the wrapped path literal picks the directory by the step it formats.
+@@ -71,13 +71,14 @@
+     f1 = g0 is not None and g1 is not None and g1 >= g0 + 0.05
+     f2 = (l, h) in elig and a[1] > a[0] and a[2] > a[1] and a[3] > a[2] and a[3] / a[0] - 1 >= 0.05
+     f3 = ((s[-2] - s[-3]) * 1000 / (FS[-2] - FS[-3]) >= 0.03) and ((s[-1] - s[-2]) * 1000 / (FS[-1] - FS[-2]) >= 0.03)
++    f3d = f3 and FS[-3] < 23000   # 12-30 04:30 decision (2): a (iii) segment starting before 23000 is descriptive only; flip still runs
+     f4 = (l, h) == (5, 12) and (s[-1] - s[-2]) * 1000 / (FS[-1] - FS[-2]) >= 0.03
+     if f1 or f2 or f3 or f4:
+-        flags.append((l, h, [n for n, f in (('(i) g<-5 share +5 points vs 7671', f1), ('(ii) A up three times, >= 5% in total', f2), ('(iii) share +3 points twice', f3), ('(iii) L5 h12 +3 points again', f4)) if f]))
++        flags.append((l, h, [n for n, f in (('(i) g<-5 share +5 points vs 7671', f1), ('(ii) A up three times, >= 5% in total', f2), ('(iii) share +3 points twice' + (' (descriptive: %d steps across the switch; 12-30 04:30 decision (2))' % (FS[-2] - FS[-3]) if f3d else ''), f3), ('(iii) L5 h12 +3 points again', f4)) if f]))
+     if any(x > 0 for x in s) or f1 or f2 or f3 or f4 or (l, h) == (5, 12):
+         npr += 1
+         print('L%d h%d share 7671 %.4f 11000 %.4f 12000 %.4f 13000 %.4f 14000 %.4f 15000 %.4f 16000 %.4f 17000 %.4f 18000 %.4f 19000 %.4f 20000 %.4f 21000 %.4f 22000 %.4f 22889 %.4f 23000 %.4f 24000 %.4f | g<-5 7671 %s 23000 %s 24000 %s | A 22000/22889/23000/24000 %s (%+.1f%%)%s' % (
+-            l, h, *s, fmt(g0), fmt(b5(23000, l, h)), fmt(g1), ' '.join('%.2f' % x for x in a), (a[3] / a[0] - 1) * 100, ' FLAG' if (f1 or f2 or f3 or f4) else ''))
++            l, h, *s, fmt(g0), fmt(b5(23000, l, h)), fmt(g1), ' '.join('%.2f' % x for x in a), (a[3] / a[0] - 1) * 100, ' FLAG' if (f1 or f2 or (f3 and not f3d) or f4) else (' descriptive (iii)' if f3d else '')))
+ print('printed %d heads (every head with a floored position at any of the %d checkpoints, plus flags and L5 h12)' % (npr, len(FS)))
+ print('rule of 22:50 (vs 7671): any head > its 7671 share + 0.05:', [(l, h) for l, h in sorted(elig) if sh(24000, l, h) > sh(7671, l, h) + 0.05],
+       '| heads < 1% at 7671 now > 1%:', [(l, h) for l, h in sorted(elig) if sh(7671, l, h) < 0.01 and sh(24000, l, h) > 0.01])
+diff -ru out_v1/check_a24000_start.sh out/check_a24000_start.sh
+--- out_v1/check_a24000_start.sh	2026-12-30 05:07:35.941707459 +0800
++++ out/check_a24000_start.sh	2026-12-30 05:51:02.033511951 +0800
+@@ -3,8 +3,10 @@
+ # Launcher of the anneal measurement check N = 24000 (P = 23000, H = 23500; rows 22889/23000/24000): refuses to start if any output exists or
+ # an input is missing or the code is not the v3.1 code (21:10 item 1: lm05b/config.py, model/gdn.py, data/loader.py,
+ # train.py), then saves the compute-apps reading before the chains, starts chains A and B together and chain C (it
+-# waits for chain A), saves the reading about 2 minutes after the start and the one after the chains end.
+-# Run: cd /root/autodl-tmp/lm05b_agents && set -C && nohup bash check_a24000_start.sh > start_a24000.log 2>&1 &
++# waits for chain A), saves the reading about 2 minutes after the start and, when the chains have ended or after at
++# most 180 minutes, the one after them (gpu_end is written in any case). Each chain exit is logged, with a line when
++# a chain ended without its done line.
++# Run: cd /root/autodl-tmp/lm05b_agents && (set -C; nohup setsid bash check_a24000_start.sh > start_a24000.log 2>&1 < /dev/null &)
+ cd /root/autodl-tmp/lm05b_agents || exit 1
+ export CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=3 MKL_NUM_THREADS=3
+ set -C
+@@ -31,11 +33,22 @@
+ PB=$!
+ bash check_a24000_chainC.sh > chainC_a24000.log 2>&1 < /dev/null &
+ PC=$!
++T0=$(date +%s)
+ echo "chains A $PA, B $PB, C $PC started $(date +%T)"
+ sleep 120
+ gpu after2m
+-wait $PA; echo "chain A exit $? $(date +%T)"
+-wait $PB; echo "chain B exit $? $(date +%T)"
+-wait $PC; echo "chain C exit $? $(date +%T)"
++LEFT="A:$PA B:$PB C:$PC"
++while [ -n "$LEFT" ]; do
++  NEXT=""
++  for e in $LEFT; do
++    c=${e%%:*}; p=${e#*:}
++    if kill -0 "$p" 2>/dev/null; then NEXT="$NEXT $e"; continue; fi
++    wait "$p"; rc=$?
++    if grep -q '^done' "chain${c}_a24000.log" 2>/dev/null; then echo "chain $c exit $rc $(date +%T)"; else echo "chain $c exited (rc $rc) without its done line $(date +%T)"; fi
++  done
++  LEFT=${NEXT# }
++  if [ -n "$LEFT" ] && [ $(( $(date +%s) - T0 )) -ge 10800 ]; then echo "still running after 180 minutes: $LEFT; gpu_end is written now $(date +%T)"; break; fi
++  if [ -n "$LEFT" ]; then sleep 10; fi
++done
+ gpu end
+ echo "done $(date +%T)"
+diff -ru out_v1/check_a24000_track.py out/check_a24000_track.py
+--- out_v1/check_a24000_track.py	2026-12-30 05:07:35.941730459 +0800
++++ out/check_a24000_track.py	2026-12-30 05:51:02.033534382 +0800
+@@ -7,8 +7,11 @@
+ # output logit on the 5 sequences; logitsplit's two-decimal maxima alongside). The first check (N = 24000) starts from
+ # 22889 (stage 1's KEEP, values from the 22:40 outputs) and 23000 (P); a later check reads the previous check's
+ # track_<label>.json and adds its rows. 'Two in a row', 'three rises' and the single-head 'larger 1000-step rise' are
+-# judged on adjacent rows, each rise scaled per 1000 steps (17:05) when the spacing is not 1000. Measurement only; it
+-# also prints the z-loss conditions and the L23 pre_mlp_norm conditions (both measurement only in the anneal) and writes
++# judged on adjacent rows, each rise scaled per 1000 steps (17:05) when the spacing is not 1000; a segment starting before
++# 23000 (22889-23000, 111 steps across the switch) is printed but descriptive only for those scaled rules (12-30 04:30
++# decision (2)): it does not update the single-head R and lines saved in the table, a single-head baseline it alone
++# would add runs for this check only, and 'two in a row' needs two segments starting at or after 23000. heads (ii) is
++# not scaled and is judged as before in check_<label>_heads.py. Measurement only; it also prints the z-loss conditions and the L23 pre_mlp_norm conditions (both measurement only in the anneal) and writes
+ # the single-head baseline set ab6_<label>_vars.txt for chain C unless that file already exists (then it is compared).
+ # Read-only apart from track_<label>.json/.tsv and that vars file; reads A_log of P and N (mmap); no lm05b import.
+ # >>> checkpoint path map (mk_anneal.py)
+@@ -32,6 +35,8 @@
+ ATT = ('L03_A', 'L07_A', 'L11_A', 'L15_A', 'L19_A', 'L23_A')
+ R_SEED = {0: 0.0825, 4: 0.0475, 5: 0.0835, 11: 0.0225, 14: 0.0185}   # largest 1000-step rises behind the 00:50 lines (0.95 - R), unchanged at 22:40
+ KEEP_AB6 = (0, 5)                       # h0 (above 0.95) and h5 (21:10 item 4: kept even below its line) stay in the set
++COUNT_FROM = 23000                      # 12-30 04:30 decision (2): segments starting before 23000 are descriptive only
++DESC = 'descriptive (%d steps across the switch; 12-30 04:30 decision (2))'
+ ap = argparse.ArgumentParser(description='small table of the anneal measurement checks (read-only)')
+ ap.add_argument('--root', default='/root/autodl-tmp', help='data root (a test tree in the container)')
+ R = ap.parse_args().root
+@@ -181,6 +186,11 @@
+     return 'n/a' if v is None else f % v
+ 
+ 
++def show(r, f='%.4f'):  # rises with their segments; a segment starting before COUNT_FROM is marked descriptive
++    return ' '.join('%d->%d %s%s' % (a['step'], b['step'], fmt(v, f), ' (descriptive)' if a['step'] < COUNT_FROM else '')
++                    for (a, b), v in zip(zip(rows, rows[1:]), r))
++
++
+ spans = ['%d->%d (%d steps)' % (a['step'], b['step'], b['step'] - a['step']) for a, b in zip(rows, rows[1:])]
+ print('rows %s; intervals %s; rises below are per 1000 steps (x 1000 / spacing)' % ([r['step'] for r in rows], spans))
+ J = {}
+@@ -188,11 +198,17 @@
+ print('== layer-0 watched heads (floor2 shares; 0.95 procedure 03:10 item 2; single-head lines 07:05 item 2 / 00:50)')
+ over = [h for h in WATCH if rows[-1]['share'][str(h)] > 0.95]
+ print('heads above 0.95 at %d: %s (the 0.95 procedure runs; chain C b095 picks the extra variants)' % (N, over))
+-reach = []
++reach, reach_desc, desc_rise = [], [], {}
+ for h in WATCH:
+     r = rises(lambda x: x['share'][str(h)])
+     for (a, b), v in zip(zip(rows, rows[1:]), r):
+-        if b['step'] in NEW and v is not None and v > Rst[h]:
++        if b['step'] not in NEW or v is None:
++            continue
++        if a['step'] < COUNT_FROM:
++            desc_rise[h] = max(desc_rise.get(h, v), v)
++            print('   h%d: %d->%d %+.4f per 1000 steps, %s: not used for R or the line'
++                  % (h, a['step'], b['step'], v, DESC % (b['step'] - a['step'])))
++        elif v > Rst[h]:
+             print('   h%d: larger 1000-step rise %+.4f (%d->%d) than the registered %.4f: line recomputed 0.95 - %.4f = %.4f'
+                   % (h, v, a['step'], b['step'], Rst[h], v, 0.95 - v))
+             Rst[h] = v
+@@ -200,23 +216,32 @@
+     sh = rows[-1]['share'][str(h)]
+     if sh >= line:
+         reach.append(h)
+-    print('h%d shares %s | rises %s | largest rise %.4f, line %.4f, share %.4f: %s | A %s' % (
+-        h, ' '.join('%d %.4f' % (x['step'], x['share'][str(h)]) for x in rows), ' '.join(fmt(v) for v in r), Rst[h], line, sh,
++    elif h in desc_rise and sh >= 0.95 - max(Rst[h], desc_rise[h]):
++        reach_desc.append(h)
++        print('   h%d: share %.4f reaches 0.95 - %.4f = %.4f only by the descriptive segment: its baselines run for this check '
++              'only (not saved as R or line)' % (h, sh, desc_rise[h], 0.95 - desc_rise[h]))
++    print('h%d shares %s | rises %s | largest counted rise %.4f, line %.4f, share %.4f: %s | A %s' % (
++        h, ' '.join('%d %.4f' % (x['step'], x['share'][str(h)]) for x in rows), show(r), Rst[h], line, sh,
+         'at or above its line' if sh >= line else 'below its line', ' '.join('%.1f' % x['A'][str(h)] for x in rows)))
+-ab6 = ','.join('floorall_h%d,zero_h%d' % (h, h) for h in sorted(set(KEEP_AB6) | set(reach)))
+-print('single-head baseline set by the lines (h0, h5 always): %s' % ab6)
+-J['watched'] = {'above_095': over, 'at_line': reach, 'R': Rst, 'ab6': ab6}
++ab6 = ','.join('floorall_h%d,zero_h%d' % (h, h) for h in sorted(set(KEEP_AB6) | set(reach) | set(reach_desc)))
++print('single-head baseline set: %s (h0, h5 always; at their counted lines %s; for this check only, from the descriptive '
++      'segment: %s)' % (ab6, reach, reach_desc))
++J['watched'] = {'above_095': over, 'at_line': reach, 'R': dict(Rst), 'ab6': ab6,
++                'descriptive': {'rises': desc_rise, 'added_this_check_only': reach_desc}}
+ # ---------------------------------------------------------------------------------------------- sinks
+ print('== sinks (doc_sink, sink20; 03:10 item 5: level above 0.75, or a rise >= 0.03 per 1000 steps twice in a row)')
+ J['sinks'] = {}
++counted2 = len(rows) >= 3 and rows[-3]['step'] >= COUNT_FROM     # both of the last two segments start at or after 23000
+ for k in ATT:
+     r = rises(lambda x: x['doc_sink'][k])
+     two = len(r) >= 2 and None not in r[-2:] and r[-2] >= 0.03 and r[-1] >= 0.03
+     lev = rows[-1]['doc_sink'][k]
+     hi = lev is not None and lev > 0.75
+-    print('%s %s | rises %s | level %s, two in a row %s%s' % (k, ' '.join(fmt(x['doc_sink'][k], '%.3f') for x in rows), ' '.join(fmt(v) for v in r),
+-          'n/a' if lev is None else ('ABOVE 0.75' if hi else 'ok'), two, ' -> FLAG (measurement only: 03:10 item 5 follow-ups)' if (two or hi) else ''))
+-    J['sinks'][k] = {'level_flag': hi, 'two_in_a_row': two}
++    tw = ('%s' % two) if counted2 else ('needs two counted segments, descriptive only this time (%s)' % two)
++    flag = hi or (two and counted2)
++    print('%s %s | rises %s | level %s, two in a row %s%s' % (k, ' '.join(fmt(x['doc_sink'][k], '%.3f') for x in rows), show(r),
++          'n/a' if lev is None else ('ABOVE 0.75' if hi else 'ok'), tw, ' -> FLAG (measurement only: 03:10 item 5 follow-ups)' if flag else ''))
++    J['sinks'][k] = {'level_flag': hi, 'two_in_a_row': two if counted2 else None, 'two_in_a_row_descriptive': None if counted2 else two}
+ # ---------------------------------------------------------------------------------------------- QK
+ print('== QK layer bounds (qkchan2) and (4b): bound up > 5% per 1000 steps and 5-fixed-sequence max >= 30 (07:05 item 4b; default record only, 08:41)')
+ J['qk'] = {}
+@@ -225,7 +250,7 @@
+     rel = [(None if v is None else 100.0 * v / a['qk_bound'][k]) for v, a in zip(r, rows)]
+     b4 = rel[-1] is not None and rel[-1] > 5.0 and rows[-1]['attn_max'][k] >= 30.0
+     print('%s bounds %s | rises %s | last %s per 1000 steps, fixed max %.1f: (4b) %s' % (k, ' '.join('%.3f' % x['qk_bound'][k] for x in rows),
+-          ' '.join(fmt(v, '%+.2f%%') for v in rel), fmt(rel[-1], '%+.2f%%'), rows[-1]['attn_max'][k], 'ENTERS' if b4 else 'no'))
++          show(rel, '%+.2f%%'), fmt(rel[-1], '%+.2f%%'), rows[-1]['attn_max'][k], 'ENTERS' if b4 else 'no'))
+     J['qk'][k] = {'enters_4b': b4}
+ print('(4a) is the flag column of logit6_%s.log (07:05 item 4a: extra measurement when it flags)' % L)
+ # ---------------------------------------------------------------------------------------------- fixed sequences

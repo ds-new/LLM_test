@@ -1,0 +1,23 @@
+{
+ "mf_topk_vs_rand-42.json (registered test over tasks, seed 42, temperature 0, L3 success)": {
+  "F-DES": {
+   "diff": -0.575,
+   "p_two_sided": 0.0002,
+   "rate_topk": 0.29,
+   "rate_rand": 0.865,
+   "verdict": "rand_better"
+  },
+  "F-TUN": {
+   "diff": -0.24,
+   "p_two_sided": 0.0002,
+   "rate_topk": 0.065,
+   "rate_rand": 0.305,
+   "verdict": "rand_better"
+  }
+ },
+ "budget-C-mf-*.json (calls of L3 in training relative to C-hi, seed 42)": {
+  "C-mf-topk": 0.2493,
+  "C-mf-rand": 0.2505,
+  "registered_maximum": 0.35
+ }
+}

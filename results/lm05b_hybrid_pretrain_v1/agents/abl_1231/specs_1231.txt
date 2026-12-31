@@ -1,0 +1,11 @@
+# Tiny ablations of 2026-12-31 (plan table: value residual, Peri-LN, XSA, ReLU2 FFN, output z-loss), read by
+# abl_1231.sh and check_abl_1231.py. One run per line: name|gpu|train overrides (--set)|model overrides (--model_set)
+# Each GPU runs its lines in this order. Run directories are /root/autodl-tmp/runs/t1231_<name>.
+a0_base_s1|0|seed=1|
+a0_base_s2|1|seed=2|
+a4_value_residual|0||value_residual=true
+a5_peri_ln|1||peri_ln=true
+a6_xsa|0||xsa=true
+a7_relu2_pm|1||mlp_type=relu2 d_ff=2304
+a8_zloss|0|z_loss=1e-5|
+a8_zloss_1e-4|1|z_loss=1e-4|

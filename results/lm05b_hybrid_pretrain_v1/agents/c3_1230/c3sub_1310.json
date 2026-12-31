@@ -1,0 +1,88 @@
+{
+ "what": "proposal v3 code pair on documents split by code-line share (red team rt_check_1300 n2); descriptive only, no verdict",
+ "split": "code_line_share > 0.5",
+ "c3sel_sha16": "c57632a0419dced7",
+ "registry_sha16": "57aa99fff7631183",
+ "c3pair_json_sha16": "84d975c3d5d00675",
+ "files": {
+  "c3_code_step28612.json": "eaf2e856b3181848",
+  "c3_code_pythia143000.json": "1e39cdb4c8d9f20b"
+ },
+ "script_sha16": "493d1f75225d293c",
+ "all": {
+  "ref_windowed_docs": 0,
+  "ours_bpb": 0.9990792327532974,
+  "ref_bpb": 1.0079945361028704,
+  "gap_bpb": -0.008915303349573044,
+  "gap_rel_to_ref": -0.008844594916200217,
+  "se_B_fixed": 0.004066925086412646,
+  "upper95_B_fixed": -0.0009441301802042574,
+  "se_ratio": 0.003930565706531757,
+  "upper95_ratio": -0.0012113945647707998,
+  "boot95": [
+   -0.016670706660360687,
+   -0.001090004313306602
+  ],
+  "docs_ours_lower": 102,
+  "n": 201,
+  "bytes": 318054
+ },
+ "code_lines_over_half": {
+  "ref_windowed_docs": 0,
+  "ours_bpb": 1.090285749505029,
+  "ref_bpb": 1.0610717314139162,
+  "gap_bpb": 0.02921401809111287,
+  "gap_rel_to_ref": 0.027532557155381134,
+  "se_B_fixed": 0.019248740514748782,
+  "upper95_B_fixed": 0.06694154950002049,
+  "se_ratio": 0.019060002218760724,
+  "upper95_ratio": 0.06657162243988389,
+  "boot95": [
+   -0.003238295616872102,
+   0.06590492514601749
+  ],
+  "docs_ours_lower": 5,
+  "n": 20,
+  "bytes": 26270,
+  "j": [
+   2,
+   22,
+   25,
+   30,
+   31,
+   51,
+   57,
+   60,
+   63,
+   66,
+   95,
+   129,
+   132,
+   135,
+   151,
+   157,
+   169,
+   173,
+   199,
+   200
+  ]
+ },
+ "rest": {
+  "ref_windowed_docs": 0,
+  "ours_bpb": 0.9908676954686347,
+  "ref_bpb": 1.0032158713343389,
+  "gap_bpb": -0.012348175865704223,
+  "gap_rel_to_ref": -0.012308593014263609,
+  "se_B_fixed": 0.004008939069489691,
+  "upper95_B_fixed": -0.004490655289504429,
+  "se_ratio": 0.003792777708702001,
+  "upper95_ratio": -0.004914331556648301,
+  "boot95": [
+   -0.01956756858558677,
+   -0.004708437712370206
+  ],
+  "docs_ours_lower": 97,
+  "n": 181,
+  "bytes": 291784
+ }
+}

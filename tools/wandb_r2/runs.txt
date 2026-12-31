@@ -1,0 +1,69 @@
+# id|来源|project|group|job_type|说明
+# 来源：repo = 仓库 agentic_rl_route2_finqa_open/results/runs/<名>/metrics_all.jsonl；remote = 训练已结束、从训练机取一次；live = 正在跑或排队中，实时转发
+finrl_pilot_SP_phase_k3_s0|repo|finrl-r2|01-pure-rl|train|试点：纯 RL，按步分配 + 过程奖励，种子 0，不计入正式实验
+finrl_train_T_k3_s1|repo|finrl-r2|01-pure-rl|train|纯 RL，按局分配，种子 1，50 步
+finrl_train_S_k3_s1|repo|finrl-r2|01-pure-rl|train|纯 RL，按步分配，种子 1，50 步
+finrl_train_SP_k3_s1|repo|finrl-r2|01-pure-rl|train|纯 RL，按步分配 + 过程奖励，种子 1，50 步
+finrl_train_T_k3_s2|repo|finrl-r2|01-pure-rl|train|纯 RL，按局分配，种子 2，50 步
+finrl_train_S_k3_s2|repo|finrl-r2|01-pure-rl|train|纯 RL，按步分配，种子 2，50 步
+finrl_train_SP_k3_s2|repo|finrl-r2|01-pure-rl|train|纯 RL，按步分配 + 过程奖励，种子 2，50 步
+finrl_ext11_T_k3_s1|repo|finrl-r2|01-pure-rl|train|纯 RL 续训（改进后的环境），按局分配，第 50–99 步
+finrl_ext11_S_k3_s1|repo|finrl-r2|01-pure-rl|train|纯 RL 续训（改进后的环境），按步分配，第 50–99 步
+finrl_ext11_SP_k3_s1|repo|finrl-r2|01-pure-rl|train|纯 RL 续训，按步 + 过程奖励；启动约 13 分钟后按人类决定中止
+finsft_train_k3_s1|repo|finrl-r2|02-sft|train|SFT 2 遍（46 步）
+finsft2_train_k3_s1|repo|finrl-r2|02-sft|train|SFT 3 遍（72 步）
+finsft3_mix_k3_s1|repo|finrl-r2|02-sft|train|SFT 含采样轨迹的混合数据（共 120 步，选用第 80 步的模型，报告里称"SFT 6 遍"）
+finsft3c_oracle_k3_s1|repo|finrl-r2|02-sft|train|对照：从 SFT 3 遍继续，只用标准示范
+finsft_full_k3_s1|repo|finrl-r2|02-sft|train|对照：写充分的示范做 SFT（基座起步 69 步）
+finrl_sftrl11_SP_k3_s1|repo|finrl-r2|03-sft-rl|train|SFT 2 遍后接 RL，按步 + 过程奖励
+finrl_sftrl11c_SP_k3_s1|repo|finrl-r2|03-sft-rl|train|SFT 3 遍后接 RL，按步 + 过程奖励（两套测试集上最好的模型）
+finrl_sftrl11c_S_k3_s1|repo|finrl-r2|03-sft-rl|train|SFT 3 遍后接 RL，按步分配
+finrl_sftrl11c_T_k3_s1|repo|finrl-r2|03-sft-rl|train|SFT 3 遍后接 RL，按局分配
+finrl_sftrl11d_SP_k3_s1|repo|finrl-r2|03-sft-rl|train|SFT 6 遍后接 RL（事先指定的最终模型）
+finrl_stale10raw_SP_k3_s1|repo|finrl-r2|04-off-policy|train|离策略实验：采样落后 10 步，不做修正（训练崩溃）
+finrl_stale10corr_SP_k3_s1|remote|finrl-r2|04-off-policy|train|离策略实验：采样落后 10 步，用采样时的概率做比值修正
+invalid_finrl_stale10raw_0722|repo:_invalid_finrl_stale10raw_0722|finrl-r2|discarded|train|作废：补丁有误，采样模型拿到无效权重（保留作记录）
+finsft_bigrob_k3_s1|live|finrl-r2|05-round4-robust|train|第四轮：稳健版大 SFT（通用题回放 + 故障示范）
+finsft_big_k3_s1|live|finrl-r2|05-round4-robust|train|第四轮：对照大 SFT（不含两项新成分）
+finrl_bigrob_unseen_SP_k3_s1|live|finrl-r2|05-round4-robust|train|第四轮：稳健版大 SFT 后接 RL，训练题是留出的新题
+finrl_bigrob_seen_SP_k3_s1|live|finrl-r2|05-round4-robust|train|第四轮：稳健版大 SFT 后接 RL，训练题是 SFT 见过的题
+finsft_var_k3_s1|live|finrl-r2|05-round4-robust|train|第四轮改进版大 SFT：1 / 2 / 3 题一局 + 暂时性故障重试 + 页号写错的纠正示范
+finsft_smoke_k3_s1|repo|finrl-r2|smoke|smoke|试跑：SFT
+finrl_sftrl_smoke|repo|finrl-r2|smoke|smoke|试跑：SFT 后接 RL 的交接
+finrl_smoke_train_SP_k3_s1|repo|finrl-r2|smoke|smoke|试跑：RL 训练
+finrl_smoke_rollout_traj_k1_s1|repo|finrl-r2|smoke|smoke|试跑：只采样（单题）
+finrl_smoke_rollout_traj_k3_s1|repo|finrl-r2|smoke|smoke|试跑：只采样（三题一局）
+sw_smoke_T_s1|remote|agentic-rl-sw|smoke|smoke|ScienceWorld 试跑：RL 按局分配，2 步
+sw_smoke_S_s1|remote|agentic-rl-sw|smoke|smoke|ScienceWorld 试跑：RL 按步分配，2 步
+sw_smoke_sft_s1|remote|agentic-rl-sw|smoke|smoke|ScienceWorld 试跑：SFT（训练中评测处失败，环境池过小）
+sw_smoke_sft2_s1|remote|agentic-rl-sw|smoke|smoke|ScienceWorld 试跑：SFT 重做（环境池 144），含训练中评测
+sw_smoke_Te_s1|remote|agentic-rl-sw|smoke|smoke|ScienceWorld 试跑：RL 按局分配，含训练中评测
+sw_sft_s1|live|agentic-rl-sw|01-sft|train|ScienceWorld：SFT 6 遍（36 步）
+sw_rl_T_s1|live|agentic-rl-sw|02-sft-rl|train|ScienceWorld：SFT 后接 RL，按局分配，60 步（旧奖励）
+# sw_rl_S_s1：旧奖励、按步分配，12-07 10:29 在第 14 步人工停止（改奖励后重跑），已推到 wandb 的前十几步保留；训练机上目录已改名，不再转发
+#sw_rl_S_s1|live|agentic-rl-sw|02-sft-rl|train|ScienceWorld：SFT 后接 RL，按步分配，60 步
+sw_smoke_v2S_s1|remote|agentic-rl-sw|smoke|smoke|ScienceWorld 试跑：新奖励（完成加 1 分、做错不倒扣），按步分配，2 步
+sw_rl2_T_s1|live|agentic-rl-sw|03-sft-rl-reward-v2|train|ScienceWorld：SFT 后接 RL，新奖励，按局分配，60 步
+# sw_rl2_S_s1：新奖励、按步分配，12-07 14:50 按人类指示在第 31 步前后停止（提前开始第六轮），无检查点；已推到 wandb 的步数保留，不再转发
+#sw_rl2_S_s1|live|agentic-rl-sw|03-sft-rl-reward-v2|train|ScienceWorld：SFT 后接 RL，新奖励，按步分配，60 步
+# 第六轮（12-07 起，新机器）：均衡采样 + 扩充变体；B = 做错最后一步扣 0.2，A = 不扣分；都从 SFT 起、按局分配
+sw_smoke_v3_s1|remote|agentic-rl-sw|smoke|smoke|ScienceWorld 试跑：均衡采样 + 做错扣 0.2，2 步
+sw_rl3_B_s1|live|agentic-rl-sw|04-round6-balanced|train|ScienceWorld 第六轮 B：均衡采样 + 扩充变体 + 做错扣 0.2，60 步
+sw_rl3_A_s1|live|agentic-rl-sw|04-round6-balanced|train|ScienceWorld 第六轮 A：均衡采样 + 扩充变体，不扣分，60 步
+finsft_len_k3_s1|live|finrl-r2|05-round4-robust|train|第四轮对照：只混合 1 / 2 / 3 题一局、不加页号纠正示范的大 SFT
+# 第七轮（12-08）：新 SFT（任务均衡示范 + 从 RL 训练记录挑的成功局）→ RL（配置同第六轮 B）→ 续训 40 步
+sw_sft2_s1|live|agentic-rl-sw|05-round7-sft2|train|ScienceWorld 第七轮：任务均衡示范 + 成功局的 SFT，39 步
+sw_rl4_s1|live|agentic-rl-sw|05-round7-sft2|train|ScienceWorld 第七轮：新 SFT 后接 RL（同第六轮 B），60 步
+sw_rl4b_s1|live|agentic-rl-sw|05-round7-sft2|train|ScienceWorld 第七轮：从上一条第 60 步续训 40 步（合计 100 步）
+sw_smoke_demo_s1|remote|agentic-rl-sw|06-round8-demo-mix|smoke|ScienceWorld 第八轮试跑：RL 时每组 8 条里 1 条换成示范，2 步
+sw_smoke_demo2_s1|remote|agentic-rl-sw|06-round8-demo-mix|smoke|ScienceWorld 第八轮第二次试跑：示范没做完时最多补 2 步等待，2 步
+sw_rl5_s1|live|agentic-rl-sw|06-round8-demo-mix|train|ScienceWorld 第八轮：新 SFT 后接 RL（同第七轮），每组 8 条里 1 条换成示范，60 步
+sw_rl3_Bc_s1|live|agentic-rl-sw|04-round6-balanced|train|ScienceWorld 第六轮扣分那条从第 60 步续训 40 步（合计 100 步），不混示范
+sw_smoke_fault_s1|remote|agentic-rl-sw|07-noise-and-branching|smoke|ScienceWorld 实验一试跑：训练时 10% 的动作返回虚假失败，2 步
+sw_rl6_F_s1|live|agentic-rl-sw|07-noise-and-branching|train|ScienceWorld 实验一：同第六轮扣分那条，训练时 10% 的动作返回虚假失败，60 步
+sw_smoke_branch_s1|remote|agentic-rl-sw|07-noise-and-branching|smoke|ScienceWorld 实验二试跑：每题 8 条共享前缀、中途分支，2 步
+sw_rl7_BR_s1|live|agentic-rl-sw|07-noise-and-branching|train|ScienceWorld 实验二：同第六轮扣分那条，每题 8 条共享前缀、中途分支，60 步
+sw_rl8_B100_s1|live|agentic-rl-sw|08-day3-100steps-and-improved|train|ScienceWorld 第六轮扣分配置从原 SFT 重新训练 100 步（一条余弦调度，无学习率重启）
+sw_rl9_F5_s1|live|agentic-rl-sw|08-day3-100steps-and-improved|train|ScienceWorld 实验一改进版：训练时 5% 的动作返回虚假失败，60 步
+sw_smoke_branch2_s1|live|agentic-rl-sw|08-day3-100steps-and-improved|smoke|ScienceWorld 实验二改进版试跑：前缀也参与训练（两级功劳），2 步
+sw_rl10_BR2_s1|live|agentic-rl-sw|08-day3-100steps-and-improved|train|ScienceWorld 实验二改进版：一半从头、一半中途分支，前缀也参与训练（两级功劳），60 步

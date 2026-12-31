@@ -1,0 +1,29 @@
+{
+ "n_sessions": 1497,
+ "accepted": 1486,
+ "template_equal": 1486,
+ "hf_equal": 1486,
+ "hf_checked": 1486,
+ "mismatch": [],
+ "rejected": {
+  "oracle:search_miss": 10,
+  "oracle:lstar_mismatch": 1
+ },
+ "tokens": {
+  "sum": 5768239,
+  "mean": 3881.722072678331,
+  "p50": 3844,
+  "p95": 4326,
+  "max": 5275
+ },
+ "loss_tokens": {
+  "sum": 1155860,
+  "mean": 777.8331090174967,
+  "p50": 774,
+  "p95": 861,
+  "frac_of_all": 0.2003835139286011
+ },
+ "response_tokens_mean": 2759.297442799462,
+ "data": "/root/autodl-tmp/arl/r2/data/finqa_open/train_k3.jsonl",
+ "time": "2026-12-04 15:27:31"
+}

@@ -1,0 +1,103 @@
+# 2026-12-30 12:45 check: derived for the anneal measurement check N = 26000 by mk_anneal.py from check_2155_ablate3.py (sha256 a1b4be3f44ed6b16).
+# Changed lines: the checkpoint path literal wrapped by the path map; every other line is the source's.
+# >>> checkpoint path map (mk_anneal.py)
+# Steps <= 22889 are stage 1 (runs/a800x2_s1), later steps the anneal (runs/a800x2_anneal, same model config and
+# checkpoint format); '%' on the wrapped path literal picks the directory by the step it formats.
+class _CkptPath(str):
+    def __mod__(self, arg):
+        path = str.__mod__(self, arg)
+        step = int(arg[0] if isinstance(arg, tuple) else arg)
+        if step <= 22889:
+            return path
+        assert path.count('/runs/a800x2_s1/') == 1, path
+        return path.replace('/runs/a800x2_s1/', '/runs/a800x2_anneal/')
+# <<< checkpoint path map
+import sys, time, json, torch, numpy as np
+torch.set_num_threads(3)
+sys.path.insert(0, '/root/autodl-tmp/lm05b')
+from lm05b.config import load_model_config
+from lm05b.model.model import LM
+from lm05b.data.loader import TokenSource
+import lm05b.model.gdn as G
+F = torch.nn.functional
+cfg = load_model_config('/root/autodl-tmp/lm05b/configs/model/main_hybrid_acap.yaml')
+cfg.attn_backend = 'sdpa'; cfg.gdn_backend = 'torch'
+step = int(sys.argv[1]); VARS = sys.argv[2].split(','); NW = int(sys.argv[3]) if len(sys.argv) > 3 else 8
+REF = 7671
+WATCH = [0, 4, 5, 11, 14]; CTRL = [1, 2, 3, 6, 7]
+FL = -float(cfg.gdn_g_floor) + 1e-4
+C = _CkptPath('/root/autodl-tmp/runs/a800x2_s1/ckpt/step_%08d/model.pt')
+ST = {'v': None, 'on': False, 'cap': None, 'gref': None, 'nnew': 0, 'nfl': 0}
+class Stop(Exception):
+    pass
+orig_core = G.gdn_core
+def core(q, k, v, g, beta, scale, backend=None):
+    if not ST['on']:
+        return orig_core(q, k, v, g, beta, scale, backend)
+    if ST['cap'] is not None:
+        ST['cap'].append(g.detach().clone())
+        raise Stop()
+    if ST['v'] == 'cf':
+        gr = ST['gref']
+        newly = (g <= FL) & (gr > FL)
+        ST['nnew'] += int(newly.sum()); ST['nfl'] += int((g <= FL).sum())
+        g = torch.where(newly, gr, g)
+    o = orig_core(q, k, v, g, beta, scale, backend)
+    if ST['v'] == 'zero':
+        o = o.clone(); o[:, :, WATCH] = 0.0
+    elif ST['v'] == 'zeroctl':
+        o = o.clone(); o[:, :, CTRL] = 0.0
+    return o
+G.gdn_core = core
+def load(s):
+    m = LM(cfg)
+    m.load_state_dict(torch.load(C % s, map_location='cpu', weights_only=True), strict=True)
+    m = m.float().eval()
+    mix = m.blocks[0].mixer
+    mix.register_forward_pre_hook(lambda mod, inp: ST.__setitem__('on', True))
+    mix.register_forward_hook(lambda mod, inp, out: ST.__setitem__('on', False))
+    return m
+P = (('en_web', 'fineweb_edu'), ('zh_web', 'zh_fineweb_edu'), ('code', 'code'), ('math', 'finemath'), ('wiki', 'wiki'))
+seqs = []
+for name, d in P:
+    src = TokenSource('val', '/root/autodl-tmp/data/tok/' + d, 4096, split='val')
+    for w in range(NW):
+        x = torch.as_tensor(np.asarray(src.window(w))[:1025].astype(np.int64)).view(1, -1)
+        seqs.append((name, w, x))
+m = load(step)
+mref = load(REF) if 'cf' in VARS else None
+print('step %d, variants %s, %d windows x 1024 tokens per domain, watched %s, control %s' % (step, VARS, NW, WATCH, CTRL), flush=True)
+out = {'step': step, 'nw': NW, 'res': {}}
+for v in VARS:
+    t0 = time.time(); res = {}
+    ST['nnew'] = 0; ST['nfl'] = 0
+    for name, w, x in seqs:
+        with torch.no_grad():
+            if v == 'cf':
+                ST['cap'] = []
+                try:
+                    mref(x[:, :1024])
+                except Stop:
+                    pass
+                ST['on'] = False
+                ST['gref'] = ST['cap'][0]; ST['cap'] = None
+            ST['v'] = None if v == 'base' else v
+            lg = m(x[:, :1024])
+            ST['v'] = None
+        res['%s_%d' % (name, w)] = F.cross_entropy(lg[0], x[0, 1:]).item()
+    out['res'][v] = res
+    per = {name: round(float(np.mean([res['%s_%d' % (name, w)] for w in range(NW)])), 4) for name, _ in P}
+    extra = (' | replaced %d of %d floored (token, head) pairs' % (ST['nnew'], ST['nfl'])) if v == 'cf' else ''
+    print(step, v, 'NLL per domain (mean of %d windows)' % NW, per, '| overall %.4f | %.0fs%s' % (float(np.mean(list(per.values()))), time.time() - t0, extra), flush=True)
+    json.dump(out, open('/root/autodl-tmp/lm05b_agents/ablate3_%d.json' % step, 'w'))
+if 'base' in VARS:
+    b = out['res']['base']
+    for v in VARS:
+        if v == 'base':
+            continue
+        r = out['res'][v]
+        for name, _ in P:
+            dd = [r['%s_%d' % (name, w)] - b['%s_%d' % (name, w)] for w in range(NW)]
+            print(step, v, name, 'paired diff mean %.4f se %.4f' % (np.mean(dd), np.std(dd, ddof=1) / np.sqrt(NW)), flush=True)
+        dd = [np.mean([r['%s_%d' % (name, w)] - b['%s_%d' % (name, w)] for name, _ in P]) for w in range(NW)]
+        print(step, v, 'overall paired diff mean %.4f se %.4f' % (np.mean(dd), np.std(dd, ddof=1) / np.sqrt(NW)), flush=True)

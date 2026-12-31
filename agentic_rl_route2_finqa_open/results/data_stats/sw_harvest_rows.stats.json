@@ -1,0 +1,115 @@
+{
+ "runs": [
+  "sw_rl3_A_s1",
+  "sw_rl3_B_s1",
+  "sw_rl2_T_s1"
+ ],
+ "k": 3,
+ "small_tasks": [
+  "boil",
+  "change-the-state-of-matter-of",
+  "chemistry-mix",
+  "chemistry-mix-paint-secondary-color",
+  "chemistry-mix-paint-tertiary-color",
+  "freeze",
+  "identify-life-stages-1",
+  "melt",
+  "power-component-renewable-vs-nonrenewable-energy",
+  "use-thermometer"
+ ],
+ "gold_demos": {
+  "boil": 14,
+  "change-the-state-of-matter-of": 14,
+  "chemistry-mix": 16,
+  "chemistry-mix-paint-secondary-color": 18,
+  "chemistry-mix-paint-tertiary-color": 18,
+  "freeze": 13,
+  "identify-life-stages-1": 6,
+  "melt": 14,
+  "power-component-renewable-vs-nonrenewable-energy": 10,
+  "use-thermometer": 59
+ },
+ "per_task": {
+  "boil": {
+   "variations": 14,
+   "episodes": 1472,
+   "successes": 702,
+   "variations_with_success": 14,
+   "distinct_sequences": 650,
+   "picked": 42
+  },
+  "change-the-state-of-matter-of": {
+   "variations": 14,
+   "episodes": 1440,
+   "successes": 784,
+   "variations_with_success": 13,
+   "distinct_sequences": 647,
+   "picked": 39
+  },
+  "chemistry-mix": {
+   "variations": 16,
+   "episodes": 1464,
+   "successes": 523,
+   "variations_with_success": 16,
+   "distinct_sequences": 360,
+   "picked": 48
+  },
+  "chemistry-mix-paint-secondary-color": {
+   "variations": 18,
+   "episodes": 1640,
+   "successes": 1430,
+   "variations_with_success": 18,
+   "distinct_sequences": 582,
+   "picked": 54
+  },
+  "chemistry-mix-paint-tertiary-color": {
+   "variations": 18,
+   "episodes": 1536,
+   "successes": 843,
+   "variations_with_success": 18,
+   "distinct_sequences": 583,
+   "picked": 54
+  },
+  "freeze": {
+   "variations": 14,
+   "episodes": 1512,
+   "successes": 376,
+   "variations_with_success": 14,
+   "distinct_sequences": 344,
+   "picked": 41
+  },
+  "identify-life-stages-1": {
+   "variations": 6,
+   "episodes": 1248,
+   "successes": 822,
+   "variations_with_success": 6,
+   "distinct_sequences": 278,
+   "picked": 18
+  },
+  "melt": {
+   "variations": 14,
+   "episodes": 1456,
+   "successes": 478,
+   "variations_with_success": 13,
+   "distinct_sequences": 356,
+   "picked": 36
+  },
+  "power-component-renewable-vs-nonrenewable-energy": {
+   "variations": 10,
+   "episodes": 1480,
+   "successes": 564,
+   "variations_with_success": 7,
+   "distinct_sequences": 276,
+   "picked": 19
+  },
+  "use-thermometer": {
+   "variations": 120,
+   "episodes": 2528,
+   "successes": 2320,
+   "variations_with_success": 96,
+   "distinct_sequences": 863,
+   "picked": 272
+  }
+ },
+ "rows": 623
+}

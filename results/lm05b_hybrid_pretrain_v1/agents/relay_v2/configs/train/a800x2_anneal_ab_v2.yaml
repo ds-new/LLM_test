@@ -1,0 +1,36 @@
+# Anneal mix A/B v2 arms (12-28 16:00 decision; relay_v2/anneal_ab_design_1820.md): from the stage-1 end checkpoint, 400
+# steps (0.42B tokens) with the full anneal's schedule shape compressed (LR 4e-3 -> 0, 1-sqrt). One run per arm:
+# --set run_name=a800x2_ab_<arm>; the data config names the arm's mix. Same model config, z-loss and optimizer settings
+# as the full anneal (configs/train/a800x2_anneal.yaml): relay_lib.py cfg-compare checks that the two differ only in
+# run_name, max_steps / train_tokens, the eval / diag / checkpoint intervals and keep_last_ckpts.
+# R11 (red team 12-28): eval and checkpoint intervals 100000, so the only standard eval and the only checkpoint are at
+# the arm's last step 23289 (train.py always evaluates and saves at the end); diag_interval 23289 = 22889 + 400 puts the
+# one diagnostic and layer-0 probe there too (v1 used 400: an extra eval and a 4.5 GB checkpoint at 23200, no diag at
+# the end).
+run_name: a800x2_ab
+out_dir: /root/autodl-tmp/runs
+init_from: /root/autodl-tmp/runs/a800x2_s1/ckpt/step_00022889
+seed: 1234
+seq_len: 4096
+micro_batch_size: 8
+global_batch_tokens: 1048576
+max_steps: 400
+optim:
+  lr: 4.0e-3
+  weight_decay: 0.1
+schedule:
+  warmup_steps: 0
+  decay_steps: -1              # decay over this whole (short) stage
+  decay_type: 1-sqrt
+  min_lr_ratio: 0.0
+compile: true
+log_interval: 10
+eval_interval: 100000          # R11: the end only
+eval_tokens_per_domain: 4194304
+diag_interval: 23289           # R11: the end only (22889 + 400)
+ckpt_interval: 100000          # R11: the end only (the relay removes its optim.pt after the arm)
+keep_last_ckpts: 1
+keep_every_ckpt: 0
+ckpt_keep_optim: 1
+wandb_project: lm05b
+wandb_mode: auto

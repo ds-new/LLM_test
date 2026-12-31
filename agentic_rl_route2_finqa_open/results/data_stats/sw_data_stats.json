@@ -1,0 +1,201 @@
+{
+ "tasks": {
+  "boil": {
+   "n_train": 14,
+   "n_dev": 7,
+   "median_gold_len": 38.5,
+   "selected": true
+  },
+  "change-the-state-of-matter-of": {
+   "n_train": 14,
+   "n_dev": 7,
+   "median_gold_len": 27.5,
+   "selected": true
+  },
+  "chemistry-mix": {
+   "n_train": 16,
+   "n_dev": 8,
+   "median_gold_len": 22.0,
+   "selected": true
+  },
+  "chemistry-mix-paint-secondary-color": {
+   "n_train": 18,
+   "n_dev": 9,
+   "median_gold_len": 17.0,
+   "selected": true
+  },
+  "chemistry-mix-paint-tertiary-color": {
+   "n_train": 18,
+   "n_dev": 9,
+   "median_gold_len": 24.5,
+   "selected": true
+  },
+  "find-animal": {
+   "n_train": 150,
+   "n_dev": 75,
+   "median_gold_len": 12.0,
+   "selected": false
+  },
+  "find-living-thing": {
+   "n_train": 150,
+   "n_dev": 75,
+   "median_gold_len": 14.0,
+   "selected": false
+  },
+  "find-non-living-thing": {
+   "n_train": 150,
+   "n_dev": 75,
+   "median_gold_len": 7.0,
+   "selected": false
+  },
+  "find-plant": {
+   "n_train": 150,
+   "n_dev": 75,
+   "median_gold_len": 12.0,
+   "selected": false
+  },
+  "freeze": {
+   "n_train": 14,
+   "n_dev": 7,
+   "median_gold_len": 36.0,
+   "selected": true
+  },
+  "grow-fruit": {
+   "n_train": 62,
+   "n_dev": 31,
+   "median_gold_len": 94.0,
+   "selected": false
+  },
+  "grow-plant": {
+   "n_train": 62,
+   "n_dev": 31,
+   "median_gold_len": 66.0,
+   "selected": false
+  },
+  "identify-life-stages-1": {
+   "n_train": 6,
+   "n_dev": 3,
+   "median_gold_len": 30.0,
+   "selected": true
+  },
+  "identify-life-stages-2": {
+   "n_train": 4,
+   "n_dev": 2,
+   "median_gold_len": 14.0,
+   "selected": false
+  },
+  "inclined-plane-determine-angle": {
+   "n_train": 84,
+   "n_dev": 42,
+   "median_gold_len": 100.0,
+   "selected": false
+  },
+  "inclined-plane-friction-named-surfaces": {
+   "n_train": 692,
+   "n_dev": 346,
+   "median_gold_len": 81.0,
+   "selected": false
+  },
+  "inclined-plane-friction-unnamed-surfaces": {
+   "n_train": 80,
+   "n_dev": 40,
+   "median_gold_len": 117.0,
+   "selected": false
+  },
+  "lifespan-longest-lived": {
+   "n_train": 62,
+   "n_dev": 31,
+   "median_gold_len": 6.0,
+   "selected": false
+  },
+  "lifespan-longest-lived-then-shortest-lived": {
+   "n_train": 62,
+   "n_dev": 31,
+   "median_gold_len": 7.0,
+   "selected": false
+  },
+  "lifespan-shortest-lived": {
+   "n_train": 62,
+   "n_dev": 31,
+   "median_gold_len": 6.0,
+   "selected": false
+  },
+  "measure-melting-point-known-substance": {
+   "n_train": 218,
+   "n_dev": 109,
+   "median_gold_len": 27.0,
+   "selected": true
+  },
+  "measure-melting-point-unknown-substance": {
+   "n_train": 150,
+   "n_dev": 75,
+   "median_gold_len": 72.0,
+   "selected": false
+  },
+  "melt": {
+   "n_train": 14,
+   "n_dev": 7,
+   "median_gold_len": 33.0,
+   "selected": true
+  },
+  "mendelian-genetics-known-plant": {
+   "n_train": 60,
+   "n_dev": 30,
+   "median_gold_len": 146.0,
+   "selected": false
+  },
+  "mendelian-genetics-unknown-plant": {
+   "n_train": 240,
+   "n_dev": 120,
+   "median_gold_len": 147.0,
+   "selected": false
+  },
+  "power-component": {
+   "n_train": 10,
+   "n_dev": 5,
+   "median_gold_len": 13.0,
+   "selected": false
+  },
+  "power-component-renewable-vs-nonrenewable-energy": {
+   "n_train": 10,
+   "n_dev": 5,
+   "median_gold_len": 21.5,
+   "selected": true
+  },
+  "test-conductivity": {
+   "n_train": 450,
+   "n_dev": 225,
+   "median_gold_len": 27.0,
+   "selected": true
+  },
+  "test-conductivity-of-unknown-substances": {
+   "n_train": 300,
+   "n_dev": 150,
+   "median_gold_len": 25.0,
+   "selected": true
+  },
+  "use-thermometer": {
+   "n_train": 270,
+   "n_dev": 135,
+   "median_gold_len": 22.0,
+   "selected": true
+  }
+ },
+ "selected": [
+  "boil",
+  "change-the-state-of-matter-of",
+  "chemistry-mix",
+  "chemistry-mix-paint-secondary-color",
+  "chemistry-mix-paint-tertiary-color",
+  "freeze",
+  "identify-life-stages-1",
+  "measure-melting-point-known-substance",
+  "melt",
+  "power-component-renewable-vs-nonrenewable-energy",
+  "test-conductivity",
+  "test-conductivity-of-unknown-substances",
+  "use-thermometer"
+ ],
+ "n_train": 364,
+ "n_dev": 142
+}

@@ -1,0 +1,88 @@
+{
+ "note": "curve averaged over the 10, 25, 50, 75 and 90% quantiles of the factor in the answers of a run",
+ "runs": {
+  "C-hi-42": {
+   "settled_factor": 0.9948314806398362,
+   "measured": 0.00375,
+   "curve": 0.00796128354042524
+  },
+  "C-hi-43": {
+   "settled_factor": 0.9967490229658843,
+   "measured": 0.000625,
+   "curve": 0.00391157314332684
+  },
+  "C-hi-44": {
+   "settled_factor": 0.996680234434009,
+   "measured": 0.0,
+   "curve": 0.004094149311825296
+  },
+  "C-hi-45": {
+   "settled_factor": 0.996199148564323,
+   "measured": 0.0,
+   "curve": 0.005127138008618075
+  },
+  "C-hi-46": {
+   "settled_factor": 0.9972550692788655,
+   "measured": 0.000625,
+   "curve": 0.0026669747546359365
+  },
+  "C-lo-42": {
+   "settled_factor": 0.9740358798123139,
+   "measured": 0.1775,
+   "curve": 0.16768918325436316
+  },
+  "C-lo-43": {
+   "settled_factor": 0.9747459073989893,
+   "measured": 0.19625,
+   "curve": 0.1660245235053443
+  },
+  "C-lo-44": {
+   "settled_factor": 0.9748395757845969,
+   "measured": 0.205,
+   "curve": 0.16200172700331694
+  },
+  "C-lo-45": {
+   "settled_factor": 0.9741710285613301,
+   "measured": 0.2225,
+   "curve": 0.17601557449290015
+  },
+  "C-lo-46": {
+   "settled_factor": 0.9747281829465144,
+   "measured": 0.1925,
+   "curve": 0.16345229481955192
+  },
+  "C-mf-topk-42": {
+   "settled_factor": 0.9530171498645881,
+   "measured": 0.284375,
+   "curve": 0.27878448737811123
+  },
+  "C-mf-topk-43": {
+   "settled_factor": 0.9850824281113093,
+   "measured": 0.04125,
+   "curve": 0.067875702649419
+  },
+  "C-mf-topk-44": {
+   "settled_factor": 0.9838968925375341,
+   "measured": 0.056875,
+   "curve": 0.07765400990756269
+  },
+  "C-mf-rand-42": {
+   "settled_factor": 0.9828968823297932,
+   "measured": 0.08375,
+   "curve": 0.09138449993034295
+  },
+  "C-mf-rand-43": {
+   "settled_factor": 0.9739249766706084,
+   "measured": 0.223125,
+   "curve": 0.1729122990773581
+  },
+  "C-mf-rand-44": {
+   "settled_factor": 0.9736864428470703,
+   "measured": 0.241875,
+   "curve": 0.1735254042915839
+  }
+ },
+ "mean_absolute_error": 0.02228248983897664,
+ "largest_error": 0.06834959570841612,
+ "rank_correlation": 0.9352941176470588
+}

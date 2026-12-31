@@ -1,0 +1,81 @@
+{
+ "repo": "xiaobudain111/lm05b-hybrid-0.5B-base",
+ "script_sha16": "bedfbd5ab92359e4",
+ "started": "2026-12-31 16:33:54",
+ "files": [
+  {
+   "name": "configuration.json",
+   "bytes": 82,
+   "sha256": "e96bfb9f0a47277b838389a6eb72733d549756520043894fb9b83463404e7673",
+   "seconds": 2.8
+  },
+  {
+   "name": "generation_config.json",
+   "bytes": 195,
+   "sha256": "e4f18292cfa0560bf6a3eb8e074d25442872f5c67fdc601f91aa0674279ad2a4",
+   "seconds": 2.8
+  },
+  {
+   "name": "tokenizer_config.json",
+   "bytes": 922,
+   "sha256": "fcb196ee4b1966b60d7b0132be1fbc9204df37104c6684d31224a1c097d0b93f",
+   "seconds": 2.8
+  },
+  {
+   "name": "lm05b_export.json",
+   "bytes": 1429,
+   "sha256": "cad962cc3bff438d63daee8771b369e86f29db2a608b48c1bd205696467324f8",
+   "seconds": 2.8
+  },
+  {
+   "name": "config.json",
+   "bytes": 1677,
+   "sha256": "c8790ff655e97917428fa6dd20c135afb8289afdd18eebdb4e3fc604bc2aa0cb",
+   "seconds": 2.0
+  },
+  {
+   "name": "modeling_lm05b_floor.py",
+   "bytes": 5904,
+   "sha256": "0ce60d643df5da08d2fc10ca4a902532f1a78aebb9e5763d120099c2d855ef29",
+   "seconds": 2.9
+  },
+  {
+   "name": "README.md",
+   "bytes": 6962,
+   "sha256": "d8981faabd717d7f95462bf7e19447c6ed732a33f464bc31a001346a6b247089",
+   "seconds": 2.6
+  },
+  {
+   "name": "tokenizer.json",
+   "bytes": 5200748,
+   "sha256": "76bd3004e0a09566029e9be976192e1ed1952ea451fa790147c6617b4d1f7cc4",
+   "seconds": 3.9
+  },
+  {
+   "name": "model.safetensors",
+   "bytes": 2109930384,
+   "sha256": "38eae9fe292c413ff4074669aa910319c0c5c66414110f4b3ee712a97237ca9c",
+   "seconds": 35.4
+  }
+ ],
+ "created": true,
+ "url": "https://www.modelscope.cn/models/xiaobudain111/lm05b-hybrid-0.5B-base",
+ "visibility": 1,
+ "visibility_before_weights": 1,
+ "remote_files": [
+  "README.md",
+  "config.json",
+  "configuration.json",
+  "generation_config.json",
+  "lm05b_export.json",
+  "model.safetensors",
+  "modeling_lm05b_floor.py",
+  "tokenizer.json",
+  "tokenizer_config.json"
+ ],
+ "extra_remote_files": [],
+ "problems": [],
+ "visibility_end": 1,
+ "finished": "2026-12-31 16:34:59",
+ "ok": true
+}

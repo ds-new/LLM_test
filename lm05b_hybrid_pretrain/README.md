@@ -2,7 +2,7 @@
 
 用 [pretrain-index](https://github.com/Sudhendra/pretrain-index) 整理的近期预训练技术，从零写了一套 0.5B 语言模型的预训练代码（模型、优化器、数据管线、训练、评估、导出），全部带测试；在 AutoDL 的 2 × A800 上由九个智能体（都由 Claude 担任）协作推进一次 30B token 的训练。
 
-**更新于 2026-12-26 18:10，阶段 1 训练中**：10 组 tiny 消融已完成，闸门 G1 保留混合结构、NorMuon、cautious weight decay 和 WSD，峰值学习率改为 4e-3；两卡 60 步短测通过（71.6k tok/s，显存峰值 67.4 GB）。阶段 1（24B token，22,889 步）于 12-26 00:22 启动，12-26 06:31 起英文网页占比从 0.42 提到 0.55（中文网页 0.25 → 0.15、维基 0.08 → 0.05，`configs/data/stage1_mix_en55.yaml`），按实测吞吐约 12-29 22:30 结束，之后是 6B token 退火。12-26 17:53 训到第 4240 步，没有 loss 尖峰；第 4000 步五个领域的平均验证 BPB 为 1.0242（第 1000 步 1.1703），曲线见 REPORT 第 10 节。同算力门槛：阶段 1 结束时与 Pythia-410M step14000 比，八项完形平均 43.77。过程、图表和结论见 [results/lm05b_hybrid_pretrain_v1/REPORT.md](../results/lm05b_hybrid_pretrain_v1/REPORT.md)。
+**更新于 2026-12-31，训练和评测都已结束**：阶段 1（24B token，22,889 步）12-29 结束，A/B 对照选了 B 配比，退火（6B token，5,723 步）12-31 03:29 跑完第 28612 步，共约 300 亿 token，五领域平均验证 BPB 0.9519 → 0.9166。英文完形 8 项均值与同 token 的 DataDecide-300M 持平（49.29 对 49.26，按事先登记的规则；换一条评测路径不稳健），比算力相当的 DataDecide-530M step32500 低 1.30 分；数学 BPB 对 Pythia-410M 稳定占优，代码勉强。方案表的 5 项消融补跑完：Value residual 和 ReLU² 明显更好，Peri-LN 不算定论，XSA 和 z-loss 没有明确差别。完整报告、图、程序和每项决定见 [results/lm05b_hybrid_pretrain_v1/](../results/lm05b_hybrid_pretrain_v1/README.md)；模型（第 28612 步的 HF 导出）在 ModelScope 私有仓库。
 
 | 项目 | 内容 |
 |---|---|
@@ -195,6 +195,6 @@ tests/            CPU 104 项 + GPU 12 项
 docs/             训练方案（PDF 与 Word）、预训练近期进展综述
 ```
 
-每次训练都记到 wandb（`wandb_mode: auto`：有 `WANDB_API_KEY` 或 `~/.netrc` 时在线，否则离线）。离线记录由 `scripts/pack_wandb_offline.sh` 打包成 `/root/autodl-tmp/wandb_offline_*.tar.gz`，拷到 Mac 的 `~/Downloads` 后执行 `tar xzf wandb_offline_*.tar.gz && wandb sync --project lm05b wandb/offline-run-*`。
+每次训练都记到 wandb（`wandb_mode: auto`：有 `WANDB_API_KEY` 或 `~/.netrc` 时在线，否则离线）。离线记录由 `scripts/pack_wandb_offline.sh` 打包成 `/root/autodl-tmp/wandb_offline_*.tar.gz`。注意它是 runs/ 下所有项目的累积包：主训练和消融混在一起，整包用 `--project lm05b` 同步会把消融也记到主项目里。所以请用按项目分开的包（见 results/lm05b_hybrid_pretrain_v1/README.md）：拷到 Mac 的 `~/Downloads` 后执行 `tar xzf <包> && wandb sync --project <project> wandb/offline-run-*`，主训练用 `lm05b`，消融用 `lm05b-ablations`。
 
 模型权重、检查点、分词后的数据和下载的原始数据不随源码发布。

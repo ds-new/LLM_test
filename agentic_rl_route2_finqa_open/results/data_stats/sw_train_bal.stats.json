@@ -1,0 +1,123 @@
+{
+ "per_task": 120,
+ "tasks": {
+  "boil": {
+   "train_variations_available": 14,
+   "used_before": 14,
+   "new": 0,
+   "distinct": 14,
+   "rows": 120,
+   "repeat": 8.57,
+   "median_gold_len": 39
+  },
+  "change-the-state-of-matter-of": {
+   "train_variations_available": 14,
+   "used_before": 14,
+   "new": 0,
+   "distinct": 14,
+   "rows": 120,
+   "repeat": 8.57,
+   "median_gold_len": 28
+  },
+  "chemistry-mix": {
+   "train_variations_available": 16,
+   "used_before": 16,
+   "new": 0,
+   "distinct": 16,
+   "rows": 120,
+   "repeat": 7.5,
+   "median_gold_len": 22
+  },
+  "chemistry-mix-paint-secondary-color": {
+   "train_variations_available": 18,
+   "used_before": 18,
+   "new": 0,
+   "distinct": 18,
+   "rows": 120,
+   "repeat": 6.67,
+   "median_gold_len": 17
+  },
+  "chemistry-mix-paint-tertiary-color": {
+   "train_variations_available": 18,
+   "used_before": 18,
+   "new": 0,
+   "distinct": 18,
+   "rows": 120,
+   "repeat": 6.67,
+   "median_gold_len": 25
+  },
+  "freeze": {
+   "train_variations_available": 14,
+   "used_before": 14,
+   "new": 0,
+   "distinct": 14,
+   "rows": 120,
+   "repeat": 8.57,
+   "median_gold_len": 36
+  },
+  "identify-life-stages-1": {
+   "train_variations_available": 6,
+   "used_before": 6,
+   "new": 0,
+   "distinct": 6,
+   "rows": 120,
+   "repeat": 20.0,
+   "median_gold_len": 30
+  },
+  "measure-melting-point-known-substance": {
+   "train_variations_available": 218,
+   "used_before": 60,
+   "new": 60,
+   "distinct": 120,
+   "rows": 120,
+   "repeat": 1.0,
+   "median_gold_len": 27
+  },
+  "melt": {
+   "train_variations_available": 14,
+   "used_before": 14,
+   "new": 0,
+   "distinct": 14,
+   "rows": 120,
+   "repeat": 8.57,
+   "median_gold_len": 34
+  },
+  "power-component-renewable-vs-nonrenewable-energy": {
+   "train_variations_available": 10,
+   "used_before": 10,
+   "new": 0,
+   "distinct": 10,
+   "rows": 120,
+   "repeat": 12.0,
+   "median_gold_len": 26
+  },
+  "test-conductivity": {
+   "train_variations_available": 450,
+   "used_before": 60,
+   "new": 60,
+   "distinct": 120,
+   "rows": 120,
+   "repeat": 1.0,
+   "median_gold_len": 27
+  },
+  "test-conductivity-of-unknown-substances": {
+   "train_variations_available": 300,
+   "used_before": 60,
+   "new": 60,
+   "distinct": 120,
+   "rows": 120,
+   "repeat": 1.0,
+   "median_gold_len": 27
+  },
+  "use-thermometer": {
+   "train_variations_available": 270,
+   "used_before": 60,
+   "new": 60,
+   "distinct": 120,
+   "rows": 120,
+   "repeat": 1.0,
+   "median_gold_len": 20
+  }
+ },
+ "rows": 1560
+}

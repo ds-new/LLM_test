@@ -1,0 +1,15 @@
+{
+ "source": "audit_train.json, F-TUN, sha256 56fe0f00f44d6866a33cd851cecaa7d687c43bd68040bd9a6af362e097a6ddb4; order: kp, ki, speed tracking, current loop",
+ "x_lo": [
+  0.41056147860062203,
+  0.18203815201816392,
+  3,
+  4
+ ],
+ "x_hi": [
+  0.41056147860062203,
+  0.14563052161453113,
+  2.083742930405286,
+  4
+ ]
+}

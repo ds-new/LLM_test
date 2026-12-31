@@ -1,0 +1,24 @@
+--- a/README.md	2026-12-25 21:25:45.000000000 +0800
++++ b/README.md	2026-12-28 21:51:26.236046208 +0800
+@@ -25,7 +25,9 @@
+ 
+ # main run: stage 1 (40B tokens, stable LR) then stage 2 (10B tokens, cooldown on the anneal mix)
+ NGPU=8 bash scripts/run_train.sh configs/model/main_hybrid.yaml configs/train/main_stage1.yaml configs/data/stage1_mix.yaml
+-NGPU=8 AUTO_SHUTDOWN=1 bash scripts/run_train.sh configs/model/main_hybrid.yaml configs/train/main_anneal.yaml configs/data/anneal_mix.yaml
++# 8-GPU recipe of the original plan, not the running 2 x A800 model: a stage 2 of that model needs main_hybrid_acap.yaml
++# and --set z_loss=1e-4 (decay patch, agents/decisions.md 12-27 08:30), and nothing here powers the machine off (red team M8)
++NGPU=8 AUTO_SHUTDOWN=0 bash scripts/run_train.sh configs/model/main_hybrid.yaml configs/train/main_anneal.yaml configs/data/anneal_mix.yaml
+ 
+ python -m lm05b.tools.avg_ckpt --run /root/autodl-tmp/runs/main_hybrid_anneal --last 6 --out /root/autodl-tmp/runs/avg6
+ python -m lm05b.eval.bpb --ckpt /root/autodl-tmp/runs/avg6 --data configs/data/stage1_mix.yaml
+@@ -39,7 +41,9 @@
+ PRESET=lean60 bash scripts/prepare_data.sh   # 15B tokens, ~30 GB of shards; raw files are deleted batch by batch
+ NGPU=2 bash scripts/launch_stage1.sh         # data gate + 60-step smoke test, then stage 1; marks its last checkpoint KEEP
+ rm -rf /root/autodl-tmp/runs/a800x2_s1/ckpt/step_00022000   # keep only the branch point
+-NGPU=2 AUTO_SHUTDOWN=1 bash scripts/run_train.sh configs/model/main_hybrid.yaml configs/train/a800x2_anneal.yaml configs/data/anneal_mix.yaml
++# the anneal is started by lm05b_agents/relay_v2/relay_after_stage1_v2.sh (A/B arms, decision, anneal, averaging);
++# by hand it needs the decay patch and the z-loss, and never AUTO_SHUTDOWN=1 (12-28 red team R1, R12):
++NGPU=2 AUTO_SHUTDOWN=0 bash scripts/run_train.sh configs/model/main_hybrid_acap.yaml configs/train/a800x2_anneal.yaml configs/data/anneal_mix.yaml --set z_loss=1e-4
+ python -m lm05b.tools.avg_ckpt --run /root/autodl-tmp/runs/a800x2_anneal --last 4 --out /root/autodl-tmp/runs/avg4
+ bash scripts/eval_model.sh ckpt /root/autodl-tmp/runs/avg4 /root/autodl-tmp/eval/lm05b_avg4   # same evaluation as the baseline
+ ```

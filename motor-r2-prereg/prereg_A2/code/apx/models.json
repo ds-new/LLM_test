@@ -1,0 +1,17 @@
+{
+ "4b": {
+  "repo": "Qwen/Qwen3-4B-Instruct-2507",
+  "files": 10,
+  "sha256": "8ebf528519b1b640314b98fb3be16cc9c92d0494601abc501e859bc47bcc35a4"
+ },
+ "g9b": {
+  "repo": "zai-org/GLM-4-9B-0414",
+  "files": 11,
+  "sha256": "9b88d61ffb2d988431a0a46c9b39831cdfac4fefd89e4f5104de24d3d14a171f"
+ },
+ "8b": {
+  "repo": "Qwen/Qwen3-8B, chat template fixed to the non-thinking mode",
+  "files": 12,
+  "sha256": "8fba32c7e99f13c017c7a63cd2c2477328861584873be411a4a2acbb96573751"
+ }
+}

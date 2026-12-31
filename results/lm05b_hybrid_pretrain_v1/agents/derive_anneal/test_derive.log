@@ -1,0 +1,12 @@
+ok  selftest: map unit tests, steps of N = 24000 ... 28612 (28612 -> P 27500, H 28000), refusals
+ok  determinism: two fresh derivations identical (28 files), equal to out/; a second run into the same directory refuses
+ok  static: 24 .py parse and (b095 aside, no path) pass the map unit tests, 4 .sh pass bash -n, headers, no forbidden command text
+ok  derivations for N = 25000, 26000 (also with --prev 24000, a skipped check), 28000, 28612 pass every guard; 28612 runs qkall 27500 28000 28612 and logit6 27500 28612
+ok  qkchan2/qkchan/qkall/qkpair/gain23 run on synthetic tensors: 22000/22889 read from runs/a800x2_s1, 23000/23500/24000 from runs/a800x2_anneal (a missing anneal file fails on the anneal path); qkall and qkpair print the 500-step rises x 2 per 1000 steps
+ok  chain C: with chain A not running and no done line it stops at once with one line (90-minute cap otherwise)
+ok  heads N = 24000: FS 7671 ... 22889, 23000, 24000, AS 22000/22889/23000/24000 from the checkpoints, a_cache_a24000.json written (A of 23000 equal to the checkpoint); (iii) driven by 22889-23000 printed as descriptive, no FLAG, but listed for flip; L5 h12 flagged on the counted 23000-24000
+ok  heads N = 25000: A of 23000 (deleted at the 25000 save) read from a_cache_a24000.json, cache carried on; (iii) on 23000-24000-25000 counted and flagged
+ok  b095 N = 24000: reads floor2_a24000.log / floor_a24000.log / ab6_a24000_vars.txt, h0 > 0.95 -> posall
+ok  table N = 24000: rows 22889 (22:40 files), 23000, 24000; norm n/a at P; 22889-23000 rises above R (h4, h11, h14) printed as descriptive, R and lines saved unchanged, h11 added to this check's set only; sinks two in a row descriptive, no FLAG; z-loss (1) from the anneal records (a half-written last line skipped); refuses to overwrite its table
+ok  table N = 25000: reads track_a24000.json, P = 24000 re-measured equal, adds 25000; h11's line unchanged (0.9275) although 22889-23000 was above R; counted rises recompute h4 and h14 (h14 joins the set); sinks two in a row counted and flagged; L23 condition (2) against the previous row with optim.pt
+all 11 test groups passed

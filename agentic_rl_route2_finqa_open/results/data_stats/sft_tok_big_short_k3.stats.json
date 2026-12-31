@@ -1,0 +1,38 @@
+{
+ "n_sessions": 4092,
+ "accepted": 4065,
+ "template_equal": 4065,
+ "hf_equal": 4065,
+ "hf_checked": 4065,
+ "mismatch": [],
+ "rejected": {
+  "oracle:search_miss": 26,
+  "oracle:lstar_mismatch": 1
+ },
+ "tokens": {
+  "sum": 15762367,
+  "mean": 3877.581057810578,
+  "p50": 3836,
+  "p95": 4337,
+  "max": 5275
+ },
+ "loss_tokens": {
+  "sum": 3162911,
+  "mean": 778.0838868388684,
+  "p50": 772,
+  "p95": 866,
+  "frac_of_all": 0.20066218481018747
+ },
+ "response_tokens_mean": 2755.1131611316114,
+ "thought_style": "short",
+ "turn_gen_tokens": {
+  "p50": 47,
+  "p95": 91,
+  "max": 138,
+  "mean": 53.4681937283408,
+  "limit": 768
+ },
+ "loss_tokens_per_episode_mean": 778.0838868388684,
+ "data": "/root/autodl-tmp/arl/r2/data/finqa_open/big_sft_x4_k3.jsonl",
+ "time": "2026-12-05 21:05:43"
+}

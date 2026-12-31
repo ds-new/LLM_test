@@ -1,0 +1,10 @@
+8 tasks: ours 49.2934, ref 49.2592, d +0.0342 points, 2.5% bound -0.6417, 97.5% +0.6882 -> parity
+  lambada_openai  n  5153  ours 0.3759  ref 0.3578  diff +1.80
+  piqa            n  1838  ours 0.6654  ref 0.6877  diff -2.23
+  hellaswag       n 10042  ours 0.4308  ref 0.4357  diff -0.49
+  winogrande      n  1267  ours 0.5422  ref 0.5217  diff +2.05
+  arc_easy        n  2376  ours 0.6330  ref 0.6271  diff +0.59
+  arc_challenge   n  1172  ours 0.2927  ref 0.3020  diff -0.94
+  social_iqa      n  1954  ours 0.4084  ref 0.3976  diff +1.07
+  boolq           n  3270  ours 0.5951  ref 0.6110  diff -1.59
+descriptive: 7 tasks without boolq d +0.2662; boolq yes rate ours 0.868, ref 0.850

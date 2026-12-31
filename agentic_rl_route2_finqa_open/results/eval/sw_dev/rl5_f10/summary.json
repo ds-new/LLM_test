@@ -1,0 +1,76 @@
+{
+ "per_task": {
+  "boil": {
+   "n": 7,
+   "score": 65.28571428571429,
+   "success": 0.42857142857142855
+  },
+  "change-the-state-of-matter-of": {
+   "n": 7,
+   "score": 78.28571428571429,
+   "success": 0.2857142857142857
+  },
+  "chemistry-mix": {
+   "n": 8,
+   "score": 83.25,
+   "success": 0.75
+  },
+  "chemistry-mix-paint-secondary-color": {
+   "n": 9,
+   "score": 82.22222222222223,
+   "success": 0.7777777777777778
+  },
+  "chemistry-mix-paint-tertiary-color": {
+   "n": 9,
+   "score": 87.77777777777777,
+   "success": 0.7777777777777778
+  },
+  "freeze": {
+   "n": 7,
+   "score": 52.285714285714285,
+   "success": 0.0
+  },
+  "identify-life-stages-1": {
+   "n": 3,
+   "score": 33.333333333333336,
+   "success": 0.3333333333333333
+  },
+  "measure-melting-point-known-substance": {
+   "n": 20,
+   "score": 75.0,
+   "success": 0.75
+  },
+  "melt": {
+   "n": 7,
+   "score": 70.14285714285714,
+   "success": 0.2857142857142857
+  },
+  "power-component-renewable-vs-nonrenewable-energy": {
+   "n": 5,
+   "score": 74.8,
+   "success": 0.4
+  },
+  "test-conductivity": {
+   "n": 20,
+   "score": 68.45,
+   "success": 0.5
+  },
+  "test-conductivity-of-unknown-substances": {
+   "n": 20,
+   "score": 98.7,
+   "success": 0.95
+  },
+  "use-thermometer": {
+   "n": 20,
+   "score": 86.45,
+   "success": 0.75
+  }
+ },
+ "macro_score": 73.53717948717949,
+ "macro_success": 0.5376068376068376,
+ "micro_score": 78.19718309859155,
+ "n": 142,
+ "n_infra_fail": 0,
+ "seconds": 353.2,
+ "data": "/root/autodl-tmp/arl/r2/data/sw/sw_dev.jsonl"
+}

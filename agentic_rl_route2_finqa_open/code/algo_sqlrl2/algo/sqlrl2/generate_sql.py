@@ -1,0 +1,198 @@
+"""slime hook: ``--custom-generate-function-path generate_sql.generate`` (v2).
+
+Same token bookkeeping as v1 (work/sqlrl/generate_sql.py, verified byte-for-byte against the real chat
+template on the machine):
+    tokens   = prompt_ids + response_ids
+    response = [turn1 model tokens | tool turn 1 | turn2 model tokens | ... | turnK model tokens]
+    loss_mask 1 on model tokens, 0 on tool turns; rollout_log_probs from SGLang, 0.0 on tool tokens.
+
+Differences from v1:
+  * the environment is episode.Episode (hidden schema, 6 tools, budget, costs, duplicate detection);
+  * ALWAYS one Sample per trajectory (no per-turn segments): v2 uses a trajectory-shared return, for
+    which v1 proved the split and unsplit gradients identical (v1 test
+    test_segmented_equals_unsplit_for_trajectory_level_groups); not splitting saves the ~K-fold
+    training-token overhead that long trajectories would otherwise cost;
+  * the per-turn log (metadata["sqlrl2"]["turns"]) records tool, arguments, duplicate flag, error type,
+    returned characters, generated / observation token counts, cost and cumulative cost.
+"""
+
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass
+from typing import Any, Awaitable, Callable
+
+from episode import Episode, episode_info, task_from_sample
+from prompting import IM_END, render_qwen3, tool_response_suffix
+from sql_env import get_executor
+from sqlrl_config import SQLRL2Config
+
+from slime.utils.types import Sample
+
+logger = logging.getLogger(__name__)
+
+
+@dataclass
+class Runtime:
+    tokenizer: Any
+    post: Callable[[str, dict], Awaitable[dict]]
+    url: str
+
+
+_RUNTIME: Runtime | None = None  # tests inject a runtime; on the machine it is built from slime's GenerateState
+
+
+def _runtime(args) -> Runtime:
+    if _RUNTIME is not None:
+        return _RUNTIME
+    from slime.rollout.sglang_rollout import GenerateState
+    from slime.utils.http_utils import post
+
+    state = GenerateState(args)
+    return Runtime(state.tokenizer, post, f"http://{args.sglang_router_ip}:{args.sglang_router_port}/generate")
+
+
+def render_prompt(tokenizer, messages, tools) -> str:
+    if hasattr(tokenizer, "apply_chat_template"):
+        return tokenizer.apply_chat_template(messages, tools=tools, tokenize=False, add_generation_prompt=True)
+    return render_qwen3(messages, tools, add_generation_prompt=True)
+
+
+def _encode(tokenizer, text: str) -> list[int]:
+    return list(tokenizer.encode(text, add_special_tokens=False))
+
+
+def _im_end_id(tokenizer) -> int:
+    if hasattr(tokenizer, "convert_tokens_to_ids"):
+        i = tokenizer.convert_tokens_to_ids(IM_END)
+        if isinstance(i, int) and i >= 0:
+            return i
+    ids = _encode(tokenizer, IM_END)
+    assert len(ids) == 1, f"{IM_END} is not a single token: {ids}"
+    return ids[0]
+
+
+def _check_args(args):
+    assert not getattr(args, "partial_rollout", False), "partial rollout is not supported"
+    assert not getattr(args, "use_score_centering", False), "score centering is not supported"
+    assert getattr(args, "rollout_top_p", 1.0) == 1.0, "use top_p=1 (top-p replay is not handled for tool turns)"
+    assert not getattr(args, "use_rollout_routing_replay", False), "R3 not supported (dense model)"
+
+
+def _max_context(args) -> int:
+    v = getattr(args, "rollout_max_context_len", None)
+    if v:
+        return int(v)
+    return int(getattr(args, "context_parallel_size", 1) * getattr(args, "max_tokens_per_gpu", 1 << 30))
+
+
+async def run_episode(rt: Runtime, ep: Episode, sampling_params: dict, max_ctx: int, max_tokens_per_turn: int,
+                      weight_versions: list | None = None) -> dict:
+    """Drive one episode against an SGLang-style /generate endpoint. Returns token arrays + status."""
+    tok = rt.tokenizer
+    tools = ep.tool_specs()
+    prompt_ids = _encode(tok, render_prompt(tok, ep.messages(), tools))
+    im_end = _im_end_id(tok)
+    resp_ids: list[int] = []
+    logps: list[float] = []
+    mask: list[int] = []
+    status = "completed"
+    total_budget = int(sampling_params.get("max_new_tokens", 1 << 30))
+    turn = 0
+    while not ep.done:
+        turn += 1
+        used = len(prompt_ids) + len(resp_ids)
+        per_turn = min(max_tokens_per_turn, max_ctx - used, total_budget - len(resp_ids))
+        if per_turn <= 0:
+            status = "truncated"
+            ep.stop("context")
+            break
+        sp = dict(sampling_params)
+        sp["max_new_tokens"] = per_turn
+        out = await rt.post(rt.url, {"input_ids": prompt_ids + resp_ids, "sampling_params": sp, "return_logprob": True})
+        meta = out["meta_info"]
+        finish = meta["finish_reason"]["type"]
+        if finish == "abort" or "output_token_logprobs" not in meta:
+            ep.stop("abort")
+            return {"aborted": True}
+        new_ids = [int(x[1]) for x in meta["output_token_logprobs"]]
+        new_lps = [float(x[0]) for x in meta["output_token_logprobs"]]
+        if weight_versions is not None and "weight_version" in meta:
+            weight_versions.append(meta["weight_version"])
+        text = tok.decode(new_ids)
+        s = len(resp_ids)
+        resp_ids += new_ids
+        logps += new_lps
+        mask += [1] * len(new_ids)
+        so = await ep.step(text, finish, turn)
+        rec = so.record
+        rec["span"] = [s, len(resp_ids)]
+        rec["n_gen_tokens"] = len(new_ids)
+        rec["n_obs_tokens"] = 0
+        if finish == "length":
+            status = "truncated"
+        if so.done:
+            break
+        glue: list[int] = []
+        if not new_ids or new_ids[-1] != im_end:
+            glue.append(im_end)  # model stopped on another stop token: close the turn ourselves (masked)
+        glue += _encode(tok, tool_response_suffix(so.tool_contents))
+        overflow = len(prompt_ids) + len(resp_ids) + len(glue) - max_ctx
+        if overflow > 0:
+            glue = glue[: max(0, len(glue) - overflow)]
+        resp_ids += glue
+        logps += [0.0] * len(glue)
+        mask += [0] * len(glue)
+        rec["n_obs_tokens"] = len(glue)
+        if overflow > 0:
+            status = "truncated"
+            ep.stop("context")
+            break
+    return {"aborted": False, "prompt_ids": prompt_ids, "resp_ids": resp_ids, "logps": logps, "mask": mask,
+            "status": status, "im_end": im_end}
+
+
+async def generate(args, sample: Sample, sampling_params: dict, evaluation: bool = False):
+    _check_args(args)
+    cfg = SQLRL2Config.from_args(args)
+    rt = _runtime(args)
+    env = get_executor(cfg.env_config())
+
+    # retried samples carry stale state from the first attempt (same reset as v1 / examples/retool)
+    sample.rollout_log_probs = None
+    sample.rollout_top_p_token_ids = None
+    sample.rollout_top_p_token_offsets = None
+    sample.response = ""
+    sample.response_length = 0
+    sample.loss_mask = []
+    sample.reward = None
+    sample.status = Sample.Status.PENDING
+    if sample.metadata is None:
+        sample.metadata = {}
+    md = sample.metadata
+
+    task = task_from_sample(md, sample.label, sample.prompt, cfg.db_root)
+    ep = Episode(task, cfg, env)
+    r = await run_episode(rt, ep, sampling_params, _max_context(args), cfg.max_tokens_per_turn, sample.weight_versions)
+    if r["aborted"]:
+        sample.status = Sample.Status.ABORTED
+        if sample.rollout_id is None:
+            sample.rollout_id = sample.index
+        return sample
+    resp_ids, logps, mask = r["resp_ids"], r["logps"], r["mask"]
+    status = Sample.Status.TRUNCATED if r["status"] == "truncated" else Sample.Status.COMPLETED
+    if not resp_ids:
+        resp_ids, logps, mask = [r["im_end"]], [0.0], [0]  # prompt alone exhausts the budget
+        sample.remove_sample = True
+        status = Sample.Status.TRUNCATED
+    tok = rt.tokenizer
+    sample.tokens = r["prompt_ids"] + resp_ids
+    sample.response_length = len(resp_ids)
+    sample.response = tok.decode(resp_ids)
+    sample.loss_mask = mask
+    sample.rollout_log_probs = logps
+    sample.status = status
+    if sample.rollout_id is None:
+        sample.rollout_id = sample.index
+    md["sqlrl2"] = episode_info(ep, len(r["prompt_ids"]), status.value)
+    return sample

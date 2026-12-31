@@ -1,0 +1,31 @@
+ablate4 base equals ablate3 base: True
+ablate5 base equals ablate3 base: True
+ablate6 base equals ablate3 base: True
+ablate6b base equals ablate3 base: True
+ablate6 floorall_h0 equals ablate5 floorall_h0: True
+step,windows,heads,variant,en_web,zh_web,code,math,wiki,overall,d_en_web,d_zh_web,d_code,d_math,d_wiki,d_overall
+24000,8,"watched 0,4,5,11,14",base,2.6493,3.4751,3.1963,2.1063,3.6195,3.0093,0.0,0.0,0.0,0.0,0.0,0.0
+24000,8,"watched 0,4,5,11,14",zero,2.8284,3.5493,3.3184,2.253,3.7441,3.1386,0.1791,0.0742,0.1221,0.1467,0.1247,0.1294
+24000,8,"control 1,2,3,6,7",zero,2.7548,3.6331,3.3122,2.2035,3.751,3.1309,0.1055,0.158,0.1159,0.0972,0.1316,0.1216
+24000,8,"layer 0, newly floored since 7671",cf,2.6495,3.475,3.1968,2.1071,3.6197,3.0096,0.0002,-0.0001,0.0005,0.0008,0.0002,0.0003
+24000,8,"layer 0, random 29.2% of floored set to g=0",pos,2.6509,3.475,3.1994,2.11,3.6199,3.0111,0.0017,-0.0001,0.0031,0.0037,0.0005,0.0018
+24000,8,"head 0, every position set to the -20 floor",floorall_h0,2.6492,3.475,3.1963,2.1064,3.6195,3.0093,-0.0,-0.0,0.0,0.0001,0.0,0.0
+24000,8,"heads 0,4,5,11,14, every position set to the -20 floor",floorall5,2.6491,3.4749,3.1968,2.1067,3.62,3.0095,-0.0001,-0.0002,0.0005,0.0004,0.0005,0.0002
+24000,8,head 0 only,zero,2.6527,3.4791,3.2019,2.1084,3.6218,3.0128,0.0034,0.004,0.0057,0.002,0.0024,0.0035
+24000,8,"head 5, every position set to the -20 floor",floorall_h5,2.6492,3.4751,3.1962,2.1064,3.6195,3.0093,-0.0001,-0.0,-0.0001,0.0,0.0001,-0.0
+24000,8,head 5 only,zero,2.6561,3.4808,3.1991,2.1134,3.6224,3.0144,0.0068,0.0057,0.0028,0.0071,0.0029,0.0051
+24000,8,"head 11, every position set to the -20 floor",floorall_h11,2.6493,3.4751,3.1963,2.1064,3.6195,3.0093,-0.0,0.0,-0.0,0.0,0.0001,0.0
+24000,8,head 11 only,zero,2.6578,3.4804,3.2048,2.1119,3.6238,3.0157,0.0085,0.0053,0.0085,0.0056,0.0043,0.0065
+24000,8,"layer 0, every floored position set to g=0",posall,2.8937,3.4894,3.4105,2.3218,3.6679,3.1567,0.2444,0.0143,0.2142,0.2155,0.0485,0.1474
+# paired overall ablate3 zero 0.1294 +- 0.0149
+# paired overall ablate3 zeroctl 0.1216 +- 0.0073
+# paired overall ablate4 cf 0.0003 +- 0.0002
+# paired overall ablate4 pos 0.0018 +- 0.0002
+# paired overall ablate5 floorall_h0 0.0000 +- 0.0000
+# paired overall ablate5 floorall5 0.0002 +- 0.0001
+# paired overall ablate6 zero_h0 0.0035 +- 0.0013
+# paired overall ablate6 floorall_h5 -0.0000 +- 0.0000
+# paired overall ablate6 zero_h5 0.0051 +- 0.0008
+# paired overall ablate6 floorall_h11 0.0000 +- 0.0000
+# paired overall ablate6 zero_h11 0.0065 +- 0.0013
+# paired overall ablate6b posall 0.1474 +- 0.0127

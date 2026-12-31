@@ -1,0 +1,32 @@
+# MANIFEST of the files mk_anneal.py wrote for the anneal measurement check N = 25000 (label a25000; P 24000, H 24500, rows 22889/23000/24000/25000)
+# name  sha256[:16]  bytes  source  source-sha256[:16]
+check_a25000_ablate3.py  235c3410fe8ccbdf  4998  check_2155_ablate3.py  a1b4be3f44ed6b16
+check_a25000_ablate4.py  f75f8823a87d6272  6508  check_1415_ablate4.py  59549304472ffcaa
+check_a25000_ablate5.py  00587e2c8115d157  6027  check_0200_ablate5.py  56bb3e7fc80a850f
+check_a25000_ablate6.py  4dc109699bbebc31  6086  check_0600_ablate6.py  32ecc634b5ca584f
+check_a25000_b095.py  0baa2889957678ab  2904  check_2240_b095.py  123cef8a16e24ecf
+check_a25000_chainA.sh  ac2dedd6449b1928  3924  (new)  -
+check_a25000_chainB.sh  440c7fd6b3f2b21b  1918  (new)  -
+check_a25000_chainC.sh  c152ccb092def8a7  4074  (new)  -
+check_a25000_ckpt.py  38c803e67bde138c  3534  check_1340_ckpt.py  e6b861edfe5c950c
+check_a25000_diag3.py  54d76866ae06db68  3629  check_2155_diag3.py  8f327b96c6680623
+check_a25000_ext_diag.py  5ddce9823e5d20f5  4623  check_1750_ext_diag.py  0e5c35b5bcfae157
+check_a25000_flip.py  29325905dcdd1247  5131  check_1010_flip.py  880ca767e438d621
+check_a25000_floor.py  56e5e47c4aa34b18  2870  check_0940_floor.py  0be43fb5b32202fd
+check_a25000_floor2.py  0c630c4f44d1dabe  4459  check_0200_floor2.py  2cbbb13eb0683de4
+check_a25000_gain23.py  c3dbccda7c25b99c  1234  check_2240_gain23.py  dd785a87ade84b1a
+check_a25000_heads.py  55ba14e9f71006ef  9335  check_2240_heads.py  7ecf34425cddd9c1
+check_a25000_l23.py  515d22593f62e476  5253  check_0200_l23.py  849c484ec2fd8f42
+check_a25000_logit6.py  ea16e97eab38f1e3  5880  check_0850_logit6.py  c6fc93d37bcfd3a1
+check_a25000_logitsplit.py  e0cb813077a436d1  4012  check_2240_logitsplit.py  e318f061c6b1706b
+check_a25000_qkall.py  dfa21ab1fc8c8f6d  2816  check_2240_qkall.py  d442a1313348426e
+check_a25000_qkchan.py  c96d0efd10a7174e  2181  check_2155_qkchan.py  65bc6c8c2123860b
+check_a25000_qkchan2.py  739b23f3e9ad78ac  1992  check_2155_qkchan2.py  57a9ac3e0e177e11
+check_a25000_qkpair.py  2a1f4d117f313d91  2942  check_0640_qkpair.py  b10fb09fb82e2d53
+check_a25000_sink20.py  9f49bc375349a5f4  4656  check_2240_sink20.py  c34711642f1ee63d
+check_a25000_start.sh  6d76d8cf502f378a  4845  (new)  -
+check_a25000_swap.py  446415a2375ba9ba  3911  check_0200_swap.py  45865e0ca417d259
+check_a25000_track.py  fa9d6b5c589b077c  21820  (new)  -
+check_a25000_wq.py  f33323a599e46916  1918  check_1750_wq.py  85ca435a40a121bd
+# reused unchanged by the chains: check_0200_extsum.py e7f0ef19e12ff460, check_0235_cfpos.py a20f00a14ca8ee45
+made 28 files

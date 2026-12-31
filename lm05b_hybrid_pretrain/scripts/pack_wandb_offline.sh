@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Pack every offline wandb run under RUNS_DIR into one tar.gz whose top-level folder is `wandb/`.
-# Download it to ~/Downloads on your Mac, then:  cd ~/Downloads && tar xzf <archive> && wandb sync --project lm05b wandb/offline-run-*
+# The archive is cumulative and mixes every project under RUNS_DIR (main runs and ablations), so do not sync it whole
+# into one project; use the per-project packs of lm05b_agents/wandb_pack_loop.sh instead (see the results README):
+#   cd ~/Downloads && tar xzf <pack> && wandb sync --project <lm05b or lm05b-ablations> wandb/offline-run-*
 set -euo pipefail
 RUNS_DIR=${RUNS_DIR:-/root/autodl-tmp/runs}
 OUT_DIR=${OUT_DIR:-/root/autodl-tmp}

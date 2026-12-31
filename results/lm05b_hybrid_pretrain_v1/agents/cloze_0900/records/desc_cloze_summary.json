@@ -1,0 +1,603 @@
+{
+ "note": "Official lm-eval 0.4.13 CLI runs of the 2026-12-31 10:45 plan (run_cloze_0900.sh: fp32, 0-shot, batch 32, default prompts, max_length 2048; Pythia with its main/ tokenizer). Extracted 2026-12-31 18:05-18:48 by GET from each run's results file (eval/cloze_0900/<run>/<model>/results_*.json; sha256 prefixes below). res[task] = [acc, acc_norm]. Every run has the full item counts. Only e28612 against dd300m_step45787 is the registered criterion; every other row is descriptive. Samples files of the descriptive runs were gzipped after extraction.",
+ "runs": {
+  "e28612": {
+   "role": "ours, final (criterion)",
+   "tokens": "30.0B",
+   "results_file": "__root__autodl-tmp__exports__lm05b_28612/results_2026-12-31T17-06-50.199856.json",
+   "results_sha256_16": "047c32406442e835",
+   "tokenizer_arg": null,
+   "res": {
+    "lambada_openai": [
+     0.37589753541626236,
+     null
+    ],
+    "piqa": [
+     0.6653971708378672,
+     0.6588683351468988
+    ],
+    "hellaswag": [
+     0.3487353116908982,
+     0.4307906791475802
+    ],
+    "winogrande": [
+     0.5422257300710339,
+     null
+    ],
+    "arc_easy": [
+     0.632996632996633,
+     0.5715488215488216
+    ],
+    "arc_challenge": [
+     0.2764505119453925,
+     0.29266211604095566
+    ],
+    "social_iqa": [
+     0.4083930399181167,
+     null
+    ],
+    "boolq": [
+     0.5951070336391437,
+     null
+    ],
+    "openbookqa": [
+     0.216,
+     0.368
+    ]
+   }
+  },
+  "dd300m_step45787": {
+   "role": "DataDecide-300M final (criterion reference)",
+   "tokens": "30.0B",
+   "results_file": "__root__autodl-tmp__exports__dd300m_step45787/results_2026-12-31T17-02-15.761919.json",
+   "results_sha256_16": "5c23bbcdac2eac2e",
+   "tokenizer_arg": null,
+   "res": {
+    "lambada_openai": [
+     0.3578497962352028,
+     null
+    ],
+    "piqa": [
+     0.6877040261153428,
+     0.6849836779107725
+    ],
+    "hellaswag": [
+     0.35680143397729536,
+     0.4356701852220673
+    ],
+    "winogrande": [
+     0.5217048145224941,
+     null
+    ],
+    "arc_easy": [
+     0.627104377104377,
+     0.5791245791245792
+    ],
+    "arc_challenge": [
+     0.28498293515358364,
+     0.30204778156996587
+    ],
+    "social_iqa": [
+     0.3976458546571136,
+     null
+    ],
+    "boolq": [
+     0.6110091743119266,
+     null
+    ],
+    "openbookqa": [
+     0.222,
+     0.336
+    ]
+   }
+  },
+  "e22889": {
+   "role": "ours, end of stage 1, before the anneal",
+   "tokens": "24.0B",
+   "results_file": "__root__autodl-tmp__exports__lm05b_22889/results_2026-12-31T17-42-00.318637.json",
+   "results_sha256_16": "8fff1a801671d214",
+   "tokenizer_arg": null,
+   "res": {
+    "lambada_openai": [
+     0.3646419561420532,
+     null
+    ],
+    "piqa": [
+     0.6697497279651795,
+     0.6561479869423286
+    ],
+    "hellaswag": [
+     0.3514240191196973,
+     0.42690699063931487
+    ],
+    "winogrande": [
+     0.5169692186266772,
+     null
+    ],
+    "arc_easy": [
+     0.6119528619528619,
+     0.5420875420875421
+    ],
+    "arc_challenge": [
+     0.25597269624573377,
+     0.28242320819112626
+    ],
+    "social_iqa": [
+     0.3955987717502559,
+     null
+    ],
+    "boolq": [
+     0.6229357798165137,
+     null
+    ],
+    "openbookqa": [
+     0.21,
+     0.338
+    ]
+   }
+  },
+  "eavg4": {
+   "role": "ours, average of the last 4 checkpoints",
+   "tokens": "30.0B",
+   "results_file": "__root__autodl-tmp__exports__lm05b_avg_last4/results_2026-12-31T17-54-31.893847.json",
+   "results_sha256_16": "4563d45256954a29",
+   "tokenizer_arg": null,
+   "res": {
+    "lambada_openai": [
+     0.37143411604890353,
+     null
+    ],
+    "piqa": [
+     0.6621327529923831,
+     0.6566920565832427
+    ],
+    "hellaswag": [
+     0.3485361481776538,
+     0.4291973710416252
+    ],
+    "winogrande": [
+     0.5422257300710339,
+     null
+    ],
+    "arc_easy": [
+     0.6296296296296297,
+     0.5728114478114478
+    ],
+    "arc_challenge": [
+     0.2815699658703072,
+     0.2935153583617747
+    ],
+    "social_iqa": [
+     0.40890481064483114,
+     null
+    ],
+    "boolq": [
+     0.5944954128440367,
+     null
+    ],
+    "openbookqa": [
+     0.222,
+     0.368
+    ]
+   }
+  },
+  "eA23289": {
+   "role": "ours, 400-step anneal arm A",
+   "tokens": "24.4B",
+   "results_file": "__root__autodl-tmp__exports__lm05b_ab_A_23289/results_2026-12-31T18-06-48.545935.json",
+   "results_sha256_16": "9414a4b3259ebc07",
+   "tokenizer_arg": null,
+   "res": {
+    "lambada_openai": [
+     0.36425383271880457,
+     null
+    ],
+    "piqa": [
+     0.6659412404787813,
+     0.6621327529923831
+    ],
+    "hellaswag": [
+     0.3528181637124079,
+     0.4343756223859789
+    ],
+    "winogrande": [
+     0.5382794001578532,
+     null
+    ],
+    "arc_easy": [
+     0.6102693602693603,
+     0.5572390572390572
+    ],
+    "arc_challenge": [
+     0.2687713310580205,
+     0.2713310580204778
+    ],
+    "social_iqa": [
+     0.40276356192425794,
+     null
+    ],
+    "boolq": [
+     0.617125382262997,
+     null
+    ],
+    "openbookqa": [
+     0.232,
+     0.354
+    ]
+   }
+  },
+  "eB23289": {
+   "role": "ours, 400-step anneal arm B (the adopted mix)",
+   "tokens": "24.4B",
+   "results_file": "__root__autodl-tmp__exports__lm05b_ab_B_23289/results_2026-12-31T18-20-38.002166.json",
+   "results_sha256_16": "6738aba0f06127ad",
+   "tokenizer_arg": null,
+   "res": {
+    "lambada_openai": [
+     0.36037259848631864,
+     null
+    ],
+    "piqa": [
+     0.6626768226332971,
+     0.6653971708378672
+    ],
+    "hellaswag": [
+     0.35152360087631945,
+     0.4302927703644692
+    ],
+    "winogrande": [
+     0.5390686661404893,
+     null
+    ],
+    "arc_easy": [
+     0.5989057239057239,
+     0.5433501683501684
+    ],
+    "arc_challenge": [
+     0.2568259385665529,
+     0.2627986348122867
+    ],
+    "social_iqa": [
+     0.3976458546571136,
+     null
+    ],
+    "boolq": [
+     0.6168195718654435,
+     null
+    ],
+    "openbookqa": [
+     0.224,
+     0.35
+    ]
+   }
+  },
+  "eArep23289": {
+   "role": "ours, arm A repeated",
+   "tokens": "24.4B",
+   "results_file": "__root__autodl-tmp__exports__lm05b_ab_A_rep_23289/results_2026-12-31T18-33-07.335119.json",
+   "results_sha256_16": "88730ffee931703c",
+   "tokenizer_arg": null,
+   "res": {
+    "lambada_openai": [
+     0.3702697457791578,
+     null
+    ],
+    "piqa": [
+     0.6670293797606094,
+     0.6637649619151251
+    ],
+    "hellaswag": [
+     0.35769766978689504,
+     0.4433379804819757
+    ],
+    "winogrande": [
+     0.5382794001578532,
+     null
+    ],
+    "arc_easy": [
+     0.61489898989899,
+     0.5589225589225589
+    ],
+    "arc_challenge": [
+     0.27559726962457337,
+     0.2832764505119454
+    ],
+    "social_iqa": [
+     0.40890481064483114,
+     null
+    ],
+    "boolq": [
+     0.618960244648318,
+     null
+    ],
+    "openbookqa": [
+     0.234,
+     0.348
+    ]
+   }
+  },
+  "pythia410m_step143000": {
+   "role": "Pythia-410M final",
+   "tokens": "300B",
+   "results_file": "__root__autodl-tmp__models__pythia-410m__step143000/results_2026-12-31T17-27-14.330154.json",
+   "results_sha256_16": "d7f2cc93e20a3fad",
+   "tokenizer_arg": "/root/autodl-tmp/models/pythia-410m/main",
+   "res": {
+    "lambada_openai": [
+     0.5163982146322531,
+     null
+    ],
+    "piqa": [
+     0.6670293797606094,
+     0.6719260065288357
+    ],
+    "hellaswag": [
+     0.33718382792272455,
+     0.40619398526190004
+    ],
+    "winogrande": [
+     0.5327545382794001,
+     null
+    ],
+    "arc_easy": [
+     0.5189393939393939,
+     0.45707070707070707
+    ],
+    "arc_challenge": [
+     0.21416382252559726,
+     0.2431740614334471
+    ],
+    "social_iqa": [
+     0.38945752302968273,
+     null
+    ],
+    "boolq": [
+     0.6058103975535168,
+     null
+    ],
+    "openbookqa": [
+     0.182,
+     0.294
+    ]
+   }
+  },
+  "pythia410m_step19000": {
+   "role": "Pythia-410M step19000",
+   "tokens": "39.8B",
+   "results_file": "__root__autodl-tmp__models__pythia-410m__step19000/results_2026-12-31T17-29-21.131515.json",
+   "results_sha256_16": "ba3cffc0ce807b31",
+   "tokenizer_arg": "/root/autodl-tmp/models/pythia-410m/main",
+   "res": {
+    "lambada_openai": [
+     0.44071414709877743,
+     null
+    ],
+    "piqa": [
+     0.6284004352557128,
+     0.6273122959738846
+    ],
+    "hellaswag": [
+     0.30541724756024696,
+     0.35172276438956385
+    ],
+    "winogrande": [
+     0.5098658247829518,
+     null
+    ],
+    "arc_easy": [
+     0.47685185185185186,
+     0.4187710437710438
+    ],
+    "arc_challenge": [
+     0.1885665529010239,
+     0.22184300341296928
+    ],
+    "social_iqa": [
+     0.38485158648925283,
+     null
+    ],
+    "boolq": [
+     0.5351681957186545,
+     null
+    ],
+    "openbookqa": [
+     0.172,
+     0.286
+    ]
+   }
+  },
+  "pythia410m_step14000": {
+   "role": "Pythia-410M step14000 (same tokens as ours)",
+   "tokens": "29.4B",
+   "results_file": "__root__autodl-tmp__models__pythia-410m__step14000/results_2026-12-31T17-50-02.271978.json",
+   "results_sha256_16": "539dd1f76b40761f",
+   "tokenizer_arg": "/root/autodl-tmp/models/pythia-410m/main",
+   "res": {
+    "lambada_openai": [
+     0.38889967009509024,
+     null
+    ],
+    "piqa": [
+     0.6316648531011969,
+     0.6338411316648531
+    ],
+    "hellaswag": [
+     0.2989444333798048,
+     0.3324039036048596
+    ],
+    "winogrande": [
+     0.5185477505919495,
+     null
+    ],
+    "arc_easy": [
+     0.46380471380471383,
+     0.41792929292929293
+    ],
+    "arc_challenge": [
+     0.197098976109215,
+     0.2226962457337884
+    ],
+    "social_iqa": [
+     0.3781985670419652,
+     null
+    ],
+    "boolq": [
+     0.5504587155963303,
+     null
+    ],
+    "openbookqa": [
+     0.156,
+     0.284
+    ]
+   }
+  },
+  "dd530m_step32500": {
+   "role": "DataDecide-530M step32500 (about our training compute; mid-schedule)",
+   "tokens": "29.8B",
+   "results_file": "__root__autodl-tmp__exports__dd530m_step32500/results_2026-12-31T17-58-49.945172.json",
+   "results_sha256_16": "f91268beb6f0f1fc",
+   "tokenizer_arg": null,
+   "res": {
+    "lambada_openai": [
+     0.3852124975742286,
+     null
+    ],
+    "piqa": [
+     0.6882480957562568,
+     0.690968443960827
+    ],
+    "hellaswag": [
+     0.3679545907189803,
+     0.46335391356303524
+    ],
+    "winogrande": [
+     0.5201262825572218,
+     null
+    ],
+    "arc_easy": [
+     0.6477272727272727,
+     0.5892255892255892
+    ],
+    "arc_challenge": [
+     0.2815699658703072,
+     0.32081911262798635
+    ],
+    "social_iqa": [
+     0.40583418628454454,
+     null
+    ],
+    "boolq": [
+     0.6159021406727829,
+     null
+    ],
+    "openbookqa": [
+     0.248,
+     0.356
+    ]
+   }
+  },
+  "dd530m_step57776": {
+   "role": "DataDecide-530M final",
+   "tokens": "53.0B",
+   "results_file": "__root__autodl-tmp__exports__dd530m_step57776/results_2026-12-31T18-08-01.588499.json",
+   "results_sha256_16": "b0f725ae7a6b5daa",
+   "tokenizer_arg": null,
+   "res": {
+    "lambada_openai": [
+     0.4143217543178731,
+     null
+    ],
+    "piqa": [
+     0.7149075081610446,
+     0.7121871599564744
+    ],
+    "hellaswag": [
+     0.3934475204142601,
+     0.5037841067516431
+    ],
+    "winogrande": [
+     0.5438042620363063,
+     null
+    ],
+    "arc_easy": [
+     0.6792929292929293,
+     0.6304713804713805
+    ],
+    "arc_challenge": [
+     0.32081911262798635,
+     0.33361774744027306
+    ],
+    "social_iqa": [
+     0.40992835209826,
+     null
+    ],
+    "boolq": [
+     0.5877675840978593,
+     null
+    ],
+    "openbookqa": [
+     0.278,
+     0.362
+    ]
+   }
+  }
+ },
+ "dd300m_step45787_fp32_wrapper": {
+  "source": "eval/robust_1700/dd300m_step45787_fp32_cloze.json (sha256 495ebe6d74342bf7) and dd300m_step45787_fp32_bpb_text.json (81ae00d6ac108e06)",
+  "dtype": "torch.float32",
+  "bpb": {
+   "en_web": 0.8263698844945208,
+   "zh_web": 2.0171275647758646,
+   "code": 1.0295003748277056,
+   "math": 1.1918324476819597,
+   "wiki": 2.1701745443349987
+  },
+  "cloze": {
+   "lambada_openai": [
+    5153,
+    0.3667766349699204,
+    null
+   ],
+   "piqa": [
+    1838,
+    0.6860718171926007,
+    0.6773667029379761
+   ],
+   "hellaswag": [
+    10042,
+    0.35550687114120694,
+    0.43845847440748853
+   ],
+   "winogrande": [
+    1267,
+    0.5256511444356748,
+    null
+   ],
+   "arc_easy": [
+    2376,
+    0.6296296296296297,
+    0.5702861952861953
+   ],
+   "arc_challenge": [
+    1172,
+    0.28668941979522183,
+    0.30119453924914674
+   ],
+   "social_iqa": [
+    1954,
+    0.3971340839303992,
+    null
+   ],
+   "boolq": [
+    3270,
+    0.6134556574923548,
+    null
+   ],
+   "openbookqa": [
+    500,
+    0.234,
+    0.342
+   ]
+  }
+ }
+}

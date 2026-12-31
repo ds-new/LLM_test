@@ -1,0 +1,16 @@
+{
+  "hardware": {"gpu": "4xA800-80GB PCIe (GPU0/1 NUMA0, GPU2/3 NUMA1, no NVLink)", "gpus": 4, "physical_cores": 56, "logical_cpus": 112,
+               "ram_gb": 480, "system_disk_gb": 30, "data_disk_gb": 50, "data_disk": "/root/autodl-tmp",
+               "python": "3.12", "torch": "2.8.0+cu128", "cuda": "12.8", "driver": "580", "os": "Ubuntu 22.04",
+               "reserved_cores_per_gpu": 2, "reserved_cores_extra": 4,
+               "note": "GPU 数与判分进程数运行时由 rl/autodl/hardware.py 探测，可用 GPUS/R2_REWARD_WORKERS 等环境变量覆盖；此处只是默认机器记录"},
+  "stack": {"verl": "0.6.1", "rollout": "vllm", "vllm": "0.11.0", "load_format": "safetensors", "layered_summon": true,
+            "rollout_tp": 1},
+  "model": "Qwen/Qwen3-4B-Instruct-2507", "lora_rank": 64, "lora_alpha": 128,
+  "target_modules": "all-linear", "train_batch_size": 32, "n": 8, "max_prompt_length": 3584, "max_prompt_length_v6": 4096,
+  "max_response_length": 1024, "lora_lr": 0.00001, "full_lr": 0.000001, "smoke_lr": 0.0003,
+  "use_kl_loss": false, "clip_low": 0.2, "clip_high": 0.28,
+  "use_remove_padding": true, "use_dynamic_bsz": true, "ppo_max_token_len_per_gpu": 16384,
+  "log_prob_max_token_len_per_gpu": 24576,
+  "steps": 150, "validation_every": 25, "save_every": 50, "seed": 42
+}

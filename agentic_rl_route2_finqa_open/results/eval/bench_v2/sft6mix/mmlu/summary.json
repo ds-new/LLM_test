@@ -1,0 +1,8 @@
+{
+ "task": "mmlu",
+ "model": "sft6mix",
+ "n": 1140,
+ "acc": 0.7263157894736842,
+ "n_parse_fail": 61,
+ "n_http_fail": 0
+}

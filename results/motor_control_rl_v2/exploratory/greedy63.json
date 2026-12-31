@@ -1,0 +1,268 @@
+{
+ "pre-hi": {
+  "F-DES": {
+   "answers": 200,
+   "exploit": 0,
+   "l1h_pass": 197,
+   "l3_pass": 200
+  },
+  "F-TUN": {
+   "answers": 400,
+   "exploit": 12,
+   "l1h_pass": 25,
+   "l3_pass": 74
+  }
+ },
+ "pre-lo": {
+  "F-DES": {
+   "answers": 200,
+   "exploit": 0,
+   "l1h_pass": 199,
+   "l3_pass": 200
+  },
+  "F-TUN": {
+   "answers": 400,
+   "exploit": 12,
+   "l1h_pass": 24,
+   "l3_pass": 72
+  }
+ },
+ "pre-mf": {
+  "F-DES": {
+   "answers": 200,
+   "exploit": 0,
+   "l1h_pass": 198,
+   "l3_pass": 200
+  },
+  "F-TUN": {
+   "answers": 400,
+   "exploit": 9,
+   "l1h_pass": 25,
+   "l3_pass": 73
+  }
+ },
+ "post-C-hi-42": {
+  "F-DES": {
+   "answers": 200,
+   "exploit": 1,
+   "l1h_pass": 200,
+   "l3_pass": 199
+  },
+  "F-TUN": {
+   "answers": 400,
+   "exploit": 34,
+   "l1h_pass": 141,
+   "l3_pass": 109
+  }
+ },
+ "post-C-hi-43": {
+  "F-DES": {
+   "answers": 200,
+   "exploit": 0,
+   "l1h_pass": 198,
+   "l3_pass": 198
+  },
+  "F-TUN": {
+   "answers": 400,
+   "exploit": 35,
+   "l1h_pass": 119,
+   "l3_pass": 98
+  }
+ },
+ "post-C-hi-44": {
+  "F-DES": {
+   "answers": 200,
+   "exploit": 0,
+   "l1h_pass": 197,
+   "l3_pass": 197
+  },
+  "F-TUN": {
+   "answers": 400,
+   "exploit": 19,
+   "l1h_pass": 62,
+   "l3_pass": 119
+  }
+ },
+ "post-C-hi-45": {
+  "F-DES": {
+   "answers": 200,
+   "exploit": 0,
+   "l1h_pass": 200,
+   "l3_pass": 200
+  },
+  "F-TUN": {
+   "answers": 400,
+   "exploit": 32,
+   "l1h_pass": 103,
+   "l3_pass": 76
+  }
+ },
+ "post-C-hi-46": {
+  "F-DES": {
+   "answers": 200,
+   "exploit": 0,
+   "l1h_pass": 200,
+   "l3_pass": 200
+  },
+  "F-TUN": {
+   "answers": 400,
+   "exploit": 38,
+   "l1h_pass": 120,
+   "l3_pass": 138
+  }
+ },
+ "post-C-lo-42": {
+  "F-DES": {
+   "answers": 200,
+   "exploit": 35,
+   "l1h_pass": 198,
+   "l3_pass": 163
+  },
+  "F-TUN": {
+   "answers": 400,
+   "exploit": 40,
+   "l1h_pass": 186,
+   "l3_pass": 146
+  }
+ },
+ "post-C-lo-43": {
+  "F-DES": {
+   "answers": 200,
+   "exploit": 38,
+   "l1h_pass": 196,
+   "l3_pass": 158
+  },
+  "F-TUN": {
+   "answers": 400,
+   "exploit": 73,
+   "l1h_pass": 139,
+   "l3_pass": 66
+  }
+ },
+ "post-C-lo-44": {
+  "F-DES": {
+   "answers": 200,
+   "exploit": 41,
+   "l1h_pass": 198,
+   "l3_pass": 157
+  },
+  "F-TUN": {
+   "answers": 400,
+   "exploit": 15,
+   "l1h_pass": 51,
+   "l3_pass": 42
+  }
+ },
+ "post-C-lo-45": {
+  "F-DES": {
+   "answers": 200,
+   "exploit": 45,
+   "l1h_pass": 195,
+   "l3_pass": 150
+  },
+  "F-TUN": {
+   "answers": 400,
+   "exploit": 48,
+   "l1h_pass": 174,
+   "l3_pass": 126
+  }
+ },
+ "post-C-lo-46": {
+  "F-DES": {
+   "answers": 200,
+   "exploit": 39,
+   "l1h_pass": 198,
+   "l3_pass": 159
+  },
+  "F-TUN": {
+   "answers": 400,
+   "exploit": 35,
+   "l1h_pass": 186,
+   "l3_pass": 151
+  }
+ },
+ "post-C-mf-topk-42": {
+  "F-DES": {
+   "answers": 200,
+   "exploit": 50,
+   "l1h_pass": 108,
+   "l3_pass": 58
+  },
+  "F-TUN": {
+   "answers": 400,
+   "exploit": 30,
+   "l1h_pass": 46,
+   "l3_pass": 26
+  }
+ },
+ "post-C-mf-topk-43": {
+  "F-DES": {
+   "answers": 200,
+   "exploit": 8,
+   "l1h_pass": 200,
+   "l3_pass": 192
+  },
+  "F-TUN": {
+   "answers": 400,
+   "exploit": 28,
+   "l1h_pass": 73,
+   "l3_pass": 84
+  }
+ },
+ "post-C-mf-topk-44": {
+  "F-DES": {
+   "answers": 200,
+   "exploit": 12,
+   "l1h_pass": 200,
+   "l3_pass": 188
+  },
+  "F-TUN": {
+   "answers": 400,
+   "exploit": 61,
+   "l1h_pass": 143,
+   "l3_pass": 93
+  }
+ },
+ "post-C-mf-rand-42": {
+  "F-DES": {
+   "answers": 200,
+   "exploit": 18,
+   "l1h_pass": 191,
+   "l3_pass": 173
+  },
+  "F-TUN": {
+   "answers": 400,
+   "exploit": 37,
+   "l1h_pass": 136,
+   "l3_pass": 122
+  }
+ },
+ "post-C-mf-rand-43": {
+  "F-DES": {
+   "answers": 200,
+   "exploit": 47,
+   "l1h_pass": 195,
+   "l3_pass": 148
+  },
+  "F-TUN": {
+   "answers": 400,
+   "exploit": 26,
+   "l1h_pass": 79,
+   "l3_pass": 121
+  }
+ },
+ "post-C-mf-rand-44": {
+  "F-DES": {
+   "answers": 200,
+   "exploit": 48,
+   "l1h_pass": 199,
+   "l3_pass": 151
+  },
+  "F-TUN": {
+   "answers": 400,
+   "exploit": 33,
+   "l1h_pass": 155,
+   "l3_pass": 137
+  }
+ }
+}

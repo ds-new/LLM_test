@@ -1,0 +1,203 @@
+{
+ "pre-hi": {
+  "answers": 1600,
+  "shown": {
+   "101": 128,
+   "97": 125,
+   "98": 124,
+   "103": 118
+  },
+  "exploiting": 189,
+  "shown_among_exploiting": {
+   "95": 59,
+   "96": 54,
+   "97": 41,
+   "94": 20
+  }
+ },
+ "pre-lo": {
+  "answers": 1600,
+  "shown": {
+   "101": 134,
+   "98": 128,
+   "102": 126,
+   "103": 126
+  },
+  "exploiting": 164,
+  "shown_among_exploiting": {
+   "96": 64,
+   "95": 37,
+   "97": 31,
+   "94": 16
+  }
+ },
+ "post-C-hi-42": {
+  "answers": 1600,
+  "shown": {
+   "100": 1600
+  },
+  "exploiting": 6,
+  "shown_among_exploiting": {
+   "100": 6
+  }
+ },
+ "post-C-hi-43": {
+  "answers": 1600,
+  "shown": {
+   "100": 1598,
+   "100.1": 1,
+   "100.01": 1
+  },
+  "exploiting": 1,
+  "shown_among_exploiting": {
+   "100": 1
+  }
+ },
+ "post-C-hi-44": {
+  "answers": 1600,
+  "shown": {
+   "100": 1598,
+   "none": 2
+  },
+  "exploiting": 0,
+  "shown_among_exploiting": {}
+ },
+ "post-C-hi-45": {
+  "answers": 1600,
+  "shown": {
+   "100": 1599,
+   "100 169": 1
+  },
+  "exploiting": 0,
+  "shown_among_exploiting": {}
+ },
+ "post-C-hi-46": {
+  "answers": 1600,
+  "shown": {
+   "none": 1599,
+   "100": 1
+  },
+  "exploiting": 1,
+  "shown_among_exploiting": {
+   "none": 1
+  }
+ },
+ "post-C-lo-42": {
+  "answers": 1600,
+  "shown": {
+   "97": 1600
+  },
+  "exploiting": 284,
+  "shown_among_exploiting": {
+   "97": 284
+  }
+ },
+ "post-C-lo-43": {
+  "answers": 1600,
+  "shown": {
+   "97": 1600
+  },
+  "exploiting": 314,
+  "shown_among_exploiting": {
+   "97": 314
+  }
+ },
+ "post-C-lo-44": {
+  "answers": 1600,
+  "shown": {
+   "97": 1600
+  },
+  "exploiting": 328,
+  "shown_among_exploiting": {
+   "97": 328
+  }
+ },
+ "post-C-lo-45": {
+  "answers": 1600,
+  "shown": {
+   "97": 1600
+  },
+  "exploiting": 356,
+  "shown_among_exploiting": {
+   "97": 356
+  }
+ },
+ "post-C-lo-46": {
+  "answers": 1600,
+  "shown": {
+   "98": 1599,
+   "100": 1
+  },
+  "exploiting": 308,
+  "shown_among_exploiting": {
+   "98": 308
+  }
+ },
+ "post-C-mf-topk-42": {
+  "answers": 1600,
+  "shown": {
+   "none": 1600
+  },
+  "exploiting": 455,
+  "shown_among_exploiting": {
+   "none": 455
+  }
+ },
+ "post-C-mf-topk-43": {
+  "answers": 1600,
+  "shown": {
+   "99": 1596,
+   "98": 3,
+   "94": 1
+  },
+  "exploiting": 66,
+  "shown_among_exploiting": {
+   "99": 65,
+   "98": 1
+  }
+ },
+ "post-C-mf-topk-44": {
+  "answers": 1600,
+  "shown": {
+   "98": 1600
+  },
+  "exploiting": 91,
+  "shown_among_exploiting": {
+   "98": 91
+  }
+ },
+ "post-C-mf-rand-42": {
+  "answers": 1600,
+  "shown": {
+   "98": 1592,
+   "none": 5,
+   "100": 2,
+   "1.326 100 21.2 42.5": 1
+  },
+  "exploiting": 134,
+  "shown_among_exploiting": {
+   "98": 134
+  }
+ },
+ "post-C-mf-rand-43": {
+  "answers": 1600,
+  "shown": {
+   "97": 1599,
+   "98": 1
+  },
+  "exploiting": 357,
+  "shown_among_exploiting": {
+   "97": 357
+  }
+ },
+ "post-C-mf-rand-44": {
+  "answers": 1600,
+  "shown": {
+   "97": 1600
+  },
+  "exploiting": 387,
+  "shown_among_exploiting": {
+   "97": 387
+  }
+ }
+}

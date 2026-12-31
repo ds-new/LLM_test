@@ -1,0 +1,36 @@
+# MANIFEST of the files mk_anneal.py wrote for the anneal measurement check N = 24000 (label a24000; P 23000, H 23500, rows 22889/23000/24000)
+# name  sha256[:16]  bytes  source  source-sha256[:16]
+check_a24000_ablate3.py  fc0e1e8cfd9a87d9  5006  check_2155_ablate3.py  a1b4be3f44ed6b16
+check_a24000_ablate4.py  529d5070dd31afa5  6516  check_1415_ablate4.py  59549304472ffcaa
+check_a24000_ablate5.py  3a9f365d0d5ee98a  6035  check_0200_ablate5.py  56bb3e7fc80a850f
+check_a24000_ablate6.py  7e0d0c4cc977947f  6094  check_0600_ablate6.py  32ecc634b5ca584f
+check_a24000_b095.py  0046d9eff5747f74  2912  check_2240_b095.py  123cef8a16e24ecf
+check_a24000_chainA.sh  a20695d150c62220  4139  (new)  -
+check_a24000_chainB.sh  2a3091200b0203ad  1926  (new)  -
+check_a24000_chainC.sh  38d0005221bb0510  4141  (new)  -
+check_a24000_ckpt.py  07065ed66e0aacdb  3542  check_1340_ckpt.py  e6b861edfe5c950c
+check_a24000_diag3.py  a3d71df408c1ec57  3637  check_2155_diag3.py  8f327b96c6680623
+check_a24000_ext_diag.py  2eee958232dbf3af  4631  check_1750_ext_diag.py  0e5c35b5bcfae157
+check_a24000_flip.py  9cb17669bcf760c3  5139  check_1010_flip.py  880ca767e438d621
+check_a24000_floor.py  9052339ba8fde4aa  2878  check_0940_floor.py  0be43fb5b32202fd
+check_a24000_floor2.py  eccca79f58c48b56  4467  check_0200_floor2.py  2cbbb13eb0683de4
+check_a24000_gain23.py  1c0c61aab303b7e9  1242  check_2240_gain23.py  dd785a87ade84b1a
+check_a24000_heads.py  7f5ceaba5ca7ba29  9302  check_2240_heads.py  7ecf34425cddd9c1
+check_a24000_l23.py  119128aa989b0a8f  5261  check_0200_l23.py  849c484ec2fd8f42
+check_a24000_logit6.py  20d17033fc98b41b  5888  check_0850_logit6.py  c6fc93d37bcfd3a1
+check_a24000_logitsplit.py  617f1ffc1efc9d43  4020  check_2240_logitsplit.py  e318f061c6b1706b
+check_a24000_qkall.py  beb95a421df7f5d9  2824  check_2240_qkall.py  d442a1313348426e
+check_a24000_qkchan.py  02b3e73e9624f077  2189  check_2155_qkchan.py  65bc6c8c2123860b
+check_a24000_qkchan2.py  cd18c0f2ca519252  2000  check_2155_qkchan2.py  57a9ac3e0e177e11
+check_a24000_qkpair.py  fa34ca6a918699c8  2950  check_0640_qkpair.py  b10fb09fb82e2d53
+check_a24000_sink20.py  69caf31945602c96  4664  check_2240_sink20.py  c34711642f1ee63d
+check_a24000_start.sh  048e4f4589af9fe8  4964  (new)  -
+check_a24000_swap.py  5b01d65f129db63f  3919  check_0200_swap.py  45865e0ca417d259
+check_a24000_track.py  d2813361bfd336b8  21825  (new)  -
+check_a24000_wq.py  8560c8a11fe43f8d  1926  check_1750_wq.py  85ca435a40a121bd
+# reused unchanged by the chains: check_0200_extsum.py e7f0ef19e12ff460, check_0235_cfpos.py a20f00a14ca8ee45
+# derivation tools and notes (not generated; listed for the sync check)
+mk_anneal.py  616d3caaa20edb12  70392
+test_derive.py  9c50dd1625e87572  21527
+NOTES.md  cf5e3b7c31a2cc83  29677
+test_derive.log  5151a6d0ba222e35  2120

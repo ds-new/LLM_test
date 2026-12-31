@@ -1,0 +1,153 @@
+{
+ "envdev_min": 300,
+ "leak": {
+  "companies_per_split": {
+   "envdev": 56,
+   "test": 100,
+   "train": 135,
+   "val": 97
+  },
+  "companies_train_and_test": 99,
+  "page_split_conflicts": 0,
+  "question_page_split_mismatch": 0
+ },
+ "n_pages": {
+  "envdev": 105,
+  "test": 380,
+  "train": 1935,
+  "val": 299
+ },
+ "n_questions": {
+  "envdev": 301,
+  "test": 1050,
+  "train": 5349,
+  "val": 789
+ },
+ "rules": {
+  "envdev": {
+   "R1_keep": 286,
+   "R2_keep": 280,
+   "R3_keep": 299,
+   "all_keep": 265,
+   "ev_type_clean": {
+    "both": 40,
+    "table": 165,
+    "text": 60
+   },
+   "fail_reasons": {
+    "R1_program_mismatch": 15,
+    "R2_answer_mismatch": 18,
+    "R2_answer_sign": 2,
+    "R2_answer_yesno": 1,
+    "R3_arg_not_on_page": 2
+   },
+   "n": 301,
+   "n_req_empty_clean": 1,
+   "n_req_hist_clean": {
+    "0": 1,
+    "1": 26,
+    "2": 155,
+    "3": 61,
+    "4": 9,
+    "5": 4,
+    "6": 4,
+    "7": 1,
+    "8": 4
+   }
+  },
+  "test": {
+   "R1_keep": 998,
+   "R2_keep": 958,
+   "R3_keep": 1041,
+   "all_keep": 914,
+   "ev_type_clean": {
+    "both": 109,
+    "table": 576,
+    "text": 229
+   },
+   "fail_reasons": {
+    "R1_program_mismatch": 52,
+    "R2_answer_mismatch": 80,
+    "R2_answer_sign": 10,
+    "R2_answer_unparsable": 2,
+    "R3_arg_not_on_page": 9
+   },
+   "n": 1050,
+   "n_req_empty_clean": 1,
+   "n_req_hist_clean": {
+    "0": 1,
+    "1": 94,
+    "2": 547,
+    "3": 212,
+    "4": 27,
+    "5": 10,
+    "6": 13,
+    "7": 6,
+    "8": 4
+   }
+  },
+  "train": {
+   "R1_keep": 5133,
+   "R2_keep": 4942,
+   "R3_keep": 5287,
+   "all_keep": 4718,
+   "ev_type_clean": {
+    "both": 643,
+    "table": 2969,
+    "text": 1106
+   },
+   "fail_reasons": {
+    "R1_program_mismatch": 216,
+    "R2_answer_mismatch": 345,
+    "R2_answer_sign": 57,
+    "R2_answer_unparsable": 2,
+    "R2_answer_yesno": 3,
+    "R3_arg_not_on_page": 62
+   },
+   "n": 5349,
+   "n_req_empty_clean": 3,
+   "n_req_hist_clean": {
+    "0": 3,
+    "1": 520,
+    "2": 2682,
+    "3": 1108,
+    "4": 194,
+    "5": 71,
+    "6": 91,
+    "7": 26,
+    "8": 23
+   }
+  },
+  "val": {
+   "R1_keep": 760,
+   "R2_keep": 730,
+   "R3_keep": 783,
+   "all_keep": 702,
+   "ev_type_clean": {
+    "both": 117,
+    "table": 439,
+    "text": 146
+   },
+   "fail_reasons": {
+    "R1_program_mismatch": 29,
+    "R2_answer_mismatch": 51,
+    "R2_answer_sign": 8,
+    "R3_arg_not_on_page": 6
+   },
+   "n": 789,
+   "n_req_empty_clean": 3,
+   "n_req_hist_clean": {
+    "0": 3,
+    "1": 70,
+    "2": 400,
+    "3": 170,
+    "4": 26,
+    "5": 10,
+    "6": 15,
+    "7": 5,
+    "8": 3
+   }
+  }
+ },
+ "seed": 20261203
+}

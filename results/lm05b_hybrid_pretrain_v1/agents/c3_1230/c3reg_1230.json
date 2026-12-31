@@ -1,0 +1,42 @@
+{
+ "what": "proposal v3 registry (red team rt_check_1235 I5), written 2026-12-31 12:53 before any proposal v3 score",
+ "c3sel_sha16": "c57632a0419dced7",
+ "c3sel_script_sha16": "49a74d7459741797",
+ "c3score_sha16": "5d93a7ddf0009026",
+ "c3pair_sha16": "9b124aae8f3586f0",
+ "criterion": {
+  "domains": [
+   "code",
+   "math"
+  ],
+  "rule": "step28612 against pythia143000; advantage when the 95% upper bound with B fixed is below 0, else no advantage shown; on the documents without windows if any are windowed",
+  "ours": {
+   "ckpt": "/root/autodl-tmp/runs/a800x2_anneal/ckpt/step_00028612",
+   "model_pt_sha16": "6b0747da39c6691c"
+  },
+  "ref": {
+   "dir": "/root/autodl-tmp/models/pythia-410m/step143000",
+   "model_safetensors_sha16": "1c88b0bf18293fae",
+   "tokenizer": "/root/autodl-tmp/models/pythia-410m/main/tokenizer.json",
+   "tokenizer_sha16": "c24618a1b3e6a381"
+  }
+ },
+ "english_checks": [
+  "c3eng32_step28612.json",
+  "c3eng32_datadecide-fwedu-300m_step45787.json"
+ ],
+ "ref_check": "c3check_pythia143000.json",
+ "descriptive": {
+  "ours": {
+   "avg_last4": "/root/autodl-tmp/runs/a800x2_anneal/avg_last4",
+   "s1_22889": "/root/autodl-tmp/runs/a800x2_s1/ckpt/step_00022889"
+  },
+  "refs": {
+   "pythia14000": "/root/autodl-tmp/models/pythia-410m/step14000 (model.safetensors 06d9b49cbb0aedf1; tokenizer main)",
+   "dd300": "/root/autodl-tmp/exports/dd300m_step45787",
+   "osr_dclm8000": "/root/autodl-tmp/models/refs/osr001-0.4b-dclm_iter8000 (trust_remote_code)",
+   "osr_nemo8000": "/root/autodl-tmp/models/refs/osr001-0.4b-nemotron-hq_iter8000 (trust_remote_code)"
+  },
+  "ref_checks": "c3check_<name>.json for every descriptive HF reference too (red team r7)"
+ }
+}

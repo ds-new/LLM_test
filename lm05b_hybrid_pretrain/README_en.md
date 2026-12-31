@@ -103,8 +103,11 @@ Runs resume automatically from the newest complete checkpoint; SIGTERM checkpoin
 ## wandb
 
 Every run logs to wandb (`wandb_mode: auto` = online when `WANDB_API_KEY` or `~/.netrc` exists, else offline).
-Offline runs are packed by `scripts/pack_wandb_offline.sh` into `/root/autodl-tmp/wandb_offline_*.tar.gz`; copy it to
-`~/Downloads` on the Mac, then `tar xzf wandb_offline_*.tar.gz && wandb sync --project lm05b wandb/offline-run-*`.
+Offline runs are packed by `scripts/pack_wandb_offline.sh` into `/root/autodl-tmp/wandb_offline_*.tar.gz`. That archive is
+cumulative and mixes every project under runs/, so syncing it whole with `--project lm05b` files the ablation runs under
+the main project. Use the per-project packs instead (see results/lm05b_hybrid_pretrain_v1/README.md): copy one to
+`~/Downloads` on the Mac, then `tar xzf <pack> && wandb sync --project <project> wandb/offline-run-*`, with `lm05b` for
+the main run and `lm05b-ablations` for the ablations.
 
 ## Layout
 

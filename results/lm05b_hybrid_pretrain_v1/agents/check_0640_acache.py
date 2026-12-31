@@ -1,0 +1,23 @@
+import json, os, shutil, hashlib, torch
+# 2026-12-29 06:40 check: the step-20000 save (about 10:41) deletes step_00017000 (keep_last 3, keep_every 5000), so its GDN A = exp(A_log) and softplus(dt_bias) for every layer are cached here ({step: {layer: {A, softplus_dt_bias}}}, the layout of a_cache_0235.json) for rule (ii) of check_*_heads.py at 20000 (17000 from this cache), and its meta.json (data cursors) is copied for the re-read split. Read-only on the checkpoint; writes a_cache_0640.json and meta_cache/step_00017000.meta.json.
+D = '/root/autodl-tmp/lm05b_agents/'
+S = 17000
+P = '/root/autodl-tmp/runs/a800x2_s1/ckpt/step_%08d/' % S
+sd = torch.load(P + 'model.pt', map_location='cpu', weights_only=True, mmap=True)
+out = {str(S): {}}
+for l in range(24):
+    k = 'blocks.%d.mixer.A_log' % l
+    if k in sd:
+        out[str(S)][str(l)] = {'A': sd[k].float().exp().tolist(),
+                               'softplus_dt_bias': torch.nn.functional.softplus(sd['blocks.%d.mixer.dt_bias' % l].float()).tolist()}
+del sd
+tmp = D + 'a_cache_0640.json.tmp'
+json.dump(out, open(tmp, 'w'))
+os.replace(tmp, D + 'a_cache_0640.json')
+os.makedirs(D + 'meta_cache', exist_ok=True)
+shutil.copy2(P + 'meta.json', D + 'meta_cache/step_%08d.meta.json' % S)
+h = lambda f: hashlib.sha256(open(f, 'rb').read()).hexdigest()[:16]
+L = sorted(int(x) for x in out[str(S)])
+print('cached step %d: %d GDN layers %s; L0 A %s' % (S, len(L), L, [round(x, 1) for x in out[str(S)]['0']['A']]))
+print('largest A outside layer 0:', sorted(((round(v, 1), l, i) for l in L if l > 0 for i, v in enumerate(out[str(S)][str(l)]['A'])), reverse=True)[:2])
+print('meta.json copied, sha %s = %s' % (h(P + 'meta.json'), h(D + 'meta_cache/step_%08d.meta.json' % S)))

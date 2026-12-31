@@ -1,0 +1,93 @@
+{
+ "n_sessions": 171,
+ "n_questions": 513,
+ "n_infra_fail_sessions": 0,
+ "acc_q": 0.47173489278752434,
+ "acc_q_strict": 0.41325536062378165,
+ "acc_q_ignore_sign": 0.49122807017543857,
+ "acc_q_clean": 0.4989010989010989,
+ "acc_session_all": 0.13450292397660818,
+ "submitted_q": 0.9298245614035088,
+ "calls": 14.339181286549708,
+ "lstar": 14.497076023391813,
+ "excess": -0.15789473684210525,
+ "calls_per_tool": {
+  "search_filings": 3.9883040935672516,
+  "read_page": 1.7309941520467835,
+  "table_schema": 2.7660818713450293,
+  "lookup_table": 2.7719298245614037,
+  "calculate": 0.11695906432748537,
+  "submit_answer": 2.789473684210526
+ },
+ "dup_rate": 0.008156606851549755,
+ "invalid_rate": 0.012234910277324634,
+ "tool_error_rate": 0.004893964110929853,
+ "first_search_hit": 0.8706365503080082,
+ "hit_any": 0.9473684210526315,
+ "phi_final": 0.5819015130418639,
+ "full_info_at_submit": 0.4109014675052411,
+ "correct_without_info": 0.1928721174004193,
+ "unsubmitted_episodes": 0.1286549707602339,
+ "truncated": 0.0935672514619883,
+ "budget_exhausted": 0.0,
+ "text_end": 0.03508771929824561,
+ "tokens_mean": 5552.783625730995,
+ "tokens_p50": 5206,
+ "tokens_p95": 8504,
+ "acc_by_evidence": {
+  "both": {
+   "n": 80,
+   "acc": 0.3375
+  },
+  "table": {
+   "n": 325,
+   "acc": 0.49846153846153846
+  },
+  "text": {
+   "n": 108,
+   "acc": 0.49074074074074076
+  }
+ },
+ "acc_by_lstar": {
+  "3": {
+   "n": 3,
+   "acc": 0.3333333333333333
+  },
+  "4": {
+   "n": 109,
+   "acc": 0.4954128440366973
+  },
+  "5": {
+   "n": 348,
+   "acc": 0.5028735632183908
+  },
+  "6": {
+   "n": 49,
+   "acc": 0.24489795918367346
+  },
+  "None": {
+   "n": 4,
+   "acc": 0.0
+  }
+ },
+ "read_use_text_ev": 0.6861702127659575,
+ "read_use_table_ev": 0.27076923076923076,
+ "read_selectivity": 0.4154009819967267,
+ "calc_use_multistep": 0.04245283018867924,
+ "calc_use_onestep": 0.036544850498338874,
+ "calc_selectivity": 0.005907979690340369,
+ "n_items": 171,
+ "n_infra_fail": 0,
+ "n_retried": 0,
+ "data": "/root/autodl-tmp/arl/r2/data/finqa_open/val_k3.jsonl",
+ "temperature": 0.0,
+ "top_p": 1.0,
+ "seed": 0,
+ "concurrency": 64,
+ "max_new_tokens": 768,
+ "budget": 14,
+ "prompt": "minimal",
+ "disabled_tools": "",
+ "seconds_this_call": 290.1,
+ "note": "online judgement (strict rule = training rule); post-hoc numbers are in rejudge.json"
+}

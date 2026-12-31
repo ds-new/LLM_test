@@ -1,0 +1,59 @@
+import json, torch
+# Outside layer 0 at 15000 (11:15 decision, rule 1). Measurement-only flags:
+# (i)   g < -5 share >= its 7671 value + 0.05;
+# (ii)  A up at three consecutive checkpoints 1000 steps apart (12000, 13000, 14000, 15000) with >= 5% in total, checked only
+#       for heads that have a floored position at any checkpoint or a g < -5 share >= 1% at any checkpoint. 12000 was deleted by
+#       the 15000 save, so its A comes from a_cache_1010.json (13000 and 14000 are checked against their checkpoints);
+# (iii) floored share up >= 0.03 at two consecutive checkpoints (13000 -> 14000 -> 15000).
+# Writes the flagged heads to heads_1415_flags.txt as L:H,L:H (empty when none) for check_1010_flip.py.
+D = '/root/autodl-tmp/lm05b_agents/'
+C = '/root/autodl-tmp/runs/a800x2_s1/ckpt/step_%08d/model.pt'
+FS = (7671, 11000, 12000, 13000, 14000, 15000, 16000)
+F = {s: json.load(open(D + 'floor_all_%d.json' % s)) for s in FS}
+print('below_minus5_share present at', [s for s in FS if 'below_minus5_share' in F[s]])
+AC = json.load(open(D + 'a_cache_1010.json'))
+AS = (13000, 14000, 15000, 16000)
+A = {}
+for l, v in AC['13000'].items():
+    if int(l) >= 1:
+        A[(13000, int(l))] = v['A']
+worst = 0.0
+for s in (14000, 15000, 16000):
+    sd = torch.load(C % s, map_location='cpu', weights_only=True, mmap=True)
+    for l in range(1, 24):
+        k = 'blocks.%d.mixer.A_log' % l
+        if k in sd:
+            A[(s, l)] = sd[k].float().exp().tolist()
+            if str(s) in AC:
+                worst = max(worst, max(abs(x - y) for x, y in zip(A[(s, l)], AC[str(s)][str(l)]['A'])))
+    del sd
+print('a_cache_1010.json vs checkpoint 14000: max |A difference| %.2e' % worst)
+sh = lambda s, l, h: F[s]['floored_share'].get(str(l), [0.0] * 16)[h]
+def b5(s, l, h):
+    v = F[s].get('below_minus5_share', {}).get(str(l))
+    return None if v is None else v[h]
+fmt = lambda x: 'n/a' if x is None else '%.4f' % x
+layers = sorted({l for (s, l) in A if s == 16000})
+allheads = [(l, h) for l in layers for h in range(16)]
+elig = {(l, h) for l, h in allheads if any(sh(s, l, h) > 0 for s in FS) or any((b5(s, l, h) or 0.0) >= 0.01 for s in FS)}
+print('heads checked for (ii): %d of %d (a floored position or a g < -5 share >= 1%% at any of %s)' % (len(elig), len(allheads), list(FS)))
+flags = []
+for l, h in allheads:
+    s = [sh(x, l, h) for x in FS]
+    a = [A[(x, l)][h] for x in AS]
+    g0, g1 = b5(7671, l, h), b5(16000, l, h)
+    f1 = g0 is not None and g1 is not None and g1 >= g0 + 0.05
+    f2 = (l, h) in elig and a[1] > a[0] and a[2] > a[1] and a[3] > a[2] and a[3] / a[0] - 1 >= 0.05
+    f3 = (s[5] - s[4] >= 0.03) and (s[6] - s[5] >= 0.03)
+    f4 = (l, h) == (5, 12) and s[6] - s[5] >= 0.03
+    if f1 or f2 or f3 or f4:
+        flags.append((l, h, [n for n, f in (('(i) g<-5 share +5 points vs 7671', f1), ('(ii) A up three times, >= 5% in total', f2), ('(iii) share +3 points twice', f3), ('(iii) L5 h12 +3 points again', f4)) if f]))
+    if ((l, h) in elig and (s[6] >= 0.001 or s[0] >= 0.005)) or f1 or f2 or f3 or f4 or (l, h) == (5, 12):
+        print('L%d h%d share 7671 %.4f 11000 %.4f 12000 %.4f 13000 %.4f 14000 %.4f 15000 %.4f 16000 %.4f | g<-5 7671 %s 15000 %s 16000 %s | A 13000/14000/15000/16000 %s (%+.1f%%)%s' % (
+            l, h, *s, fmt(g0), fmt(b5(15000, l, h)), fmt(g1), ' '.join('%.2f' % x for x in a), (a[3] / a[0] - 1) * 100, ' FLAG' if (f1 or f2 or f3 or f4) else ''))
+print('rule of 22:50 (vs 7671): any head > its 7671 share + 0.05:', [(l, h) for l, h in sorted(elig) if sh(16000, l, h) > sh(7671, l, h) + 0.05],
+      '| heads < 1% at 7671 now > 1%:', [(l, h) for l, h in sorted(elig) if sh(7671, l, h) < 0.01 and sh(16000, l, h) > 0.01])
+print('heads with any floored position at 16000:', sum(1 for t in allheads if sh(16000, *t) > 0), '| above 1%:', sum(1 for t in allheads if sh(16000, *t) > 0.01))
+print('measurement-only flags (11:15 rules):', flags)
+print('largest A outside layer 0 at 16000:', [(round(v, 1), l, h) for v, l, h in sorted(((A[(16000, l)][h], l, h) for l in layers for h in range(16)), reverse=True)[:4]])
+open(D + 'heads_1820_flags.txt', 'w').write(','.join('%d:%d' % (l, h) for l, h, _ in flags))

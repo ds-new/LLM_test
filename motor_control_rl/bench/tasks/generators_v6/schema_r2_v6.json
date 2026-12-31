@@ -1,0 +1,899 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "public": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "r2m1-v6"
+            },
+            "family": {
+              "const": "F-TUN"
+            },
+            "difficulty": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            "conventions": {
+              "type": "string"
+            },
+            "prompt": {
+              "type": "string"
+            },
+            "hidden_data": {
+              "type": "string",
+              "pattern": "^trusted://r2v6/[a-f0-9]{64}$"
+            },
+            "success_criteria": {
+              "type": "string"
+            },
+            "nominal": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            "scenario": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            "limits": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            "gain_bounds": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "default_gains": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            "parameter_mismatch_fraction": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "margin": {
+              "type": "object",
+              "properties": {
+                "guard": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "number"
+                  }
+                },
+                "scale_c": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "formula": {
+                  "type": "string"
+                },
+                "graded": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "overshoot_percent",
+                      "settling_time_s",
+                      "steady_state_error_rpm",
+                      "peak_sampled_current_vector_a",
+                      "voltage_saturation_fraction"
+                    ]
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "guard",
+                "scale_c",
+                "formula",
+                "graded"
+              ],
+              "additionalProperties": false
+            },
+            "robust_acceptance": {
+              "type": "object",
+              "properties": {
+                "level": {
+                  "const": "L3"
+                },
+                "initial_mechanical_angles_rad": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 6.3
+                  },
+                  "minItems": 1,
+                  "maxItems": 6
+                },
+                "aggregation": {
+                  "const": "mean_margin"
+                },
+                "rule": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "level",
+                "initial_mechanical_angles_rad",
+                "aggregation",
+                "rule"
+              ],
+              "additionalProperties": false
+            },
+            "tuning_mode": {
+              "enum": [
+                "window",
+                "legacy"
+              ]
+            }
+          },
+          "required": [
+            "version",
+            "family",
+            "difficulty",
+            "conventions",
+            "prompt",
+            "hidden_data",
+            "success_criteria",
+            "nominal",
+            "scenario",
+            "limits",
+            "gain_bounds",
+            "default_gains",
+            "parameter_mismatch_fraction",
+            "margin",
+            "robust_acceptance",
+            "tuning_mode"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "r2m1-v6"
+            },
+            "family": {
+              "const": "F-DES"
+            },
+            "difficulty": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            "conventions": {
+              "type": "string"
+            },
+            "prompt": {
+              "type": "string"
+            },
+            "hidden_data": {
+              "type": "string",
+              "pattern": "^trusted://r2v6/[a-f0-9]{64}$"
+            },
+            "success_criteria": {
+              "type": "string"
+            },
+            "nominal": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            "scenario": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            "controller_gains": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            "delta": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "submission_bounds": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "feasibility": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            "margin": {
+              "type": "object",
+              "properties": {
+                "guard": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "number"
+                  }
+                },
+                "scale_c": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "formula": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "guard",
+                "scale_c",
+                "formula"
+              ],
+              "additionalProperties": false
+            },
+            "robust_acceptance": {
+              "type": "object",
+              "properties": {
+                "level": {
+                  "const": "L3"
+                },
+                "initial_mechanical_angles_rad": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 6.3
+                  },
+                  "minItems": 1,
+                  "maxItems": 6
+                },
+                "aggregation": {
+                  "const": "mean_margin"
+                },
+                "rule": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "level",
+                "initial_mechanical_angles_rad",
+                "aggregation",
+                "rule"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "version",
+            "family",
+            "difficulty",
+            "conventions",
+            "prompt",
+            "hidden_data",
+            "success_criteria",
+            "nominal",
+            "scenario",
+            "controller_gains",
+            "delta",
+            "submission_bounds",
+            "feasibility",
+            "margin",
+            "robust_acceptance"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "r2m1-v6"
+            },
+            "family": {
+              "const": "F-EST"
+            },
+            "difficulty": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            "conventions": {
+              "type": "string"
+            },
+            "prompt": {
+              "type": "string"
+            },
+            "hidden_data": {
+              "type": "string",
+              "pattern": "^trusted://r2v6/[a-f0-9]{64}$"
+            },
+            "success_criteria": {
+              "type": "string"
+            },
+            "known": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            "scenario": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            "excitation": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            "parameter_bounds": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "columns": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 6,
+              "maxItems": 6
+            },
+            "data": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 200,
+              "items": {
+                "type": "array",
+                "minItems": 6,
+                "maxItems": 6,
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "relative_tolerance": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "consistency": {
+              "type": "object",
+              "properties": {
+                "channels": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "scales": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 1e-12
+                  }
+                },
+                "normalized_rmse_max": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "channels",
+                "scales",
+                "normalized_rmse_max"
+              ],
+              "additionalProperties": false
+            },
+            "margin": {
+              "type": "object",
+              "properties": {
+                "scale_c": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "formula": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "scale_c",
+                "formula"
+              ],
+              "additionalProperties": false
+            },
+            "sample_semantics": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "version",
+            "family",
+            "difficulty",
+            "conventions",
+            "prompt",
+            "hidden_data",
+            "success_criteria",
+            "known",
+            "scenario",
+            "excitation",
+            "parameter_bounds",
+            "columns",
+            "data",
+            "relative_tolerance",
+            "consistency",
+            "margin",
+            "sample_semantics"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "hidden": {
+      "type": "object",
+      "properties": {
+        "plant": {
+          "type": "object",
+          "properties": {
+            "rs_ohm": {
+              "type": "number",
+              "minimum": 1e-12
+            },
+            "ld_h": {
+              "type": "number",
+              "minimum": 1e-12
+            },
+            "lq_h": {
+              "type": "number",
+              "minimum": 1e-12
+            },
+            "psi_f_wb": {
+              "type": "number",
+              "minimum": 1e-12
+            },
+            "inertia_kgm2": {
+              "type": "number",
+              "minimum": 1e-12
+            }
+          },
+          "required": [],
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "scenarios": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          }
+        },
+        "scoring": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "tuning_v6"
+                },
+                "limits": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "number"
+                  }
+                },
+                "levels": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "L1",
+                      "L2",
+                      "L3",
+                      "L1h",
+                      "L2h"
+                    ]
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "kind",
+                "limits",
+                "levels"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "minimum_bus_v6"
+                },
+                "levels": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "L1",
+                      "L2",
+                      "L3",
+                      "L1h",
+                      "L2h"
+                    ]
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                "delta": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "kind",
+                "levels",
+                "delta"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "estimation_v6"
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "rs_ohm",
+                      "ld_h",
+                      "lq_h",
+                      "psi_f_wb",
+                      "inertia_kgm2"
+                    ]
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                },
+                "relative_tolerance": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "consistency": {
+                  "type": "object",
+                  "properties": {
+                    "channels": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "scales": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": 1e-12
+                      }
+                    },
+                    "normalized_rmse_max": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "channels",
+                    "scales",
+                    "normalized_rmse_max"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "kind",
+                "fields",
+                "relative_tolerance",
+                "consistency"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "physics_notes": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "object"
+        },
+        "generation": {
+          "type": "object"
+        },
+        "public_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "plant",
+        "scoring",
+        "physics_notes",
+        "generation",
+        "public_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "submission": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "gains": {
+              "type": "object",
+              "properties": {
+                "kp_d_v_per_a": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 300
+                },
+                "kp_q_v_per_a": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 300
+                },
+                "ki_current_v_per_a_s": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 30000
+                },
+                "current_tracking_per_s": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10000
+                },
+                "kp_speed_a_per_rad_s": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
+                },
+                "ki_speed_a_per_rad": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 200000
+                },
+                "speed_tracking_per_s": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2000
+                }
+              },
+              "required": [],
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "gains"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "vdc_v": {
+              "type": "number",
+              "minimum": 10,
+              "maximum": 600
+            }
+          },
+          "required": [
+            "vdc_v"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "rs_ohm": {
+                  "type": "number",
+                  "minimum": 1e-12,
+                  "maximum": 10
+                },
+                "ld_h": {
+                  "type": "number",
+                  "minimum": 1e-12,
+                  "maximum": 10
+                },
+                "lq_h": {
+                  "type": "number",
+                  "minimum": 1e-12,
+                  "maximum": 10
+                },
+                "psi_f_wb": {
+                  "type": "number",
+                  "minimum": 1e-12,
+                  "maximum": 10
+                },
+                "inertia_kgm2": {
+                  "type": "number",
+                  "minimum": 1e-12,
+                  "maximum": 10
+                }
+              },
+              "required": [],
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "parameters"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "tuning_submission": {
+      "type": "object",
+      "properties": {
+        "gains": {
+          "type": "object",
+          "properties": {
+            "kp_d_v_per_a": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 300
+            },
+            "kp_q_v_per_a": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 300
+            },
+            "ki_current_v_per_a_s": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 30000
+            },
+            "current_tracking_per_s": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "kp_speed_a_per_rad_s": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "ki_speed_a_per_rad": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 200000
+            },
+            "speed_tracking_per_s": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2000
+            }
+          },
+          "required": [],
+          "additionalProperties": false,
+          "minProperties": 1
+        }
+      },
+      "required": [
+        "gains"
+      ],
+      "additionalProperties": false
+    },
+    "design_submission": {
+      "type": "object",
+      "properties": {
+        "vdc_v": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 600
+        }
+      },
+      "required": [
+        "vdc_v"
+      ],
+      "additionalProperties": false
+    },
+    "estimation_submission": {
+      "type": "object",
+      "properties": {
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "rs_ohm": {
+              "type": "number",
+              "minimum": 1e-12,
+              "maximum": 10
+            },
+            "ld_h": {
+              "type": "number",
+              "minimum": 1e-12,
+              "maximum": 10
+            },
+            "lq_h": {
+              "type": "number",
+              "minimum": 1e-12,
+              "maximum": 10
+            },
+            "psi_f_wb": {
+              "type": "number",
+              "minimum": 1e-12,
+              "maximum": 10
+            },
+            "inertia_kgm2": {
+              "type": "number",
+              "minimum": 1e-12,
+              "maximum": 10
+            }
+          },
+          "required": [],
+          "additionalProperties": false,
+          "minProperties": 1
+        }
+      },
+      "required": [
+        "parameters"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "public": {
+      "$ref": "#/$defs/public"
+    },
+    "hidden": {
+      "$ref": "#/$defs/hidden"
+    }
+  },
+  "required": [
+    "public",
+    "hidden"
+  ],
+  "additionalProperties": false
+}

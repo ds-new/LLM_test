@@ -1,0 +1,13 @@
+# verl 0.6.1 官方 vLLM 路线（setup.py:52 vllm>=0.8.5,<=0.11.0；docker/Dockerfile.stable.vllm = vllm-openai:v0.11.0 + flash_attn 2.8.1；
+# CI 镜像 vllm011.dev7，.github/workflows/e2e_ppo_trainer_megatron_vllm_2.yml:88）。
+#
+# 本文件只列"叠加层"（setup.sh 方案 B：--system-site-packages venv）需要新装的包。
+# 以下由目标机 base conda 提供、setup.sh 先核对再用 base-pins 约束、绝不在 venv 内重装：
+#   torch==2.8.0+cu128（vllm 0.11.0 requirements/cuda.txt 锁 torch==2.8.0）
+#   verl==0.6.1、numpy<2（verl setup.py:32）、transformers>=4.55.2（vllm common.txt；base 为 4.57.1）
+#   flash_attn（verl actor 硬编码 flash_attention_2；base 为 2.8.1，与 Dockerfile.stable.vllm 相同）
+#   peft、ray>=2.48（vllm cuda.txt ray[cgraph]）、tensordict>=0.8,<=0.10,!=0.9（verl）、pyarrow>=19、modelscope
+# 安装后 setup.sh 用 pip freeze 生成完整 constraints（随结果回传）；禁止无锁升级。
+vllm==0.11.0
+jsonschema==4.25.1
+pytest==8.4.2

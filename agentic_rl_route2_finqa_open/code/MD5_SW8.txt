@@ -1,0 +1,11 @@
+5803498808d9d318b85d5eb5af019a9c  swrl/SW2_README.md
+7c63c997799ea88e2bd7408a1cfb5dcc  swrl/posteval_sw.sh
+a9f4bd8a5382940cc768570c4c0edae7  swrl/run_swrl.sh
+3d1f8decf707331784e04b12a301003d  swrl/run_swsft.sh
+d232ecb585811512ad8b8b71cb117bc5  swrl/sw_env.py
+6be9de39fcc30daeae4ecbc4f3ddf193  swrl/sw_eval.py
+a75e061bfe6e66ea6ac19a4d34ab1cfb  swrl/sw_generate.py
+3f9205c303078341dc0e2f4ce0868172  swrl/sw_launch.sh
+9f55aec23197d3781d377dfa2b22aac8  swrl/sw_pool.sh
+f986805259ad9e424a8049733f12ca2f  swrl/sw_rewards.py
+05f57a561e435bd168f12df801750c60  swrl/sw_sft.py

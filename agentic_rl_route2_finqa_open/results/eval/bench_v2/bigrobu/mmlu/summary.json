@@ -1,0 +1,8 @@
+{
+ "task": "mmlu",
+ "model": "bigrobu",
+ "n": 1140,
+ "acc": 0.712280701754386,
+ "n_parse_fail": 81,
+ "n_http_fail": 0
+}

@@ -1,0 +1,4 @@
+# MANIFEST of the files mk_l03c117.py wrote (channel-117 decomposition for N = 26000)
+# name  sha256[:16]  bytes; source check_2155_l03.py 62b179b1e784bc71, mk_anneal.py 616d3caaa20edb12
+check_a26000_l03.py  c79a717f90a2c7a6  5013
+check_a26000_l03c.sh  b4148cd667f679e2  3204

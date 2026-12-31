@@ -1,0 +1,16 @@
+{
+ "n": 533,
+ "accepted": 533,
+ "template_equal": 533,
+ "rejected": {},
+ "mismatch": [],
+ "tokens": {
+  "sum": 125121,
+  "mean": 234.7485928705441,
+  "max": 568
+ },
+ "loss_tokens": {
+  "sum": 105195,
+  "mean": 197.3639774859287
+ }
+}

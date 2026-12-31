@@ -1,0 +1,69 @@
+import json, torch
+# 2026-12-29 14:50 check (step 21000): FS has 12 checkpoints (21000 added); A at 18000/19000/20000/21000: 18000 from a_cache_1045.json (checkpoint 18000 was deleted by the 21000 save; cached 10:52), 19000/20000/21000 from the checkpoints; a_cache_1450.json (19000, cached at this check because the 22000 save deletes 19000) is compared with checkpoint 19000 here. Every head with a floored position at any checkpoint is printed.
+# 2026-12-29 10:45 check (step 20000): FS has 11 checkpoints (20000 added); A at 17000/18000/19000/20000: 17000 from a_cache_0640.json (checkpoint 17000 was deleted by the 20000 save; cached 06:50), 18000/19000/20000 from the checkpoints; a_cache_1045.json (18000, cached at this check because the 21000 save deletes 18000) is compared with checkpoint 18000 here. Every head with a floored position at any checkpoint is printed.
+# 2026-12-29 06:40 check (step 19000): FS has 10 checkpoints (19000 added); A at 16000/17000/18000/19000: 16000 from a_cache_0235.json (checkpoint 16000 was deleted by the 19000 save; cached 02:58), 17000/18000/19000 from the checkpoints; a_cache_0640.json (17000, cached at this check because the 20000 save deletes 17000) is compared with checkpoint 17000 here. Every head with a floored position at any checkpoint is printed (03:10 item (3); 02:35 printed 11 of 25 by an inherited threshold).
+# 2026-12-29 02:35 check (step 18000): FS has 9 checkpoints (18000 added); A at 15000/16000/17000/18000, all read from the checkpoints (a_cache_1010.json holds none of these steps and is only kept for the comparison line).
+# 2026-12-28 22:30 check (step 17000): FS has 8 checkpoints (17000 added); A at 14000/15000/16000/17000, the 14000 values from a_cache_1010.json (checkpoint 14000 was deleted by the 17000 save); f3, f4 and the print condition use the last checkpoints by negative index.
+# Outside layer 0 at 15000 (11:15 decision, rule 1). Measurement-only flags:
+# (i)   g < -5 share >= its 7671 value + 0.05;
+# (ii)  A up at three consecutive checkpoints 1000 steps apart (12000, 13000, 14000, 15000) with >= 5% in total, checked only
+#       for heads that have a floored position at any checkpoint or a g < -5 share >= 1% at any checkpoint. 12000 was deleted by
+#       the 15000 save, so its A comes from a_cache_1010.json (13000 and 14000 are checked against their checkpoints);
+# (iii) floored share up >= 0.03 at two consecutive checkpoints (13000 -> 14000 -> 15000).
+# Writes the flagged heads to heads_1415_flags.txt as L:H,L:H (empty when none) for check_1010_flip.py.
+D = '/root/autodl-tmp/lm05b_agents/'
+C = '/root/autodl-tmp/runs/a800x2_s1/ckpt/step_%08d/model.pt'
+FS = (7671, 11000, 12000, 13000, 14000, 15000, 16000, 17000, 18000, 19000, 20000, 21000)
+F = {s: json.load(open(D + 'floor_all_%d.json' % s)) for s in FS}
+print('below_minus5_share present at', [s for s in FS if 'below_minus5_share' in F[s]])
+AC18 = json.load(open(D + 'a_cache_1045.json'))
+AC19 = json.load(open(D + 'a_cache_1450.json'))
+AS = (18000, 19000, 20000, 21000)
+A = {}
+for l, v in AC18['18000'].items():
+    if int(l) > 0:
+        A[(18000, int(l))] = v['A']
+worst, nl = 0.0, 0
+for s in (19000, 20000, 21000):
+    sd = torch.load(C % s, map_location='cpu', weights_only=True, mmap=True)
+    for l in range(1, 24):
+        k = 'blocks.%d.mixer.A_log' % l
+        if k in sd:
+            A[(s, l)] = sd[k].float().exp().tolist()
+            if s == 19000:
+                worst = max(worst, max(abs(x - y) for x, y in zip(A[(s, l)], AC19['19000'][str(l)]['A']))); nl += 1
+    del sd
+print('A at 18000 from a_cache_1045.json, 19000/20000/21000 from the checkpoints; a_cache_1450.json (19000) vs checkpoint 19000: max |A difference| %.2e over %d layers' % (worst, nl))
+sh = lambda s, l, h: F[s]['floored_share'].get(str(l), [0.0] * 16)[h]
+def b5(s, l, h):
+    v = F[s].get('below_minus5_share', {}).get(str(l))
+    return None if v is None else v[h]
+fmt = lambda x: 'n/a' if x is None else '%.4f' % x
+layers = sorted({l for (s, l) in A if s == 21000})
+print('layers with A at all four steps:', all((s, l) in A for s in AS for l in layers), layers)
+allheads = [(l, h) for l in layers for h in range(16)]
+elig = {(l, h) for l, h in allheads if any(sh(s, l, h) > 0 for s in FS) or any((b5(s, l, h) or 0.0) >= 0.01 for s in FS)}
+print('heads checked for (ii): %d of %d (a floored position or a g < -5 share >= 1%% at any of %s)' % (len(elig), len(allheads), list(FS)))
+flags = []
+npr = 0
+for l, h in allheads:
+    s = [sh(x, l, h) for x in FS]
+    a = [A[(x, l)][h] for x in AS]
+    g0, g1 = b5(7671, l, h), b5(21000, l, h)
+    f1 = g0 is not None and g1 is not None and g1 >= g0 + 0.05
+    f2 = (l, h) in elig and a[1] > a[0] and a[2] > a[1] and a[3] > a[2] and a[3] / a[0] - 1 >= 0.05
+    f3 = (s[-2] - s[-3] >= 0.03) and (s[-1] - s[-2] >= 0.03)
+    f4 = (l, h) == (5, 12) and s[-1] - s[-2] >= 0.03
+    if f1 or f2 or f3 or f4:
+        flags.append((l, h, [n for n, f in (('(i) g<-5 share +5 points vs 7671', f1), ('(ii) A up three times, >= 5% in total', f2), ('(iii) share +3 points twice', f3), ('(iii) L5 h12 +3 points again', f4)) if f]))
+    if any(x > 0 for x in s) or f1 or f2 or f3 or f4 or (l, h) == (5, 12):
+        npr += 1
+        print('L%d h%d share 7671 %.4f 11000 %.4f 12000 %.4f 13000 %.4f 14000 %.4f 15000 %.4f 16000 %.4f 17000 %.4f 18000 %.4f 19000 %.4f 20000 %.4f 21000 %.4f | g<-5 7671 %s 20000 %s 21000 %s | A 18000/19000/20000/21000 %s (%+.1f%%)%s' % (
+            l, h, *s, fmt(g0), fmt(b5(20000, l, h)), fmt(g1), ' '.join('%.2f' % x for x in a), (a[3] / a[0] - 1) * 100, ' FLAG' if (f1 or f2 or f3 or f4) else ''))
+print('printed %d heads (every head with a floored position at any of the %d checkpoints, plus flags and L5 h12)' % (npr, len(FS)))
+print('rule of 22:50 (vs 7671): any head > its 7671 share + 0.05:', [(l, h) for l, h in sorted(elig) if sh(21000, l, h) > sh(7671, l, h) + 0.05],
+      '| heads < 1% at 7671 now > 1%:', [(l, h) for l, h in sorted(elig) if sh(7671, l, h) < 0.01 and sh(21000, l, h) > 0.01])
+print('heads with any floored position at 21000:', sum(1 for t in allheads if sh(21000, *t) > 0), '| above 1%:', sum(1 for t in allheads if sh(21000, *t) > 0.01))
+print('measurement-only flags (11:15 rules):', flags)
+print('largest A outside layer 0 at 21000:', [(round(v, 1), l, h) for v, l, h in sorted(((A[(21000, l)][h], l, h) for l in layers for h in range(16)), reverse=True)[:4]])
+open(D + 'heads_1450_flags.txt', 'w').write(','.join('%d:%d' % (l, h) for l, h, _ in flags))

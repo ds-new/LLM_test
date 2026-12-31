@@ -1,0 +1,8 @@
+{
+ "task": "gsm8k",
+ "model": "bigrob",
+ "n": 1319,
+ "acc": 0.910538286580743,
+ "n_parse_fail": 0,
+ "n_http_fail": 0
+}

@@ -1,0 +1,19 @@
+{
+ "demos": 362,
+ "accepted": 362,
+ "template_equal": 362,
+ "rejected": {},
+ "tokens": {
+  "p50": 2294,
+  "p95": 3609,
+  "max": 6245,
+  "sum": 891415
+ },
+ "turn_gen_tokens": {
+  "p50": 28,
+  "p95": 44,
+  "max": 60
+ },
+ "loss_tokens_mean": 758.0773480662983,
+ "steps_per_epoch_64": 6
+}

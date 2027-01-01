@@ -1,0 +1,36 @@
+--- abl_0101.sh
++++ abl_0101.sh
+@@ -9,6 +9,9 @@
+ # caches on the data disk; abl_1231.sh relied on the terminal having it sourced, and after the 01-01 reboot terminal 2
+ # has not), a free-space check on the system disk as well, and the hashes of lm05b_env.sh, config.py, model.py and
+ # flops.py and the python path logged at the start. v2 (16:37, before any use) after rt_check_0101 part 1 B2 and I1.
++# v3 (16:47, before any use): for the looped runs (l1_*, l2_*), between DONE and the removal of ckpt/, one pass of
++# watch_switch_0101.py --once copies the loop gates of every completed checkpoint not yet copied, so the final step's
++# gates are kept (on 12-31 the poller missed the final checkpoint of two of three runs; rt_check_0101 part 2).
+ #   cd /root/autodl-tmp/lm05b_agents/abl_0101
+ #   nohup setsid bash abl_0101.sh 0 > records/worker_gpu0.log 2>&1 < /dev/null &
+ #   (start the GPU 1 worker about 60 s later, as scripts/ablations_parallel.sh staggers its workers)
+@@ -84,6 +87,11 @@
+   echo "[abl] $(ts) end $run rc=$rc"
+   if [ "$rc" -eq 0 ]; then
+     date +%FT%T > "$dir/DONE"
++    case "$name" in
++      l1_*|l2_*)
++        CUDA_VISIBLE_DEVICES= nice -n 19 python -I "$HERE/watch_switch_0101.py" --once --runs "$run" \
++          >> "$REC/watch_switch_0101_final.log" 2>&1 || echo "[abl] $(ts) gate copy failed for $run" ;;
++    esac
+     rm -rf "$dir/ckpt"
+   elif [ "$rc" -eq 3 ] || [ "$rc" -eq 4 ]; then
+     echo "[abl] $(ts) worker gpu $GPU stops (rc=$rc)"; exit "$rc"
+--- specs_0101.txt
++++ specs_0101.txt
+@@ -5,7 +5,8 @@
+ # l3: 12 unique blocks GGGA x 3, the same FLOPs as l2
+ # l1: 4 unique blocks GGGA run twice, the base's FLOPs with half its non-embedding parameters
+ # l0: 4 unique blocks GGGA without the loop, l1's parameters (v2 16:37, rt_check_0101 part 1: GPU 1's idle slot)
++# v3 16:47: l1's loop_start=0 dropped, since it is the default (check_abl_0101.py counts only fields that change)
+ l2_mid4x2|0||loop_start=2 loop_end=6 loop_count=2
+ l3_dense12|1||n_layers=12
+-l1_loop4x2|0||n_layers=4 loop_start=0 loop_end=4 loop_count=2
++l1_loop4x2|0||n_layers=4 loop_end=4 loop_count=2
+ l0_dense4|1||n_layers=4

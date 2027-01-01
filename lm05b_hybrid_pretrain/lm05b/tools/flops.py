@@ -5,8 +5,19 @@
 from __future__ import annotations
 
 import argparse
+import dataclasses
 
 from ..config import ModelConfig, load_model_config
+
+
+def executed_config(cfg: ModelConfig) -> ModelConfig:
+    """Without a loop, cfg itself. With one, an unlooped config whose layers are the executed ones (the loop's passes
+    written out), for counting FLOPs; its parameter count is not the model's (shared blocks count once there)."""
+    if not cfg.loop_on():
+        return cfg
+    kinds = cfg.effective_kinds()
+    return dataclasses.replace(cfg, n_layers=len(kinds), layer_pattern="".join(kinds), loop_start=0, loop_end=0,
+                               loop_count=1)
 
 
 def param_breakdown(cfg: ModelConfig) -> dict[str, int]:
@@ -37,13 +48,20 @@ def param_breakdown(cfg: ModelConfig) -> dict[str, int]:
     emb = V * d
     head = 0 if cfg.tie_embeddings else V * d
     total = attn + gdn + mlp + norms + emb + head
-    return {"attention": attn, "gated_deltanet": gdn, "mlp": mlp, "norms": norms, "embedding": emb,
-            "lm_head_untied": head, "total": total, "non_embedding": total - emb - head}
+    out = {"attention": attn, "gated_deltanet": gdn, "mlp": mlp, "norms": norms, "embedding": emb,
+           "lm_head_untied": head, "total": total, "non_embedding": total - emb - head}
+    if cfg.loop_on() and cfg.loop_inject:  # the re-injection gates (one d-vector per pass after the first)
+        out["loop_gate"] = d * (cfg.loop_count - 1)
+        out["total"] += out["loop_gate"]
+        out["non_embedding"] += out["loop_gate"]
+    return out
 
 
 def flops_per_token(cfg: ModelConfig, seq_len: int) -> dict[str, float]:
     """Training FLOPs per token (forward + backward = 3x forward), counting the LM head matmul.
-    Attention scores use the causal full-window convention (6*T*d_attn per layer); document masking only lowers it."""
+    Attention scores use the causal full-window convention (6*T*d_attn per layer); document masking only lowers it.
+    A looped block counts once per pass (executed_config)."""
+    cfg = executed_config(cfg)
     pb = param_breakdown(cfg)
     matmul = pb["attention"] + pb["gated_deltanet"] + pb["mlp"] + cfg.vocab_size * cfg.d_model
     kinds = cfg.layer_kinds()

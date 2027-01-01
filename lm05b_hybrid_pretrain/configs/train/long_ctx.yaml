@@ -1,5 +1,7 @@
 # Optional stage 3: extend context 4K -> 32K on long documents after the anneal (or on the averaged checkpoint).
 # Launch with a larger RoPE base, e.g.  --model_set rope_theta=10000000 max_seq_len=32768
+# The RoPE change differs from the source checkpoint's config, so train.py's start-up check stops the launch unless
+# it also has --set allow_config_change=true (record that decision); keep the decay patch and z-loss (decisions 12-27).
 # and a data config whose sources are long documents (books, repository-level code, long wiki/papers).
 run_name: main_hybrid_long32k
 out_dir: /root/autodl-tmp/runs

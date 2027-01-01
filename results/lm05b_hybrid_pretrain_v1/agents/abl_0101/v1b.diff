@@ -1,0 +1,88 @@
+--- verify_off_0101.py
++++ verify_off_0101b.py
+@@ -1,6 +1,9 @@
+ #!/usr/bin/env python3
+ """Check the 2027-01-01 loop option of lm05b (config.py, model/model.py, tools/flops.py) before any GPU time.
+ 
++v1b (16:45): the subprocesses save sha256 digests of every tensor instead of the tensors (v1 wrote 4 GB per side for
++the 24-layer configs and the disk write failed); equal digests (dtype, shape, raw bytes) = bitwise-equal tensors.
++
+ Part A, the option off, bit for bit. For each config below, two fresh subprocesses, one importing lm05b from --orig and
+ one from --mod, each with torch.manual_seed(0) and one CPU thread: build LM on the CPU (attn_backend sdpa, gdn_backend
+ torch, fp32), run one forward with targets on a fixed batch (token ids from seed 1, separators at positions 0 and
+@@ -60,22 +63,27 @@
+ ids[:, T // 2 + 3] = cfg.sep_token_id
+ tgt = torch.roll(ids, -1, dims=1)
+ tgt[:, -1] = -1
+-init = {n: p.detach().clone() for n, p in model.named_parameters()}
++import hashlib
++def digest(t):
++    t = t.detach().cpu().contiguous()
++    return [str(t.dtype), list(t.shape), hashlib.sha256(t.view(-1).view(torch.uint8).numpy().tobytes()).hexdigest()]
++init = {n: digest(p) for n, p in model.named_parameters()}
+ model.eval()
+ with torch.no_grad():
+-    logits = model(ids)
++    logits = digest(model(ids))
+ model.train()
+ res = model(ids, tgt)
+ loss = res["ce_sum"] / res["n_tokens"]
+ loss.backward()
+-grads = {n: p.grad.detach().clone() for n, p in model.named_parameters() if p.grad is not None}
++grads = {n: digest(p.grad) for n, p in model.named_parameters() if p.grad is not None}
+ specs = {n: [s.opt, s.group, s.wd, s.blocks] for n, s in param_specs(model).items()}
+ meta = {"names": [n for n, _ in model.named_parameters()], "specs": specs, "breakdown": param_breakdown(cfg),
+         "flops": flops_per_token(cfg, 4096), "cfg": to_dict(cfg), "hf": list(cfg.hf_compatible()),
+         "torch": torch.__version__, "file": mm.__file__,
+         "sums": {k: float(v) for k, v in res.items()}}
+-torch.save({"init": init, "logits": logits, "ce": res["ce_sum"].detach(), "lse": res["lse_sum"].detach(),
+-            "grads": grads, "meta": meta}, out)
++with open(out, "w") as f:
++    json.dump({"init": init, "logits": logits, "ce": digest(res["ce_sum"]), "lse": digest(res["lse_sum"]),
++               "grads": grads, "meta": meta}, f)
+ print("ok", out)
+ '''
+ 
+@@ -107,12 +115,12 @@
+ 
+ 
+ def tensors_equal(a: dict, b: dict) -> tuple[bool, list]:
+-    import torch
++    """a and b map names to [dtype, shape, sha256 of the raw bytes]: equal digests = bitwise-equal tensors."""
+     bad = []
+     if list(a) != list(b):
+         return False, ["key lists differ"]
+     for k in a:
+-        if a[k].dtype != b[k].dtype or a[k].shape != b[k].shape or not torch.equal(a[k], b[k]):
++        if a[k] != b[k]:
+             bad.append(k)
+     return not bad, bad[:10]
+ 
+@@ -140,21 +148,21 @@
+         print(("PASS " if ok else "FAIL ") + name + ("" if detail is None else f"  {detail}"), flush=True)
+ 
+     t0 = time.time()
+-    tmp = tempfile.mkdtemp(prefix="verify_off_0101_")
++    tmp = tempfile.mkdtemp(prefix="verify_off_0101b_")
+     # ---------------------------------------------------------------- Part A
+     for name, cfg_rel, ov, T in OFF_CONFIGS:
+         if a.skip_main and name.startswith("main"):
+             continue
+         outs = {}
+         for side, root in (("orig", a.orig), ("mod", a.mod)):
+-            outs[side] = os.path.join(tmp, f"{name}_{side}.pt")
++            outs[side] = os.path.join(tmp, f"{name}_{side}.json")
+             run_child(root, cfg_rel, ov, T, outs[side])
+-        A = torch.load(outs["orig"], weights_only=False)
+-        B = torch.load(outs["mod"], weights_only=False)
++        A = json.load(open(outs["orig"]))
++        B = json.load(open(outs["mod"]))
+         ok_i, bad_i = tensors_equal(A["init"], B["init"])
+         ok_g, bad_g = tensors_equal(A["grads"], B["grads"])
+-        ok_l = torch.equal(A["logits"], B["logits"])
+-        ok_s = torch.equal(A["ce"], B["ce"]) and torch.equal(A["lse"], B["lse"])
++        ok_l = A["logits"] == B["logits"]
++        ok_s = A["ce"] == B["ce"] and A["lse"] == B["lse"]
+         ma, mb = A["meta"], B["meta"]
+         cfg_a, cfg_b = dict(ma["cfg"]), dict(mb["cfg"])
+         new_keys = sorted(set(cfg_b) - set(cfg_a))

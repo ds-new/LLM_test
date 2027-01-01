@@ -1,0 +1,95 @@
+--- gen_0101.py
++++ gen_0101.py
+@@ -17,17 +17,19 @@
+   card        the model card's snippet as written, on a CPU copy (PyTorch reference GDN path): 光合作用是, EOS first,
+               max_new_tokens 64, do_sample=False, use_cache=False, decoded as out[0][1:]; its shared prefix with the
+               GPU greedy continuation is reported (the card uses 64 new tokens, the rest of the test 100)
+-Answer check (registered with the prompts; a description, not a score): for a numeric answer, the first number in
+-the greedy continuation must equal it (digit boundaries, so 14 does not match 140); for a word, it must occur as a
+-whole word (any case) in the first 100 characters. The first number found is recorded. `rep4` is the share of the
++Answer check (registered with the prompts; a description, not a score), on the first 100 characters of the greedy
++continuation: a numeric answer counts if some whole number there equals it (so 14 does not match 140 or 3.14, a
++following full stop is allowed, and a worked answer counts); a word counts if it occurs as a whole word, any case.
++The first and the last number of that window are recorded beside it. `rep4` is the share of the
+ greedy continuation's token 4-grams that repeat an earlier 4-gram of it (degeneration). Writes --out (JSON) and --md
+ once each ('x'); among project files nothing else (transformers keeps its usual module and kernel caches under
+ HF_HOME and TMPDIR). Exit 0 when every generation ran, 1 otherwise, 2 refused.
+     cd /root/autodl-tmp/lm05b_agents/abl_0101 && nice -n 19 bash ../cloze_0900/env_0900.sh 1 \
+         /root/autodl-tmp/envs/lm05b_eval/bin/python -I gen_0101.py --export /root/autodl-tmp/exports/lm05b_28612 \
+         --ref /root/autodl-tmp/models/pythia-410m/main --out records/gen_0101.json --md records/gen_0101.md
+-v2 (17:00, before any use) after rt_check_0101 part 2: G-I2 (answer check), the card snippet on the CPU (G-I3), the
+-Pythia path and the notes on caches, Chinese rows and 64 against 100 tokens.
++v2 (16:49, before any use) after rt_check_0101 part 2: G-I2 (answer check), the card snippet on the CPU (G-I3), the
++Pythia path and the notes on caches, Chinese rows and 64 against 100 tokens. v3 (17:03, before any use) after the
++re-check R-I1: the v2 number pattern missed a number before a full stop, and first-number-only failed worked answers.
+ """
+ from __future__ import annotations
+ 
+@@ -113,16 +115,18 @@
+     return rep / len(grams)
+ 
+ 
+-NUM = re.compile(r'(?<![\d.])-?\d+(?:\.\d+)?(?![\d.])')
++NUM = re.compile(r'(?<!\d)(?<!\d\.)-?\d+(?:\.\d+)?(?!\d|\.\d)')
+ 
+ 
+ def check_answer(text, expect):
+-    """(ok, first number found): numeric answers against the first number, words as whole words in 100 chars."""
+-    first = NUM.search(text)
+-    first_num = first.group(0) if first else None
++    """(ok, first number, last number) on the first 100 characters: a numeric answer counts if some whole number
++    there equals it, a word if it occurs as a whole word (any case)."""
++    win = text[:100]
++    nums = NUM.findall(win)
++    first_num, last_num = (nums[0], nums[-1]) if nums else (None, None)
+     if re.fullmatch(r'-?\d+(?:\.\d+)?', expect):
+-        return (first_num is not None and float(first_num) == float(expect)), first_num
+-    return bool(re.search(r'\b' + re.escape(expect) + r'\b', text[:100], flags=re.IGNORECASE)), first_num
++        return any(float(n) == float(expect) for n in nums), first_num, last_num
++    return bool(re.search(r'\b' + re.escape(expect) + r'\b', win, flags=re.IGNORECASE)), first_num, last_num
+ 
+ 
+ def shared_prefix(a, b):
+@@ -220,8 +224,8 @@
+         if 'ids' in row['greedy']:
+             row['greedy']['rep4'] = round(rep4(row['greedy']['ids']), 3)
+             if expect is not None:
+-                ok, num = check_answer(row['greedy']['text'], expect)
+-                row['answer_ok'], row['first_number'] = ok, num
++                ok, first, last = check_answer(row['greedy']['text'], expect)
++                row['answer_ok'], row['first_number'], row['last_number'] = ok, first, last
+         rows.append(row)
+         print(pid, 'done', flush=True)
+     del model
+@@ -243,8 +247,9 @@
+                     row['reference'] = {'ids': g, 'text': rtok.decode(g), 'seconds': s, 'n_new': len(g),
+                                         'rep4': round(rep4(g), 3)}
+                     if row['expected'] is not None:
+-                        ok, num = check_answer(row['reference']['text'], row['expected'])
+-                        row['reference']['answer_ok'], row['reference']['first_number'] = ok, num
++                        ok, first, last = check_answer(row['reference']['text'], row['expected'])
++                        row['reference']['answer_ok'] = ok
++                        row['reference']['first_number'], row['reference']['last_number'] = first, last
+                 except Exception as ex:
+                     row['reference'] = {'error': repr(ex)[:500]}
+                     failures.append('%s reference: %r' % (row['id'], ex))
+@@ -283,15 +288,16 @@
+     lines = ['# lm05b step 28612: generation test (%s)' % res['finished'], '',
+              'Export %s, %s, floor %s; EOS first; max_new_tokens %d; greedy without cache unless noted.' % (
+                  export, settings['class'], settings['g_floor'], MAX_NEW), '',
+-             '| id | prompt | greedy | answer check (first number) | rep4 | greedy with cache: shared prefix | sample (T 0.7, top-p 0.9) |'
++             '| id | prompt | greedy | answer in the first 100 chars (first, last number) | rep4 | greedy with cache: shared prefix | sample (T 0.7, top-p 0.9) |'
+              + (' Pythia-410M greedy |' if a.ref else ''),
+              '|---|---|---|---|---|---|---|' + ('---|' if a.ref else '')]
+     for r in rows:
+         g, kv, s = r['greedy'], r['greedy_kv'], r['sample']
+         line = '| %s | %s | %s | %s | %s | %s | %s |' % (
+             r['id'], cell(r['prompt'], 80), cell(g.get('text', g.get('error', ''))),
+-            ('–' if r.get('answer_ok') is None else '%s (%s)' % ({True: 'yes', False: 'no'}[r['answer_ok']],
+-                                                                  r.get('first_number'))), g.get('rep4', '–'),
++            ('–' if r.get('answer_ok') is None else '%s (%s, %s)' % ({True: 'yes', False: 'no'}[r['answer_ok']],
++                                                                      r.get('first_number'), r.get('last_number'))),
++            g.get('rep4', '–'),
+             '%s / %s' % (kv.get('shared_prefix_with_greedy', '–'), g.get('n_new', '–')),
+             cell(s.get('text', s.get('error', ''))))
+         if a.ref:

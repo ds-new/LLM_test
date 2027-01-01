@@ -3,6 +3,10 @@
 Block (pre-norm, Qwen3.5 layout; optional Peri-LN output norms):
     x = x + [post_norm](Mixer(input_norm(x)))       Mixer = GatedDeltaNet (G) or GatedAttention (A)
     x = x + [post_norm](MLP(pre_mlp_norm(x)))
+
+With a loop (cfg.loop_count > 1, off by default) the blocks run in cfg.block_order(): blocks loop_start..loop_end-1
+repeat loop_count times with shared weights, and each pass after the first starts with x <- x + loop_gate[k-1] * e
+(e = the hidden state entering the loop; the gates start at zero).
 """
 from __future__ import annotations
 
@@ -131,6 +135,17 @@ class LM(nn.Module):
         self.blocks = nn.ModuleList(Block(cfg, i, k, i == first_attn) for i, k in enumerate(kinds))
         self.final_norm = ZeroCenteredRMSNorm(cfg.d_model, cfg.norm_eps)
         self.lm_head = None if cfg.tie_embeddings else nn.Linear(cfg.d_model, cfg.vocab_size, bias=False)
+        # execution plan: (block index, tag); tag 0 marks the first block of the loop's first pass (e is taken there),
+        # tag k >= 1 the first block of pass k (the gated re-injection), None everything else (all None without a loop)
+        order = cfg.block_order()
+        plan = [(i, None) for i in order]
+        if cfg.loop_on():
+            width = cfg.loop_end - cfg.loop_start
+            for k in range(cfg.loop_count):
+                plan[cfg.loop_start + k * width] = (cfg.loop_start, k)
+        self._plan = plan
+        self.loop_gate = (nn.Parameter(torch.zeros(cfg.loop_count - 1, cfg.d_model))
+                          if cfg.loop_on() and cfg.loop_inject else None)
         self.activation_checkpointing = False
         self._resid_rms: Optional[list] = None
         self.init_weights()
@@ -140,7 +155,9 @@ class LM(nn.Module):
     def init_weights(self):
         cfg = self.cfg
         std = cfg.init_std
-        out_std = {"scaled": std / math.sqrt(2 * cfg.n_layers), "zero": 0.0, "normal": std}[cfg.out_proj_init]
+        # residual branches per token: 2 per executed block (the loop's passes count; equal to n_layers without one)
+        n_exec = len(cfg.block_order())
+        out_std = {"scaled": std / math.sqrt(2 * n_exec), "zero": 0.0, "normal": std}[cfg.out_proj_init]
         nn.init.normal_(self.embed.weight, 0.0, std)
         for blk in self.blocks:
             for mod in blk.modules():
@@ -165,6 +182,8 @@ class LM(nn.Module):
         self.final_norm.weight.zero_()
         if self.lm_head is not None:
             nn.init.normal_(self.lm_head.weight, 0.0, std)
+        if self.loop_gate is not None:
+            self.loop_gate.zero_()
 
     # ------------------------------------------------------------------ forward
     def head_weight(self) -> torch.Tensor:
@@ -181,7 +200,13 @@ class LM(nn.Module):
         set_doc_context(docs)
         x = self.embed(input_ids)
         v_first = None
-        for blk in self.blocks:
+        e = None
+        for i, tag in self._plan:
+            if tag == 0:
+                e = x
+            elif tag is not None and self.loop_gate is not None:
+                x = x + self.loop_gate[tag - 1].to(x.dtype) * e
+            blk = self.blocks[i]
             if self.activation_checkpointing and self.training:
                 x, v_first = checkpoint(blk, x, v_first, docs.pos_in_seg, use_reentrant=False)
             else:
@@ -340,6 +365,8 @@ def param_specs(model: LM, muon_split: str = "head") -> dict[str, ParamSpec]:
     specs["embed.weight"] = ParamSpec("adamw", "embed", False)
     if model.lm_head is not None:
         specs["lm_head.weight"] = ParamSpec("adamw", "head", False)
+    if model.loop_gate is not None:
+        specs["loop_gate"] = ParamSpec("adamw", "scalar", False)
 
     names = {n for n, _ in model.named_parameters()}
     missing = names - set(specs)

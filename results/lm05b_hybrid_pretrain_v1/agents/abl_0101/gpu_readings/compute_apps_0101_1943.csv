@@ -1,0 +1,5 @@
+gpu_bus_id, pid, process_name, used_gpu_memory [MiB]
+00000000:4F:00.0, 7479, /root/autodl-tmp/envs/lm05b/bin/python, 21970 MiB
+index, utilization.gpu [%], memory.used [MiB], memory.total [MiB]
+0, 100 %, 21979 MiB, 81920 MiB
+1, 0 %, 0 MiB, 81920 MiB

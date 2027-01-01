@@ -1,0 +1,123 @@
+"""CPU check of specs_0101.txt before any GPU time (tiny loop ablations of 2027-01-01), as check_abl_1231.py.
+
+For each line, the train and model overrides must apply to configs/train/tiny.yaml and configs/model/tiny_hybrid.yaml
+(apply_overrides refuses unknown keys), the fields that change must be exactly the overridden ones (plus run_name),
+and the model is built on the CPU to count its parameters; the executed layer pattern and FLOPs per token
+(lm05b.tools.flops, which counts a looped block once per pass) are printed beside the base's. Also checks that GPU 0
+has two lines and GPU 1 one, that names are unique, that no run directory exists yet, that the loop option is on in
+l1 and l2 and off in l3, and that the repo's config.py, model.py and flops.py carry the loop option. Prints one JSON
+object per line, then a summary; exit 1 on any problem.
+    cd /root/autodl-tmp/lm05b_agents/abl_0101 && OMP_NUM_THREADS=3 nice -n 19 \
+        /root/autodl-tmp/envs/lm05b/bin/python -I check_abl_0101.py > records/check_abl_0101.json
+"""
+import json
+import os
+import sys
+
+REPO = "/root/autodl-tmp/lm05b"
+RUNS = "/root/autodl-tmp/runs"
+sys.path.insert(0, REPO)  # -I leaves the repo off sys.path; import it from its fixed place
+
+import torch  # noqa: E402
+
+from lm05b.config import (apply_overrides, load_data_config, load_model_config,  # noqa: E402
+                          load_train_config, to_dict)
+from lm05b.model.model import LM  # noqa: E402
+from lm05b.tools.flops import flops_per_token  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+MODEL = os.path.join(REPO, "configs/model/tiny_hybrid.yaml")
+TRAIN = os.path.join(REPO, "configs/train/tiny.yaml")
+DATA = os.path.join(REPO, "configs/data/ablation_mix.yaml")
+WANT_GPU = {"0": 2, "1": 1}
+LOOPED = {"l2_mid4x2": True, "l1_loop4x2": True, "l3_dense12": False}
+
+
+def changed(a: dict, b: dict) -> dict:
+    return {k: [a.get(k), b.get(k)] for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)}
+
+
+def describe(mcfg) -> dict:
+    torch.manual_seed(0)
+    model = LM(mcfg)
+    out = {"params": model.num_params(), "params_non_emb": model.num_params(exclude_embeddings=True),
+           "blocks": len(model.blocks), "executed": "".join(mcfg.effective_kinds()),
+           "order": mcfg.block_order(), "loop_gate": None if model.loop_gate is None else list(model.loop_gate.shape),
+           "flops_per_token": flops_per_token(mcfg, 4096)["total"]}
+    del model
+    return out
+
+
+def main() -> int:
+    torch.set_num_threads(3)
+    base_t = to_dict(load_train_config(TRAIN))
+    base_mcfg = load_model_config(MODEL)
+    base_m = to_dict(base_mcfg)
+    load_data_config(DATA)
+    problems_total = 0
+    for key in ("loop_start", "loop_end", "loop_count", "loop_inject"):
+        if key not in base_m:
+            print(json.dumps({"problem": f"the repo's ModelConfig has no {key}: the loop option is not installed"}))
+            return 1
+    base = describe(base_mcfg)
+    print(json.dumps({"name": "base (tiny_hybrid, not run: the 12-31 seeds are the reference)", **base}))
+    per_gpu = {"0": 0, "1": 0}
+    names = set()
+    rows = []
+    for raw in open(os.path.join(HERE, "specs_0101.txt")):
+        line = raw.rstrip("\n")
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split("|")
+        if len(parts) != 4:
+            print(json.dumps({"bad_line": line}))
+            problems_total += 1
+            continue
+        name, gpu, tset, mset = parts
+        problems = []
+        if name in names:
+            problems.append("duplicate name")
+        names.add(name)
+        if gpu in per_gpu:
+            per_gpu[gpu] += 1
+        else:
+            problems.append("gpu must be 0 or 1")
+        if os.path.exists(os.path.join(RUNS, "t0101_" + name)):
+            problems.append("run directory exists")
+        tov = ["run_name=t0101_" + name] + tset.split()
+        mov = mset.split()
+        try:
+            tcfg = apply_overrides(load_train_config(TRAIN), tov)
+            mcfg = apply_overrides(load_model_config(MODEL), mov)
+        except Exception as e:  # an unknown key or a bad value
+            print(json.dumps({"name": name, "error": repr(e)}))
+            problems_total += 1
+            continue
+        dt = changed(base_t, to_dict(tcfg))
+        dm = changed(base_m, to_dict(mcfg))
+        want_t = {"run_name"} | {kv.split("=", 1)[0] for kv in tset.split()}
+        want_m = {kv.split("=", 1)[0] for kv in mset.split()}
+        if set(dt) != want_t:
+            problems.append(f"train fields changed {sorted(dt)} != overrides {sorted(want_t)}")
+        if set(dm) != want_m:
+            problems.append(f"model fields changed {sorted(dm)} != overrides {sorted(want_m)}")
+        if name in LOOPED and mcfg.loop_on() != LOOPED[name]:
+            problems.append(f"loop_on() is {mcfg.loop_on()}, expected {LOOPED[name]}")
+        d = describe(mcfg)
+        row = {"name": name, "gpu": gpu, "train_changed": dt, "model_changed": dm, **d,
+               "flops_vs_base": d["flops_per_token"] / base["flops_per_token"],
+               "non_emb_vs_base": d["params_non_emb"] - base["params_non_emb"], "problems": problems}
+        rows.append(row)
+        problems_total += len(problems)
+        print(json.dumps(row))
+    if per_gpu != WANT_GPU:
+        problems_total += 1
+        print(json.dumps({"per_gpu": per_gpu, "problem": f"expected {WANT_GPU}"}))
+    summary = {"lines": len(rows), "per_gpu": per_gpu, "problems": problems_total,
+               "torch": torch.__version__, "python": sys.version.split()[0]}
+    print(json.dumps({"summary": summary}))
+    return 1 if problems_total else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

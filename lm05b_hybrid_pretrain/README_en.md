@@ -124,15 +124,27 @@ lm05b/tools/      export_hf.py, avg_ckpt.py, flops.py, bench.py, profile_step.py
                   check_data.py, check_smoke.py, keep_ckpt.py
 lm05b/agents/     watchdog.py (status.json for the agent loop; opt-in idle shutdown)
 agents/           AGENTS.md (the nine-agent charter), decisions.md
-tests/            104 CPU tests + 12 GPU tests (HF Qwen3.5 logit equivalence, doc isolation, resume determinism, fused CE,
-                  text BPB for lm05b and HF models, G1 rule, data gate, smoke check, KEEP retention, ...)
+tests/            126 CPU tests (HF Qwen3.5 logit equivalence, doc isolation, resume determinism, fused CE,
+                  text BPB for lm05b and HF models, G1 rule, data gate, smoke check, KEEP retention, patch v3.1,
+                  looped depth, ...)
                   + 12 GPU tests (fla GDN / KDA vs reference, FA2 / Flex vs SDPA forward and backward, fused CE,
                   fla short conv vs the masked reference, diagnostics under autocast, the 12-head wy_dqkg config)
 ```
 
 Research switches (`value_residual`, `peri_ln`, `xsa`, `mlp_type: relu2`, `attn_gate: headwise`,
-`gdn_decay: channel` for Kimi-style per-channel decay, `gdn_neg_eigval: true` for beta in (0, 2)) are for ablations
-and make a config non-exportable to Qwen3.5; `ModelConfig.hf_compatible()` reports why.
+`gdn_decay: channel` for Kimi-style per-channel decay, `gdn_neg_eigval: true` for beta in (0, 2), and looped depth
+`loop_start` / `loop_end` / `loop_count` / `loop_inject`, added 2027-01-01: blocks loop_start..loop_end-1 run
+loop_count times with shared weights, each later pass starting with a zero-init per-channel gate times the hidden
+state that entered the loop) are for ablations and make a config non-exportable to Qwen3.5;
+`ModelConfig.hf_compatible()` reports why. The 01-01 tiny ablation found looping worse than adding real layers at the same compute (four middle blocks run twice: validation BPB 0.0096 above twelve unique blocks), so the main run does not use it; see results/lm05b_hybrid_pretrain_v1/REPORT.md, section 14.
+
+This tree is the code the final model (step 28612) was trained with, plus the default-off looped-depth option (with
+it off, init, logits, loss and every gradient are bitwise identical to the old code, the 24-layer model included).
+config.py, train.py, data/loader.py, model/gdn.py, scripts/run_train.sh, scripts/launch_stage1.sh,
+configs/train/long_ctx.yaml and two tests are the patch v3.1 versions deployed on 12-28; a800x2_anneal.yaml and
+anneal_ab_* are the anneal and A/B configs. What was uploaded here up to 12-31 was the 12-25 to 12-27 code without
+these changes; the deployed versions and their hashes are recorded in results/lm05b_hybrid_pretrain_v1/agents/
+patch_v31/tree/ and agents/relay_v2/, and the looped-depth change and its checks in agents/abl_0101/.
 
 Optional data: `FINEPHRASE=1e9 bash scripts/prepare_data.sh` streams 1B tokens of HuggingFaceFW/finephrase
 (structured English rephrasings, read from `rollout_results[0].text`) for ablation a14

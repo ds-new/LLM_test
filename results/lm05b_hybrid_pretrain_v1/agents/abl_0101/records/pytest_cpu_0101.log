@@ -1,0 +1,29 @@
+.....s........................................s.........ssssssssss...... [ 52%]
+................................................................         [100%]
+=============================== warnings summary ===============================
+../envs/lm05b/lib/python3.12/site-packages/fla/utils/hardware.py:62
+  /root/autodl-tmp/envs/lm05b/lib/python3.12/site-packages/fla/utils/hardware.py:62: UserWarning: Triton is not supported on current platform, roll back to CPU.
+    _cpu_device_warning()
+
+../envs/lm05b/lib/python3.12/site-packages/fla/utils/hardware.py:164
+  /root/autodl-tmp/envs/lm05b/lib/python3.12/site-packages/fla/utils/hardware.py:164: UserWarning: Triton is not supported on current platform, roll back to CPU.
+    _cpu_device_warning()
+
+tests/test_data.py::test_prepare_roundtrip
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+tests/test_data.py::test_prepare_roundtrip
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+tests/test_loop.py::test_out_proj_init_uses_executed_blocks
+  /root/autodl-tmp/lm05b/tests/test_loop.py:90: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+  Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+    assert abs(float(w.std()) - std) < 0.1 * std
+
+tests/test_train_e2e.py::test_train_loss_decreases_and_branch_anneal
+  /root/miniconda3/lib/python3.12/site-packages/torch/backends/__init__.py:46: UserWarning: Please use the new API settings to control TF32 behavior, such as torch.backends.cudnn.conv.fp32_precision = 'tf32' or torch.backends.cuda.matmul.fp32_precision = 'ieee'. Old settings, e.g, torch.backends.cuda.matmul.allow_tf32 = True, torch.backends.cudnn.allow_tf32 = True, allowTF32CuDNN() and allowTF32CuBLAS() will be deprecated after Pytorch 2.9. Please see https://pytorch.org/docs/main/notes/cuda.html#tensorfloat-32-tf32-on-ampere-and-later-devices (Triggered internally at /pytorch/aten/src/ATen/Context.cpp:80.)
+    self.setter(val)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+124 passed, 12 skipped, 6 warnings in 109.63s (0:01:49)
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute

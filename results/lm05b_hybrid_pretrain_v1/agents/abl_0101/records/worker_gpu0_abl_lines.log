@@ -1,0 +1,6 @@
+[abl] 2027-01-01 16:47:02 worker gpu 0 start; abl_0101.sh 6762926e8c2b9dfc lm05b_env.sh 6f860fc1272557b5 specs_0101.txt 65479810966c530b run_train.sh db5848c6c49c9d23 config.py 7723c7877cd9e18e model.py 039967d280420bd3 flops.py 34fe0b6808953bdb python /root/autodl-tmp/envs/lm05b/bin/python
+[abl] 2027-01-01 16:47:02 start t0101_l2_mid4x2 on GPU 0 (free 9688637440 B): --set run_name=t0101_l2_mid4x2 --model_set loop_start=2 loop_end=6 loop_count=2
+[abl] 2027-01-01 18:39:01 end t0101_l2_mid4x2 rc=0
+[abl] 2027-01-01 18:39:03 start t0101_l1_loop4x2 on GPU 0 (free 8723456000 B): --set run_name=t0101_l1_loop4x2 --model_set n_layers=4 loop_end=4 loop_count=2
+[abl] 2027-01-01 20:01:31 end t0101_l1_loop4x2 rc=0
+[abl] 2027-01-01 20:01:33 worker gpu 0 done

@@ -11,7 +11,7 @@ import json
 import os
 import queue
 import threading
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Optional
 
 import numpy as np
@@ -67,6 +67,7 @@ class Batch:
     inputs: list[torch.Tensor]   # grad_accum tensors [micro_bsz, T]
     targets: list[torch.Tensor]
     state_after: dict
+    sources: list[torch.Tensor] = field(default_factory=list)  # v3.1: per micro-batch, the source index of every row
 
 
 class MixtureLoader:
@@ -132,7 +133,8 @@ class MixtureLoader:
             t = t.pin_memory()
         xs = [t[i * self.micro:(i + 1) * self.micro, :-1] for i in range(self.accum)]
         ys = [t[i * self.micro:(i + 1) * self.micro, 1:] for i in range(self.accum)]
-        return Batch(xs, ys, new_state)
+        ss = torch.from_numpy(np.ascontiguousarray(my_slots, dtype=np.int64))
+        return Batch(xs, ys, new_state, [ss[i * self.micro:(i + 1) * self.micro] for i in range(self.accum)])
 
     def _worker(self, state: dict):
         while not self._stop.is_set():

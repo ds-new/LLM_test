@@ -300,5 +300,11 @@ class GatedDeltaNet(nn.Module):
         if self._diag is not None:
             self._diag["decay_mean"] = g.exp().mean().item()
             self._diag["beta_mean"] = beta.float().mean().item()
+            if self.layer_idx == 0 and g.dim() == 3:  # v3.1: per head of layer 0, the share of positions at the floor and
+                b5 = (g < -5.0).float().mean(dim=(0, 1)).tolist()  # with g < -5 (diagnostics pass only, eager)
+                fl = ((g <= -self.g_floor + 1e-4).float().mean(dim=(0, 1)).tolist() if self.g_floor > 0 else [0.0] * len(b5))
+                for h, (x1, x2) in enumerate(zip(fl, b5)):
+                    self._diag[f"floor_share_h{h}"] = x1
+                    self._diag[f"below5_share_h{h}"] = x2
         o = self.norm(o.reshape(-1, self.V), z.reshape(-1, self.V)).reshape(B, T, self.value_dim)
         return self.out_proj(o)

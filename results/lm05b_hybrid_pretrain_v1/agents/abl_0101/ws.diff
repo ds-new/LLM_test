@@ -1,0 +1,76 @@
+--- watch_switch_1231.py
++++ watch_switch_0101.py
+@@ -1,19 +1,21 @@
+-"""Copy the learned switch parameters of the 12-31 tiny ablations from their checkpoints (red-team rt_check_1110 I3).
++"""Copy the learned loop re-injection gates of the 2027-01-01 loop ablations from their checkpoints (as
++watch_switch_1231.py, whose only changes are listed here).
+ 
+-The training code logs none of them and abl_1231.sh removes a run's ckpt/ when the run succeeds, so this read-only
+-poller copies them from every completed checkpoint while the run is going: value residual's vr_logit (a per-KV-head
+-logit; the mix is sigmoid(vr_logit), 0.5 at init), XSA's xsa_gate (per head, zero at init) and the Peri-LN gains
+-(post_mixer_norm and post_mlp_norm weights w of the zero-centred RMSNorm, gain 1 + w).
++The training code logs no loop_gate and abl_0101.sh removes a run's ckpt/ when the run succeeds, so this read-only
++poller copies loop_gate (shape [loop_count - 1, d_model]: the per-channel gate g_k of pass k + 1, zero at init) from
++every completed checkpoint of t0101_l2_mid4x2 and t0101_l1_loop4x2 while the runs go, with a per-pass summary.
+ 
+ CPU only (CUDA_VISIBLE_DEVICES is set empty before torch is imported), one torch thread. It reads
+ runs/<run>/ckpt/step_*/ only when the step folder has its DONE marker (written after the atomic rename), loads model.pt
+-with weights_only=True, and writes one JSON per checkpoint to lm05b_agents/abl_1231/records/switch_<run>_step<NNNNNNNN>.json
++with weights_only=True, and writes one JSON per checkpoint to lm05b_agents/abl_0101/records/gate_<run>_step<NNNNNNNN>.json
+ (through a .tmp file and a rename; an existing file is never overwritten). A checkpoint deleted while it is read is
+ logged as missed. It writes nothing else and stops when every watched run has its DONE file, or at the deadline.
+-    cd /root/autodl-tmp/lm05b_agents/abl_1231 && CUDA_VISIBLE_DEVICES= nohup setsid nice -n 19 \
+-        /root/autodl-tmp/envs/lm05b/bin/python -I watch_switch_1231.py > records/watch_switch_1231.log 2>&1 < /dev/null &
+-Options: --once (one pass, then exit), --runs a,b (run names; default the three below), --runs-dir, --out-dir and
+---deadline (local time, default 2026-12-31 18:30) for tests.
++    cd /root/autodl-tmp/lm05b_agents/abl_0101 && CUDA_VISIBLE_DEVICES= nohup setsid nice -n 19 \
++        /root/autodl-tmp/envs/lm05b/bin/python -I watch_switch_0101.py > records/watch_switch_0101.log 2>&1 < /dev/null &
++Options: --once (one pass, then exit), --runs a,b (run names; default the two below), --runs-dir, --out-dir and
++--deadline (local time, default 2027-01-01 23:30) for tests.
++Changes from watch_switch_1231.py (f99c7eef253fa02c): the runs, the suffix (loop_gate only), the output prefix gate_, the
++per-pass summary and the deadline.
+ """
+ import argparse
+ import datetime as dt
+@@ -30,8 +32,8 @@
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ RUNS_DIR = "/root/autodl-tmp/runs"
+ OUT_DIR = os.path.join(HERE, "records")
+-RUNS = ["t1231_a4_value_residual", "t1231_a5_peri_ln", "t1231_a6_xsa"]
+-SUFFIXES = ("vr_logit", "xsa_gate", "post_mixer_norm.weight", "post_mlp_norm.weight")
++RUNS = ["t0101_l2_mid4x2", "t0101_l1_loop4x2"]
++SUFFIXES = ("loop_gate",)
+ POLL_S = 10
+ 
+ 
+@@ -59,10 +61,8 @@
+             continue
+         x = t.detach().float()
+         row = {"shape": list(x.shape), "values": [round(v, 7) for v in x.flatten().tolist()], "summary": summary(x)}
+-        if key.endswith("vr_logit"):
+-            row["sigmoid"] = [round(v, 7) for v in torch.sigmoid(x).flatten().tolist()]
+-        if key.endswith("norm.weight"):
+-            row["gain_summary"] = summary(1.0 + x)
++        if key.endswith("loop_gate") and x.dim() == 2:
++            row["per_pass"] = [summary(x[k]) for k in range(x.shape[0])]
+         out[key] = row
+     meta = {}
+     try:
+@@ -92,7 +92,7 @@
+                 continue
+             if not os.path.exists(os.path.join(step_dir, "DONE")):
+                 continue
+-            out = os.path.join(out_dir, f"switch_{run}_{base.replace('step_', 'step')}.json")
++            out = os.path.join(out_dir, f"gate_{run}_{base.replace('step_', 'step')}.json")
+             if os.path.exists(out):
+                 seen.add((run, base))
+                 continue
+@@ -118,7 +118,7 @@
+     ap.add_argument("--runs", default=",".join(RUNS))
+     ap.add_argument("--runs-dir", default=RUNS_DIR)
+     ap.add_argument("--out-dir", default=OUT_DIR)
+-    ap.add_argument("--deadline", default="2026-12-31 18:30")
++    ap.add_argument("--deadline", default="2027-01-01 23:30")
+     a = ap.parse_args()
+     torch.set_num_threads(1)
+     runs = [r for r in a.runs.split(",") if r]

@@ -1,0 +1,10 @@
+[pack] 2027-01-01 20:05:37 2302 record files, 116 sample files; 1 left out by the scan
+93782 MANIFEST.txt
+189 SHA256SUMS
+88261 files_records.txt
+15065 files_samples.txt
+146340841 lm05b_eval_samples_0101.tar.gz
+28551846 lm05b_records_0101.tar.gz
+43 scan.txt
+88a8c45f629a4283dd4515883bd77e6ec72827b3c8c9e75488784ed21b3903db  lm05b_records_0101.tar.gz
+81c2ff84dde91177a61a22ff0aff95704b716447975b0053de74aa70f82119e6  lm05b_eval_samples_0101.tar.gz

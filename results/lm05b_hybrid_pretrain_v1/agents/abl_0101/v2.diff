@@ -1,0 +1,125 @@
+--- abl_0101.sh
++++ abl_0101.sh
+@@ -3,15 +3,18 @@
+ # twice (12 executed layers), l3 is the 12-block model with the same FLOPs, l1 runs 4 blocks twice (the base's FLOPs,
+ # half its non-embedding parameters). The reference is the two 12-31 base seeds (t1231_a0_base_s1/s2), trained with
+ # the same model, train and data configs; the loop option is off there and changes nothing when off
+-# (verify_off_0101.py). Same wrapper as abl_1231.sh (b7c2fa1c51039112) with only these changes: specs_0101.txt, run
+-# names t0101_<name>, the generation test gen_0101 added to the process check, the training venv put first on PATH
+-# here (abl_1231.sh relied on the terminal having it active; after the 01-01 reboot terminal 2 does not), and the
+-# hashes of config.py, model.py, flops.py and the python path logged at the start.
++# (verify_off_0101b.py); l0 is the 4-block model without the loop (l1's parameters, the base's FLOPs halved), in GPU
++# 1's otherwise idle time. Same wrapper as abl_1231.sh (b7c2fa1c51039112) with only these changes: specs_0101.txt,
++# run names t0101_<name>, /root/autodl-tmp/lm05b_env.sh sourced here (the venv with fla, and the Triton and inductor
++# caches on the data disk; abl_1231.sh relied on the terminal having it sourced, and after the 01-01 reboot terminal 2
++# has not), a free-space check on the system disk as well, and the hashes of lm05b_env.sh, config.py, model.py and
++# flops.py and the python path logged at the start. v2 (16:55, before any use) after rt_check_0101 part 1 B2 and I1.
+ #   cd /root/autodl-tmp/lm05b_agents/abl_0101
+ #   nohup setsid bash abl_0101.sh 0 > records/worker_gpu0.log 2>&1 < /dev/null &
++#   (start the GPU 1 worker about 60 s later, as scripts/ablations_parallel.sh staggers its workers)
+ # Before each run it refuses (exit 2) unless: the run directory does not exist; the GPU has no compute app and at
+-# most 2048 MiB in use (each reading is saved under records/); no lm-eval, cloze-runner, export, export-verify or
+-# generation-test process is running; at least 4 GiB are free on the data disk. A run that fails is logged and the
++# most 2048 MiB in use (each reading is saved under records/); no lm-eval, cloze-runner, export or export-verify
++# process is running; at least 4 GiB are free on the data disk and 1 GiB on the system disk. A run that fails is logged and the
+ # worker goes on to its next line; rc 3 (stopped by a signal) or 4 (config refused) stops the worker. On success it
+ # writes DONE and removes the run's ckpt/ (as scripts/ablations.sh does without KEEP_ABL_CKPT). AUTO_SHUTDOWN is
+ # forced to 0. ABL_DRY=1 only prints the command line of each run for this GPU (a parse check); it creates records/
+@@ -29,13 +32,15 @@
+ TRAIN=configs/train/tiny.yaml
+ DATA=configs/data/ablation_mix.yaml
+ MIN_FREE=$((4 * 1024 * 1024 * 1024))
+-VENV=/root/autodl-tmp/envs/lm05b
+-export VIRTUAL_ENV=$VENV PATH=$VENV/bin:$PATH   # the 12-31 workers ran with this venv active (GDN backend fla)
++MIN_FREE_ROOT=$((1024 * 1024 * 1024))
++ENVSH=/root/autodl-tmp/lm05b_env.sh
++# shellcheck disable=SC1090
++source "$ENVSH"   # the 12-31 workers ran with it sourced: venv (fla), caches on the data disk
+ ts() { date '+%F %T'; }
+ if ! python -c 'import fla' 2> /dev/null; then
+   echo "[abl] $(ts) refuse: $(command -v python) cannot import fla"; exit 2
+ fi
+-echo "[abl] $(ts) worker gpu $GPU start; abl_0101.sh $(sha256sum "$0" | cut -c1-16)" \
++echo "[abl] $(ts) worker gpu $GPU start; abl_0101.sh $(sha256sum "$0" | cut -c1-16) lm05b_env.sh $(sha256sum "$ENVSH" | cut -c1-16)" \
+      "specs_0101.txt $(sha256sum "$SPECS" | cut -c1-16) run_train.sh $(sha256sum "$REPO/scripts/run_train.sh" | cut -c1-16)" \
+      "config.py $(sha256sum "$REPO/lm05b/config.py" | cut -c1-16) model.py $(sha256sum "$REPO/lm05b/model/model.py" | cut -c1-16)" \
+      "flops.py $(sha256sum "$REPO/lm05b/tools/flops.py" | cut -c1-16) python $(command -v python)"
+@@ -61,13 +66,17 @@
+   if [ "$(grep -c . "$apps")" -ne 2 ] || ! [ "${used:-x}" -le 2048 ] 2>/dev/null; then
+     echo "[abl] $(ts) refuse $run: GPU $GPU not idle (see $apps)"; exit 2
+   fi
+-  if pgrep -f 'lm_eva[l]|run_cloze_090[0]|verify_export_090[0]|export_floor_090[0]|eval_mode[l]|gen_010[1]' > /dev/null; then
+-    echo "[abl] $(ts) refuse $run: an evaluation, export or generation process is running"; exit 2
++  if pgrep -f 'lm_eva[l]|run_cloze_090[0]|verify_export_090[0]|export_floor_090[0]|eval_mode[l]' > /dev/null; then
++    echo "[abl] $(ts) refuse $run: an evaluation or export process is running"; exit 2
+   fi
+   free=$(df -B1 --output=avail /root/autodl-tmp | tail -1 | tr -d ' ')
+   if ! [ "${free:-0}" -ge "$MIN_FREE" ] 2>/dev/null; then
+     echo "[abl] $(ts) refuse $run: free ${free:-unknown} B < $MIN_FREE B"; exit 2
+   fi
++  free_root=$(df -B1 --output=avail / | tail -1 | tr -d ' ')
++  if ! [ "${free_root:-0}" -ge "$MIN_FREE_ROOT" ] 2>/dev/null; then
++    echo "[abl] $(ts) refuse $run: system disk free ${free_root:-unknown} B < $MIN_FREE_ROOT B"; exit 2
++  fi
+   echo "[abl] $(ts) start $run on GPU $GPU (free $free B): ${args[*]}"
+   ( cd "$REPO" && CUDA_VISIBLE_DEVICES=$GPU NGPU=1 AUTO_SHUTDOWN=0 \
+       bash scripts/run_train.sh "$MODEL" "$TRAIN" "$DATA" "${args[@]}" ) < /dev/null
+--- check_abl_0101.py
++++ check_abl_0101.py
+@@ -4,8 +4,9 @@
+ (apply_overrides refuses unknown keys), the fields that change must be exactly the overridden ones (plus run_name),
+ and the model is built on the CPU to count its parameters; the executed layer pattern and FLOPs per token
+ (lm05b.tools.flops, which counts a looped block once per pass) are printed beside the base's. Also checks that GPU 0
+-has two lines and GPU 1 one, that names are unique, that no run directory exists yet, that the loop option is on in
+-l1 and l2 and off in l3, and that the repo's config.py, model.py and flops.py carry the loop option. Prints one JSON
++and GPU 1 have two lines each, that names are unique, that no run directory exists yet, that the loop option is on
++in l1 and l2 and off in l3 and l0, and that the repo's config.py, model.py and flops.py have the verified hashes
++(v2 16:55, after rt_check_0101 part 1: pinned hashes, l0 added). Prints one JSON
+ object per line, then a summary; exit 1 on any problem.
+     cd /root/autodl-tmp/lm05b_agents/abl_0101 && OMP_NUM_THREADS=3 nice -n 19 \
+         /root/autodl-tmp/envs/lm05b/bin/python -I check_abl_0101.py > records/check_abl_0101.json
+@@ -29,8 +30,11 @@
+ MODEL = os.path.join(REPO, "configs/model/tiny_hybrid.yaml")
+ TRAIN = os.path.join(REPO, "configs/train/tiny.yaml")
+ DATA = os.path.join(REPO, "configs/data/ablation_mix.yaml")
+-WANT_GPU = {"0": 2, "1": 1}
+-LOOPED = {"l2_mid4x2": True, "l1_loop4x2": True, "l3_dense12": False}
++WANT_GPU = {"0": 2, "1": 2}
++LOOPED = {"l2_mid4x2": True, "l1_loop4x2": True, "l3_dense12": False, "l0_dense4": False}
++# the loop option as verified (verify_off_0101b.py) and installed in the repo
++PINNED = {"lm05b/config.py": "7723c7877cd9e18e", "lm05b/model/model.py": "039967d280420bd3",
++          "lm05b/tools/flops.py": "34fe0b6808953bdb"}
+ 
+ 
+ def changed(a: dict, b: dict) -> dict:
+@@ -48,8 +52,19 @@
+     return out
+ 
+ 
++def sha16(path: str) -> str:
++    import hashlib
++    with open(path, "rb") as f:
++        return hashlib.sha256(f.read()).hexdigest()[:16]
++
++
+ def main() -> int:
+     torch.set_num_threads(3)
++    got = {p: sha16(os.path.join(REPO, p)) for p in PINNED}
++    print(json.dumps({"pinned": PINNED, "repo": got}))
++    if got != PINNED:
++        print(json.dumps({"problem": "the repo's loop files differ from the verified ones"}))
++        return 1
+     base_t = to_dict(load_train_config(TRAIN))
+     base_mcfg = load_model_config(MODEL)
+     base_m = to_dict(base_mcfg)
+--- specs_0101.txt
++++ specs_0101.txt
+@@ -4,6 +4,8 @@
+ # l2: blocks 2-5 (G A G G) run twice, executed pattern GGGA x 3 (12 layers) from the base's 8 blocks
+ # l3: 12 unique blocks GGGA x 3, the same FLOPs as l2
+ # l1: 4 unique blocks GGGA run twice, the base's FLOPs with half its non-embedding parameters
++# l0: 4 unique blocks GGGA without the loop, l1's parameters (v2 16:55, rt_check_0101 part 1: GPU 1's idle slot)
+ l2_mid4x2|0||loop_start=2 loop_end=6 loop_count=2
+ l3_dense12|1||n_layers=12
+ l1_loop4x2|0||n_layers=4 loop_start=0 loop_end=4 loop_count=2
++l0_dense4|1||n_layers=4

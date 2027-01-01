@@ -1,0 +1,351 @@
+{
+ "ok": true,
+ "checks": [
+  {
+   "check": "A tiny_base: init, logits, loss, grads bitwise equal; names, specs, breakdown, flops, config equal",
+   "ok": true,
+   "detail": {
+    "init_bad": [],
+    "grad_bad": [],
+    "logits": true,
+    "loss": true,
+    "meta": true,
+    "new_cfg_keys": [
+     "loop_count",
+     "loop_end",
+     "loop_inject",
+     "loop_start"
+    ],
+    "defaults_ok": true,
+    "loss_sums": {
+     "ce_sum": 5711.65771484375,
+     "z_sum": 0.0,
+     "lse_sum": 5708.271484375,
+     "n_tokens": 510.0
+    },
+    "files": [
+     "/root/autodl-tmp/lm05b/lm05b/model/model.py",
+     "/root/autodl-tmp/lm05b_agents/abl_0101/tree_mod/lm05b/model/model.py"
+    ],
+    "torch": "2.9.0+cu128"
+   }
+  },
+  {
+   "check": "A tiny_value_residual: init, logits, loss, grads bitwise equal; names, specs, breakdown, flops, config equal",
+   "ok": true,
+   "detail": {
+    "init_bad": [],
+    "grad_bad": [],
+    "logits": true,
+    "loss": true,
+    "meta": true,
+    "new_cfg_keys": [
+     "loop_count",
+     "loop_end",
+     "loop_inject",
+     "loop_start"
+    ],
+    "defaults_ok": true,
+    "loss_sums": {
+     "ce_sum": 5712.0361328125,
+     "z_sum": 0.0,
+     "lse_sum": 5708.2451171875,
+     "n_tokens": 510.0
+    },
+    "files": [
+     "/root/autodl-tmp/lm05b/lm05b/model/model.py",
+     "/root/autodl-tmp/lm05b_agents/abl_0101/tree_mod/lm05b/model/model.py"
+    ],
+    "torch": "2.9.0+cu128"
+   }
+  },
+  {
+   "check": "A tiny_peri_ln: init, logits, loss, grads bitwise equal; names, specs, breakdown, flops, config equal",
+   "ok": true,
+   "detail": {
+    "init_bad": [],
+    "grad_bad": [],
+    "logits": true,
+    "loss": true,
+    "meta": true,
+    "new_cfg_keys": [
+     "loop_count",
+     "loop_end",
+     "loop_inject",
+     "loop_start"
+    ],
+    "defaults_ok": true,
+    "loss_sums": {
+     "ce_sum": 5714.48193359375,
+     "z_sum": 0.0,
+     "lse_sum": 5708.291015625,
+     "n_tokens": 510.0
+    },
+    "files": [
+     "/root/autodl-tmp/lm05b/lm05b/model/model.py",
+     "/root/autodl-tmp/lm05b_agents/abl_0101/tree_mod/lm05b/model/model.py"
+    ],
+    "torch": "2.9.0+cu128"
+   }
+  },
+  {
+   "check": "A tiny_xsa: init, logits, loss, grads bitwise equal; names, specs, breakdown, flops, config equal",
+   "ok": true,
+   "detail": {
+    "init_bad": [],
+    "grad_bad": [],
+    "logits": true,
+    "loss": true,
+    "meta": true,
+    "new_cfg_keys": [
+     "loop_count",
+     "loop_end",
+     "loop_inject",
+     "loop_start"
+    ],
+    "defaults_ok": true,
+    "loss_sums": {
+     "ce_sum": 5711.65771484375,
+     "z_sum": 0.0,
+     "lse_sum": 5708.271484375,
+     "n_tokens": 510.0
+    },
+    "files": [
+     "/root/autodl-tmp/lm05b/lm05b/model/model.py",
+     "/root/autodl-tmp/lm05b_agents/abl_0101/tree_mod/lm05b/model/model.py"
+    ],
+    "torch": "2.9.0+cu128"
+   }
+  },
+  {
+   "check": "A tiny_relu2: init, logits, loss, grads bitwise equal; names, specs, breakdown, flops, config equal",
+   "ok": true,
+   "detail": {
+    "init_bad": [],
+    "grad_bad": [],
+    "logits": true,
+    "loss": true,
+    "meta": true,
+    "new_cfg_keys": [
+     "loop_count",
+     "loop_end",
+     "loop_inject",
+     "loop_start"
+    ],
+    "defaults_ok": true,
+    "loss_sums": {
+     "ce_sum": 5713.701171875,
+     "z_sum": 0.0,
+     "lse_sum": 5707.8583984375,
+     "n_tokens": 510.0
+    },
+    "files": [
+     "/root/autodl-tmp/lm05b/lm05b/model/model.py",
+     "/root/autodl-tmp/lm05b_agents/abl_0101/tree_mod/lm05b/model/model.py"
+    ],
+    "torch": "2.9.0+cu128"
+   }
+  },
+  {
+   "check": "A main_hybrid: init, logits, loss, grads bitwise equal; names, specs, breakdown, flops, config equal",
+   "ok": true,
+   "detail": {
+    "init_bad": [],
+    "grad_bad": [],
+    "logits": true,
+    "loss": true,
+    "meta": true,
+    "new_cfg_keys": [
+     "loop_count",
+     "loop_end",
+     "loop_inject",
+     "loop_start"
+    ],
+    "defaults_ok": true,
+    "loss_sums": {
+     "ce_sum": 1433.6441650390625,
+     "z_sum": 0.0,
+     "lse_sum": 1423.222900390625,
+     "n_tokens": 126.0
+    },
+    "files": [
+     "/root/autodl-tmp/lm05b/lm05b/model/model.py",
+     "/root/autodl-tmp/lm05b_agents/abl_0101/tree_mod/lm05b/model/model.py"
+    ],
+    "torch": "2.9.0+cu128"
+   }
+  },
+  {
+   "check": "A main_hybrid_acap: init, logits, loss, grads bitwise equal; names, specs, breakdown, flops, config equal",
+   "ok": true,
+   "detail": {
+    "init_bad": [],
+    "grad_bad": [],
+    "logits": true,
+    "loss": true,
+    "meta": true,
+    "new_cfg_keys": [
+     "loop_count",
+     "loop_end",
+     "loop_inject",
+     "loop_start"
+    ],
+    "defaults_ok": true,
+    "loss_sums": {
+     "ce_sum": 1433.6441650390625,
+     "z_sum": 0.0,
+     "lse_sum": 1423.222900390625,
+     "n_tokens": 126.0
+    },
+    "files": [
+     "/root/autodl-tmp/lm05b/lm05b/model/model.py",
+     "/root/autodl-tmp/lm05b_agents/abl_0101/tree_mod/lm05b/model/model.py"
+    ],
+    "torch": "2.9.0+cu128"
+   }
+  },
+  {
+   "check": "B0 part B imports the modified package",
+   "ok": true,
+   "detail": "/root/autodl-tmp/lm05b_agents/abl_0101/tree_mod/lm05b/model/model.py"
+  },
+  {
+   "check": "B1 L1 execution order [0, 1, 2, 3, 0, 1, 2, 3] kinds GGGAGGGA",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "B1 L2 execution order [0, 1, 2, 3, 4, 5, 2, 3, 4, 5, 6, 7] kinds GGGAGGGAGGGA",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "B1 L3 execution order [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] kinds GGGAGGGAGGGA",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "B1 base order unchanged",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "B2 parameter counts and FLOPs per token",
+   "ok": true,
+   "detail": {
+    "base": {
+     "params": 72485216,
+     "non_emb": 38930784,
+     "flops_per_token": 501705792.0
+    },
+    "L1": {
+     "params": 53020592,
+     "non_emb": 19466160,
+     "flops_per_token": 501705792.0
+    },
+    "L2": {
+     "params": 72485728,
+     "non_emb": 38931296,
+     "flops_per_token": 651895392.0
+    },
+    "L3": {
+     "params": 91950352,
+     "non_emb": 58395920,
+     "flops_per_token": 651895392.0
+    }
+   }
+  },
+  {
+   "check": "B2 FLOPs: L1 equals base",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "B2 FLOPs: L2 equals L3",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "B2 L2 has the base's parameters plus one d-vector gate",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "B3 L1 (no injection) == 8 unlooped blocks with copied weights (logits torch.equal)",
+   "ok": true,
+   "detail": 0.0
+  },
+  {
+   "check": "B4 L2: zero gates give the same logits as no injection (torch.equal); gate zero True, shape (1, 512)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "B4 L1: zero gates give the same logits as no injection (torch.equal); gate zero True, shape (1, 512)",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "B5 L2: loop_gate gradient finite and non-zero",
+   "ok": true,
+   "detail": 0.0006026630289852619
+  },
+  {
+   "check": "B6 L2: param_specs loop_gate -> adamw scalar, no weight decay",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "B6 L2: CombinedOptimizer builds and one step moves loop_gate",
+   "ok": true,
+   "detail": 0.0019999919459223747
+  },
+  {
+   "check": "B5 L1: loop_gate gradient finite and non-zero",
+   "ok": true,
+   "detail": 0.00034201977541670203
+  },
+  {
+   "check": "B6 L1: param_specs loop_gate -> adamw scalar, no weight decay",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "B7 hf_compatible false for L1 and L2, true-or-unchanged for base and L3",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "B7 validate refuses loop_end > n_layers",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "B7 validate refuses loop_start == loop_end",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "B7 validate refuses loop_count 0",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "B7 validate refuses loop set with count 1",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "check": "B8 init scales output projections by the executed block count",
+   "ok": true,
+   "detail": null
+  }
+ ],
+ "orig": "/root/autodl-tmp/lm05b",
+ "mod": "/root/autodl-tmp/lm05b_agents/abl_0101/tree_mod",
+ "seconds": 347.7,
+ "part_b_T": 256,
+ "skip_main": false,
+ "torch": "2.9.0+cu128",
+ "python": "3.12.3"
+}

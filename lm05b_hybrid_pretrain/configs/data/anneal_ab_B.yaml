@@ -1,0 +1,19 @@
+# Anneal mix A/B, arm B "less repeated English" (pre-registered 12-28 14:15, agents/anneal_ab_design_1415.md; decision-sheet
+# item 6 of 12-28 08:41). Same sources as anneal_mix.yaml, but the English slice fineweb_edu_score4 (0.992B tokens) is read
+# at most once over the full 6B-token anneal: 0.30 -> 0.165. The freed 0.135 goes to sources read at most once (zh_hq
+# 0.22 -> 0.24, code_hq 0.20 -> 0.23) and to wiki (0.12 -> 0.205); math_hq stays 0.16 (1.48 passes, as in arm A).
+# FinePhrase is not used: in the G1 ablation it cost English val BPB (+0.0088, decisions 12-26 00:03).
+# Passes the full anneal would read: en_hq 1.00, zh_hq 1.00, code_hq 1.00, math_hq 1.48, wiki 0.59 (+ its stage-1 reads).
+tokenizer: /root/autodl-tmp/tokenizer
+sources:
+  - {name: en_web_edu_hq, path: /root/autodl-tmp/data/tok/fineweb_edu_score4,    weight: 0.165}
+  - {name: zh_web_edu_hq, path: /root/autodl-tmp/data/tok/zh_fineweb_edu_score4, weight: 0.24}
+  - {name: code_hq,       path: /root/autodl-tmp/data/tok/code_anneal,           weight: 0.23}
+  - {name: math_hq,       path: /root/autodl-tmp/data/tok/finemath4,             weight: 0.16}
+  - {name: wiki,          path: /root/autodl-tmp/data/tok/wiki,                  weight: 0.205}
+val:
+  - {name: en_web,  path: /root/autodl-tmp/data/tok/fineweb_edu}
+  - {name: zh_web,  path: /root/autodl-tmp/data/tok/zh_fineweb_edu}
+  - {name: code,    path: /root/autodl-tmp/data/tok/code}
+  - {name: math,    path: /root/autodl-tmp/data/tok/finemath}
+  - {name: wiki,    path: /root/autodl-tmp/data/tok/wiki}

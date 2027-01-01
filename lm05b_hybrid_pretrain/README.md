@@ -14,7 +14,7 @@
 | 学习率调度 | WSD：warmup 1000 步 → 恒定 → 可从任一检查点分叉的 1−sqrt 退火 |
 | 2 × A800 计划 | 阶段 1 用 24B token（恒定学习率），退火 6B token；全局批 1,048,576 token；实测 38% MFU，约 5.2 天，加消融约 5.7 天 |
 | 导出 | 与 Hugging Face `Qwen3_5ForCausalLM` 一一对应（transformers / vLLM / SGLang 可直接加载） |
-| 测试 | CPU 104 项（含与 HF Qwen3.5 的逐 logit 对齐、文档隔离、断点续训确定性、融合交叉熵、评测指标与各道闸门），GPU 12 项（fla 内核、FA2 / Flex 注意力、短卷积对参考实现） |
+| 测试 | CPU 126 项（含与 HF Qwen3.5 的逐 logit 对齐、文档隔离、断点续训确定性、融合交叉熵、评测指标与各道闸门、patch v3.1、循环深度），GPU 12 项（fla 内核、FA2 / Flex 注意力、短卷积对参考实现） |
 
 ![单卡吞吐优化](../results/lm05b_hybrid_pretrain_v1/figures/fig1_single_gpu_throughput.png)
 
@@ -42,7 +42,7 @@
 ```bash
 cd lm05b_hybrid_pretrain
 bash scripts/env_setup.sh && source /root/autodl-tmp/lm05b_env.sh   # 数据盘上的 venv：fla 0.6.2、transformers 5
-python -m pytest -q tests/                                         # CPU 104 项；有 GPU 时再跑 12 项内核测试
+python -m pytest -q tests/                                         # CPU 126 项；有 GPU 时再跑 12 项内核测试
 python -m torch.distributed.run --standalone --nproc_per_node=2 -m lm05b.tools.bench \
     --model configs/model/main_hybrid.yaml --micro_bsz 8 --accum 2  # 两卡吞吐基准（随机 token）
 
@@ -76,8 +76,9 @@ lm_eval --model hf --model_args pretrained=hf_export,dtype=bfloat16 --tasks hell
 - Gated DeltaNet 的序列混合是线性复杂度的门控增量规则，前面接核长 4 的因果短卷积；训练时调用 flash-linear-attention（fla）的 chunk 内核，CPU 上有逐步递推的精确参考实现，测试逐一对拍。
 - 注意力头维 256，输出乘逐元素 sigmoid 门（Qwen3.5 的门控注意力，用于缓解 attention sink 和激活尖峰）；只对每个头 25% 的维度加 RoPE。
 - 文档之间严格隔离：注意力用 varlen（`cu_seqlens`），GDN 和短卷积在文档边界处重置状态，测试确认跨文档没有信息泄漏。
-- 为消融准备的开关（默认关闭）：`value_residual`、`peri_ln`、`xsa`、`mlp_type: relu2`、`attn_gate: headwise`、`gdn_decay: channel`（Kimi 式按通道衰减，KDA）、`gdn_neg_eigval: true`（β ∈ (0, 2)）。打开后不能再导出为 Qwen3.5，`ModelConfig.hf_compatible()` 会说明原因。
+- 为消融准备的开关（默认关闭）：`value_residual`、`peri_ln`、`xsa`、`mlp_type: relu2`、`attn_gate: headwise`、`gdn_decay: channel`（Kimi 式按通道衰减，KDA）、`gdn_neg_eigval: true`（β ∈ (0, 2)）、循环深度 `loop_start` / `loop_end` / `loop_count` / `loop_inject`（2027-01-01 加入：第 loop_start 到 loop_end−1 层共享权重、连续执行 loop_count 遍，第 2 遍起每遍开头按初值为 0 的逐通道门把进入循环时的隐状态加回去）。打开后不能再导出为 Qwen3.5，`ModelConfig.hf_compatible()` 会说明原因。01-01 的 tiny 消融表明同算力下循环比真加层差（中间 4 块跑两遍比 12 个独立块的验证 BPB 高 0.0096），所以主训练不用它，见 results/lm05b_hybrid_pretrain_v1/REPORT.md 第 14 节。
 - 同规模的纯注意力对照：`configs/model/main_dense.yaml`；消融用的小模型：`tiny_*.yaml`、`proxy_*.yaml`。
+- **这份代码就是最终模型（第 28612 步）训练时的版本**，外加 01-01 默认关闭的循环深度选项（关闭时初始化、logits、loss 和全部梯度与原代码逐位相同，24 层主模型也核对过）。其中 config.py、train.py、data/loader.py、model/gdn.py、scripts/run_train.sh、scripts/launch_stage1.sh、configs/train/long_ctx.yaml 和两个测试是 12-28 部署的 patch v3.1 之后的版本（启动时核对模型配置和 z-loss、记录 GDN 衰减参数、按数据源分的训练 loss、第 0 层门控探针、状态文件与退出码 3 / 4、重复的 `--set` 累加），a800x2_anneal.yaml 和 anneal_ab_* 是退火与 A/B 对照用的配置。12-31 及之前上传到这里的是 12-25 至 12-27 的代码，缺这些改动；部署时每个文件的版本和哈希记在 results/lm05b_hybrid_pretrain_v1/agents/patch_v31/tree/ 与 agents/relay_v2/，循环深度的改动和核对在 agents/abl_0101/。实例上 01-01 的 CPU 测试 124 项通过、12 项 GPU 测试在无 GPU 时跳过；其中 test_fetch.py 是实例上较旧的 17 项版本，本目录的版本多 2 项，19 项在容器里全部通过。
 - 12-27 起阶段 1 用 `configs/model/main_hybrid_acap.yaml`：结构和 main_hybrid.yaml 相同，另加 `gdn_a_max: 620`（GDN 衰减率 exp(A_log) 的上限，超过上限的 A_log 不再收到梯度）和 `gdn_g_floor: 20`（每步对数衰减 g 不低于 −20），续训命令同时加 z-loss 1e-4。原因是第 0 层 head 0 的衰减率失控，带出梯度范数尖峰，见 results 报告第 10、12 节；导出到 Hugging Face 格式时 A_log 按上限截断。
 
 ## 优化器与训练方案
@@ -191,7 +192,7 @@ lm05b/agents/     watchdog.py（status.json；可选的空闲关机）
 agents/           AGENTS.md（九智能体章程）、decisions.md（模板）
 configs/          model/（main、proxy、tiny 的 hybrid 与 dense）、train/（a800x2、main、proxy、tiny、长上下文）、data/（配比）
 scripts/          env_setup.sh、setup_autodl.sh、prepare_data.sh、ablations.sh、ablations_parallel.sh、run_train.sh、pack_wandb_offline.sh
-tests/            CPU 104 项 + GPU 12 项
+tests/            CPU 126 项 + GPU 12 项
 docs/             训练方案（PDF 与 Word）、预训练近期进展综述
 ```
 

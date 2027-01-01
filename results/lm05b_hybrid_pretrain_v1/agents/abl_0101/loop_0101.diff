@@ -1,0 +1,186 @@
+--- lm05b/config.py	2027-01-01 16:20:01.765924483 +0800
++++ lm05b/config.py	2027-01-01 16:20:07.581908324 +0800
+@@ -58,6 +58,14 @@
+     # ---- research switches (not HF-exportable)
+     value_residual: bool = False   # mix first attention layer's V into later attention layers
+     xsa: bool = False              # learnable gated exclusive self-attention epilogue
++    # Looped depth (2027-01-01 tiny ablation; off by default): blocks loop_start..loop_end-1 run loop_count times in a
++    # row with shared weights (prelude / loop / coda, as in Saunshi et al. ICLR 2025 and Parcae). With loop_inject,
++    # every pass after the first starts with x <- x + g_k * e, where e is the hidden state entering the loop and g_k a
++    # per-channel gate that starts at zero (so at init the model is a plain weight-shared loop). loop_count=1 = no loop.
++    loop_start: int = 0
++    loop_end: int = 0
++    loop_count: int = 1
++    loop_inject: bool = True
+ 
+     # ---- embeddings
+     tie_embeddings: bool = True
+@@ -84,6 +92,21 @@
+             raise ValueError(f"layer_pattern must use only G/A, got {self.layer_pattern!r}")
+         return [pat[i % len(pat)] for i in range(self.n_layers)]
+ 
++    def loop_on(self) -> bool:
++        return self.loop_count > 1
++
++    def block_order(self) -> list[int]:
++        """Indices of the physical blocks in execution order: the loop block repeated loop_count times."""
++        if not self.loop_on():
++            return list(range(self.n_layers))
++        s, e = self.loop_start, self.loop_end
++        return list(range(s)) + list(range(s, e)) * self.loop_count + list(range(e, self.n_layers))
++
++    def effective_kinds(self) -> list[str]:
++        """Layer kinds in execution order (equal to layer_kinds() without a loop)."""
++        kinds = self.layer_kinds()
++        return [kinds[i] for i in self.block_order()]
++
+     def hf_compatible(self) -> tuple[bool, list[str]]:
+         """Whether the config maps 1:1 onto HF Qwen3_5ForCausalLM (and therefore vLLM / SGLang)."""
+         problems = []
+@@ -105,6 +128,8 @@
+             problems.append("gdn_decay=channel (Kimi Delta Attention) has no Qwen3.5 equivalent")
+         if self.gdn_neg_eigval:
+             problems.append("gdn_neg_eigval (beta in (0, 2)) is not in Qwen3.5")
++        if self.loop_on():
++            problems.append("looped depth (loop_count > 1) is not in Qwen3.5")
+         return (not problems, problems)
+ 
+     def validate(self) -> None:
+@@ -128,6 +153,14 @@
+         if self.peri_ln and self.out_proj_init == "zero":
+             # RMSNorm of an all-zero output has a 1/sqrt(eps) gradient: unstable.
+             raise ValueError("peri_ln with out_proj_init=zero is unstable; use scaled")
++        if not isinstance(self.loop_count, int) or isinstance(self.loop_count, bool) or self.loop_count < 1:
++            raise ValueError(f"loop_count must be an integer >= 1, got {self.loop_count!r}")
++        if self.loop_on():
++            if not (0 <= self.loop_start < self.loop_end <= self.n_layers):
++                raise ValueError(f"loop needs 0 <= loop_start < loop_end <= n_layers, got "
++                                 f"{self.loop_start}, {self.loop_end}, {self.n_layers}")
++        elif self.loop_start or self.loop_end:
++            raise ValueError("loop_start/loop_end are set but loop_count is 1 (no loop)")
+ 
+ 
+ # ----------------------------------------------------------------------------- optimizer / schedule
+--- lm05b/model/model.py	2026-12-25 13:53:02.000000000 +0800
++++ lm05b/model/model.py	2027-01-01 16:02:52.959159160 +0800
+@@ -3,6 +3,10 @@
+ Block (pre-norm, Qwen3.5 layout; optional Peri-LN output norms):
+     x = x + [post_norm](Mixer(input_norm(x)))       Mixer = GatedDeltaNet (G) or GatedAttention (A)
+     x = x + [post_norm](MLP(pre_mlp_norm(x)))
++
++With a loop (cfg.loop_count > 1, off by default) the blocks run in cfg.block_order(): blocks loop_start..loop_end-1
++repeat loop_count times with shared weights, and each pass after the first starts with x <- x + loop_gate[k-1] * e
++(e = the hidden state entering the loop; the gates start at zero).
+ """
+ from __future__ import annotations
+ 
+@@ -131,6 +135,17 @@
+         self.blocks = nn.ModuleList(Block(cfg, i, k, i == first_attn) for i, k in enumerate(kinds))
+         self.final_norm = ZeroCenteredRMSNorm(cfg.d_model, cfg.norm_eps)
+         self.lm_head = None if cfg.tie_embeddings else nn.Linear(cfg.d_model, cfg.vocab_size, bias=False)
++        # execution plan: (block index, tag); tag 0 marks the first block of the loop's first pass (e is taken there),
++        # tag k >= 1 the first block of pass k (the gated re-injection), None everything else (all None without a loop)
++        order = cfg.block_order()
++        plan = [(i, None) for i in order]
++        if cfg.loop_on():
++            width = cfg.loop_end - cfg.loop_start
++            for k in range(cfg.loop_count):
++                plan[cfg.loop_start + k * width] = (cfg.loop_start, k)
++        self._plan = plan
++        self.loop_gate = (nn.Parameter(torch.zeros(cfg.loop_count - 1, cfg.d_model))
++                          if cfg.loop_on() and cfg.loop_inject else None)
+         self.activation_checkpointing = False
+         self._resid_rms: Optional[list] = None
+         self.init_weights()
+@@ -140,7 +155,9 @@
+     def init_weights(self):
+         cfg = self.cfg
+         std = cfg.init_std
+-        out_std = {"scaled": std / math.sqrt(2 * cfg.n_layers), "zero": 0.0, "normal": std}[cfg.out_proj_init]
++        # residual branches per token: 2 per executed block (the loop's passes count; equal to n_layers without one)
++        n_exec = len(cfg.block_order())
++        out_std = {"scaled": std / math.sqrt(2 * n_exec), "zero": 0.0, "normal": std}[cfg.out_proj_init]
+         nn.init.normal_(self.embed.weight, 0.0, std)
+         for blk in self.blocks:
+             for mod in blk.modules():
+@@ -165,6 +182,8 @@
+         self.final_norm.weight.zero_()
+         if self.lm_head is not None:
+             nn.init.normal_(self.lm_head.weight, 0.0, std)
++        if self.loop_gate is not None:
++            self.loop_gate.zero_()
+ 
+     # ------------------------------------------------------------------ forward
+     def head_weight(self) -> torch.Tensor:
+@@ -181,7 +200,13 @@
+         set_doc_context(docs)
+         x = self.embed(input_ids)
+         v_first = None
+-        for blk in self.blocks:
++        e = None
++        for i, tag in self._plan:
++            if tag == 0:
++                e = x
++            elif tag is not None and self.loop_gate is not None:
++                x = x + self.loop_gate[tag - 1].to(x.dtype) * e
++            blk = self.blocks[i]
+             if self.activation_checkpointing and self.training:
+                 x, v_first = checkpoint(blk, x, v_first, docs.pos_in_seg, use_reentrant=False)
+             else:
+@@ -340,6 +365,8 @@
+     specs["embed.weight"] = ParamSpec("adamw", "embed", False)
+     if model.lm_head is not None:
+         specs["lm_head.weight"] = ParamSpec("adamw", "head", False)
++    if model.loop_gate is not None:
++        specs["loop_gate"] = ParamSpec("adamw", "scalar", False)
+ 
+     names = {n for n, _ in model.named_parameters()}
+     missing = names - set(specs)
+--- lm05b/tools/flops.py	2026-12-25 11:34:32.000000000 +0800
++++ lm05b/tools/flops.py	2027-01-01 16:03:16.555160563 +0800
+@@ -5,10 +5,21 @@
+ from __future__ import annotations
+ 
+ import argparse
++import dataclasses
+ 
+ from ..config import ModelConfig, load_model_config
+ 
+ 
++def executed_config(cfg: ModelConfig) -> ModelConfig:
++    """Without a loop, cfg itself. With one, an unlooped config whose layers are the executed ones (the loop's passes
++    written out), for counting FLOPs; its parameter count is not the model's (shared blocks count once there)."""
++    if not cfg.loop_on():
++        return cfg
++    kinds = cfg.effective_kinds()
++    return dataclasses.replace(cfg, n_layers=len(kinds), layer_pattern="".join(kinds), loop_start=0, loop_end=0,
++                               loop_count=1)
++
++
+ def param_breakdown(cfg: ModelConfig) -> dict[str, int]:
+     d, V = cfg.d_model, cfg.vocab_size
+     kinds = cfg.layer_kinds()
+@@ -37,13 +48,20 @@
+     emb = V * d
+     head = 0 if cfg.tie_embeddings else V * d
+     total = attn + gdn + mlp + norms + emb + head
+-    return {"attention": attn, "gated_deltanet": gdn, "mlp": mlp, "norms": norms, "embedding": emb,
+-            "lm_head_untied": head, "total": total, "non_embedding": total - emb - head}
++    out = {"attention": attn, "gated_deltanet": gdn, "mlp": mlp, "norms": norms, "embedding": emb,
++           "lm_head_untied": head, "total": total, "non_embedding": total - emb - head}
++    if cfg.loop_on() and cfg.loop_inject:  # the re-injection gates (one d-vector per pass after the first)
++        out["loop_gate"] = d * (cfg.loop_count - 1)
++        out["total"] += out["loop_gate"]
++        out["non_embedding"] += out["loop_gate"]
++    return out
+ 
+ 
+ def flops_per_token(cfg: ModelConfig, seq_len: int) -> dict[str, float]:
+     """Training FLOPs per token (forward + backward = 3x forward), counting the LM head matmul.
+-    Attention scores use the causal full-window convention (6*T*d_attn per layer); document masking only lowers it."""
++    Attention scores use the causal full-window convention (6*T*d_attn per layer); document masking only lowers it.
++    A looped block counts once per pass (executed_config)."""
++    cfg = executed_config(cfg)
+     pb = param_breakdown(cfg)
+     matmul = pb["attention"] + pb["gated_deltanet"] + pb["mlp"] + cfg.vocab_size * cfg.d_model
+     kinds = cfg.layer_kinds()

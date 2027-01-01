@@ -1,0 +1,6 @@
+[abl] 2027-01-01 16:47:55 worker gpu 1 start; abl_0101.sh 6762926e8c2b9dfc lm05b_env.sh 6f860fc1272557b5 specs_0101.txt 65479810966c530b run_train.sh db5848c6c49c9d23 config.py 7723c7877cd9e18e model.py 039967d280420bd3 flops.py 34fe0b6808953bdb python /root/autodl-tmp/envs/lm05b/bin/python
+[abl] 2027-01-01 16:47:55 start t0101_l3_dense12 on GPU 1 (free 9688576000 B): --set run_name=t0101_l3_dense12 --model_set n_layers=12
+[abl] 2027-01-01 18:42:34 end t0101_l3_dense12 rc=0
+[abl] 2027-01-01 18:42:34 start t0101_l0_dense4 on GPU 1 (free 9577697280 B): --set run_name=t0101_l0_dense4 --model_set n_layers=4
+[abl] 2027-01-01 19:37:51 end t0101_l0_dense4 rc=0
+[abl] 2027-01-01 19:37:51 worker gpu 1 done

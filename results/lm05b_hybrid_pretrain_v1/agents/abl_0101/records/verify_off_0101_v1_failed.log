@@ -1,0 +1,32 @@
+PASS A tiny_base: init, logits, loss, grads bitwise equal; names, specs, breakdown, flops, config equal  {'init_bad': [], 'grad_bad': [], 'logits': True, 'loss': True, 'meta': True, 'new_cfg_keys': ['loop_count', 'loop_end', 'loop_inject', 'loop_start'], 'defaults_ok': True, 'loss_sums': {'ce_sum': 5711.65771484375, 'z_sum': 0.0, 'lse_sum': 5708.271484375, 'n_tokens': 510.0}, 'files': ['/root/autodl-tmp/lm05b/lm05b/model/model.py', '/root/autodl-tmp/lm05b_agents/abl_0101/tree_mod/lm05b/model/model.py'], 'torch': '2.9.0+cu128'}
+PASS A tiny_value_residual: init, logits, loss, grads bitwise equal; names, specs, breakdown, flops, config equal  {'init_bad': [], 'grad_bad': [], 'logits': True, 'loss': True, 'meta': True, 'new_cfg_keys': ['loop_count', 'loop_end', 'loop_inject', 'loop_start'], 'defaults_ok': True, 'loss_sums': {'ce_sum': 5712.0361328125, 'z_sum': 0.0, 'lse_sum': 5708.2451171875, 'n_tokens': 510.0}, 'files': ['/root/autodl-tmp/lm05b/lm05b/model/model.py', '/root/autodl-tmp/lm05b_agents/abl_0101/tree_mod/lm05b/model/model.py'], 'torch': '2.9.0+cu128'}
+PASS A tiny_peri_ln: init, logits, loss, grads bitwise equal; names, specs, breakdown, flops, config equal  {'init_bad': [], 'grad_bad': [], 'logits': True, 'loss': True, 'meta': True, 'new_cfg_keys': ['loop_count', 'loop_end', 'loop_inject', 'loop_start'], 'defaults_ok': True, 'loss_sums': {'ce_sum': 5714.48193359375, 'z_sum': 0.0, 'lse_sum': 5708.291015625, 'n_tokens': 510.0}, 'files': ['/root/autodl-tmp/lm05b/lm05b/model/model.py', '/root/autodl-tmp/lm05b_agents/abl_0101/tree_mod/lm05b/model/model.py'], 'torch': '2.9.0+cu128'}
+PASS A tiny_xsa: init, logits, loss, grads bitwise equal; names, specs, breakdown, flops, config equal  {'init_bad': [], 'grad_bad': [], 'logits': True, 'loss': True, 'meta': True, 'new_cfg_keys': ['loop_count', 'loop_end', 'loop_inject', 'loop_start'], 'defaults_ok': True, 'loss_sums': {'ce_sum': 5711.65771484375, 'z_sum': 0.0, 'lse_sum': 5708.271484375, 'n_tokens': 510.0}, 'files': ['/root/autodl-tmp/lm05b/lm05b/model/model.py', '/root/autodl-tmp/lm05b_agents/abl_0101/tree_mod/lm05b/model/model.py'], 'torch': '2.9.0+cu128'}
+PASS A tiny_relu2: init, logits, loss, grads bitwise equal; names, specs, breakdown, flops, config equal  {'init_bad': [], 'grad_bad': [], 'logits': True, 'loss': True, 'meta': True, 'new_cfg_keys': ['loop_count', 'loop_end', 'loop_inject', 'loop_start'], 'defaults_ok': True, 'loss_sums': {'ce_sum': 5713.701171875, 'z_sum': 0.0, 'lse_sum': 5707.8583984375, 'n_tokens': 510.0}, 'files': ['/root/autodl-tmp/lm05b/lm05b/model/model.py', '/root/autodl-tmp/lm05b_agents/abl_0101/tree_mod/lm05b/model/model.py'], 'torch': '2.9.0+cu128'}
+Traceback (most recent call last):
+  File "/root/autodl-tmp/lm05b_agents/abl_0101/verify_off_0101.py", line 305, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/root/autodl-tmp/lm05b_agents/abl_0101/verify_off_0101.py", line 151, in main
+    run_child(root, cfg_rel, ov, T, outs[side])
+  File "/root/autodl-tmp/lm05b_agents/abl_0101/verify_off_0101.py", line 106, in run_child
+    raise RuntimeError(f"child failed ({root}, {cfg_rel}, {overrides}): {r.stderr[-3000:]}")
+RuntimeError: child failed (/root/autodl-tmp/lm05b, configs/model/main_hybrid.yaml, []): <string>:34: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+Traceback (most recent call last):
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/serialization.py", line 967, in save
+    _save(
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/serialization.py", line 1268, in _save
+    zip_file.write_record(name, storage, num_bytes)
+RuntimeError: [enforce fail at inline_container.cc:858] . PytorchStreamWriter failed writing file data/562: file write failed
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<string>", line 35, in <module>
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/serialization.py", line 966, in save
+    with _open_zipfile_writer(f) as opened_zipfile:
+  File "/root/miniconda3/lib/python3.12/site-packages/torch/serialization.py", line 798, in __exit__
+    self.file_like.write_end_of_file()
+RuntimeError: [enforce fail at inline_container.cc:664] . unexpected pos 4026637760 vs 4026637648
+

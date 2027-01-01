@@ -58,6 +58,14 @@ class ModelConfig:
     # ---- research switches (not HF-exportable)
     value_residual: bool = False   # mix first attention layer's V into later attention layers
     xsa: bool = False              # learnable gated exclusive self-attention epilogue
+    # Looped depth (2027-01-01 tiny ablation; off by default): blocks loop_start..loop_end-1 run loop_count times in a
+    # row with shared weights (prelude / loop / coda, as in Saunshi et al. ICLR 2025 and Parcae). With loop_inject,
+    # every pass after the first starts with x <- x + g_k * e, where e is the hidden state entering the loop and g_k a
+    # per-channel gate that starts at zero (so at init the model is a plain weight-shared loop). loop_count=1 = no loop.
+    loop_start: int = 0
+    loop_end: int = 0
+    loop_count: int = 1
+    loop_inject: bool = True
 
     # ---- embeddings
     tie_embeddings: bool = True
@@ -84,6 +92,21 @@ class ModelConfig:
             raise ValueError(f"layer_pattern must use only G/A, got {self.layer_pattern!r}")
         return [pat[i % len(pat)] for i in range(self.n_layers)]
 
+    def loop_on(self) -> bool:
+        return self.loop_count > 1
+
+    def block_order(self) -> list[int]:
+        """Indices of the physical blocks in execution order: the loop block repeated loop_count times."""
+        if not self.loop_on():
+            return list(range(self.n_layers))
+        s, e = self.loop_start, self.loop_end
+        return list(range(s)) + list(range(s, e)) * self.loop_count + list(range(e, self.n_layers))
+
+    def effective_kinds(self) -> list[str]:
+        """Layer kinds in execution order (equal to layer_kinds() without a loop)."""
+        kinds = self.layer_kinds()
+        return [kinds[i] for i in self.block_order()]
+
     def hf_compatible(self) -> tuple[bool, list[str]]:
         """Whether the config maps 1:1 onto HF Qwen3_5ForCausalLM (and therefore vLLM / SGLang)."""
         problems = []
@@ -105,6 +128,8 @@ class ModelConfig:
             problems.append("gdn_decay=channel (Kimi Delta Attention) has no Qwen3.5 equivalent")
         if self.gdn_neg_eigval:
             problems.append("gdn_neg_eigval (beta in (0, 2)) is not in Qwen3.5")
+        if self.loop_on():
+            problems.append("looped depth (loop_count > 1) is not in Qwen3.5")
         return (not problems, problems)
 
     def validate(self) -> None:
@@ -128,6 +153,14 @@ class ModelConfig:
         if self.peri_ln and self.out_proj_init == "zero":
             # RMSNorm of an all-zero output has a 1/sqrt(eps) gradient: unstable.
             raise ValueError("peri_ln with out_proj_init=zero is unstable; use scaled")
+        if not isinstance(self.loop_count, int) or isinstance(self.loop_count, bool) or self.loop_count < 1:
+            raise ValueError(f"loop_count must be an integer >= 1, got {self.loop_count!r}")
+        if self.loop_on():
+            if not (0 <= self.loop_start < self.loop_end <= self.n_layers):
+                raise ValueError(f"loop needs 0 <= loop_start < loop_end <= n_layers, got "
+                                 f"{self.loop_start}, {self.loop_end}, {self.n_layers}")
+        elif self.loop_start or self.loop_end:
+            raise ValueError("loop_start/loop_end are set but loop_count is 1 (no loop)")
 
 
 # ----------------------------------------------------------------------------- optimizer / schedule
@@ -152,6 +185,9 @@ class OptimConfig:
     adam_beta2: float = 0.95
     adam_eps: float = 1e-8
     adam_wd: float = 0.0             # for AdamW 2D params that are not embeddings (gate/beta projections)
+    qk_gain_wd: float = 0.0          # v3.1: decoupled weight decay on the attention QK-norm gains (zero-centred, so it pulls
+                                     # the gain 1+w toward 1); 0 = off. Decision item 8 (12-28): only from the anneal start,
+                                     # and only if an attention layer meets the adoption line
     lr_mult_embed: float = 1.0
     lr_mult_scalar: float = 1.0
     # clipping
@@ -188,6 +224,7 @@ class TrainConfig:
     optim: OptimConfig = field(default_factory=OptimConfig)
     schedule: ScheduleConfig = field(default_factory=ScheduleConfig)
     z_loss: float = 0.0
+    allow_config_change: bool = False  # resume/branch even if the model config or z-loss differs from the source
     compile: bool = True
     activation_checkpointing: bool = False
     dtype: str = "bfloat16"
@@ -196,6 +233,8 @@ class TrainConfig:
     eval_interval: int = 500
     eval_tokens_per_domain: int = 2_097_152
     diag_interval: int = 500
+    gdn_stats_interval: int = 50     # log raw GDN decay parameters (exp(A_log), softplus(dt_bias)) every N steps; 0 = off
+    source_loss_interval: int = 100  # v3.1: every N steps, the training loss of that step split by data source; 0 = off
     ckpt_interval: int = 1000
     keep_last_ckpts: int = 3
     keep_every_ckpt: int = 10000     # milestone checkpoints kept forever (for WSD branching / averaging)

@@ -1,0 +1,9 @@
+# Tiny loop ablations of 2027-01-01 (looped depth, "transformer loop"), read by abl_0101.sh and check_abl_0101.py.
+# One run per line: name|gpu|train overrides (--set)|model overrides (--model_set). Each GPU runs its lines in file
+# order. Run directories are /root/autodl-tmp/runs/t0101_<name>. Seed 1234 (tiny.yaml's), as the 12-31 variants.
+# l2: blocks 2-5 (G A G G) run twice, executed pattern GGGA x 3 (12 layers) from the base's 8 blocks
+# l3: 12 unique blocks GGGA x 3, the same FLOPs as l2
+# l1: 4 unique blocks GGGA run twice, the base's FLOPs with half its non-embedding parameters
+l2_mid4x2|0||loop_start=2 loop_end=6 loop_count=2
+l3_dense12|1||n_layers=12
+l1_loop4x2|0||n_layers=4 loop_start=0 loop_end=4 loop_count=2

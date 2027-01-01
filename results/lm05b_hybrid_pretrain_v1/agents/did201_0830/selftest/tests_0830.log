@@ -1,0 +1,108 @@
+base: val 4496382 tokens, 2461 documents >= 32, 2309 in range; planted 201 stage-1 copies
+selection: 2309 in-range en val docs, 201 duplicated, 201 clean matched (0s)
+duplicated docs 201 (scored tokens 152350, median 909) | clean docs 201 (scored tokens 152359, median 912) | no overlap: True
+duplicated docs 201 (scored tokens 152350, median 909) | clean docs 201 (scored tokens 152359, median 912) | no overlap: True
+[model] attention backend sdpa, GDN backend torch
+22889 scored in 66s
+22889 NLL duplicated 6.3357 clean 6.3317 | gap token-weighted 0.0041 | gap per-doc mean 0.0044
+anneal: 6 anneal-only copies, 30 sel_dup copies, sel_clean copies at j []
+[eval_dedup_en] 2309 in-range val documents (2309 distinct); scanning 9 sources, 13-grams too
+[eval_dedup_en] fineweb_edu            507 docs, 0.001B tokens, 211 candidates, 211 exact copies (0s)
+[eval_dedup_en] zh_fineweb_edu         293 docs, 0.001B tokens, 0 candidates, 0 exact copies (0s)
+[eval_dedup_en] code                   303 docs, 0.001B tokens, 5 candidates, 5 exact copies (0s)
+[eval_dedup_en] finemath               296 docs, 0.001B tokens, 0 candidates, 0 exact copies (0s)
+[eval_dedup_en] wiki                   295 docs, 0.001B tokens, 0 candidates, 0 exact copies (0s)
+[eval_dedup_en] fineweb_edu_score4     274 docs, 0.000B tokens, 36 candidates, 36 exact copies (0s)
+[eval_dedup_en] zh_fineweb_edu_score4  238 docs, 0.000B tokens, 0 candidates, 0 exact copies (0s)
+[eval_dedup_en] code_anneal            238 docs, 0.000B tokens, 0 candidates, 0 exact copies (0s)
+[eval_dedup_en] finemath4              237 docs, 0.000B tokens, 0 candidates, 0 exact copies (0s)
+[eval_dedup_en] selection (built): 2309 in-range documents, 207 exact duplicates, n-gram 13
+{"cache": "/tmp/dd0830_t/w/v1/root/autodl-tmp/lm05b_agents/dedup_en_sel_1820.npz", "how": "built", "docs": 2309, "dup_exact": 207, "ngram": 13, "doc_set_sha256": "5c53a3bd17b72e1ae00c2c4bc4b73a6582933bbf30b1baa8714e5bd9779a5825", "fp_data": "db9939a7c93dc591"}
+[eval_dedup_en] selection (cache): 2309 in-range documents, 207 exact duplicates, n-gram 13
+[eval_dedup_en] /tmp/dd0830_t/w/v1/root/autodl-tmp/runs/a800x2_anneal/ckpt/step_00028612 step 28612: en_dedup_bpb 2.41159 over 2102 documents (207 exact duplicates left out); all in-range 2.41153; dedup_ngram13_below0.5 2.41159, dedup_ngram13_below0.2 2.41159, dedup_ngram13_below0.05 2.41159, dedup_ngram13_none 2.41159, near_dup_ngram13_ge0.5 nan; 32 clean documents (descriptive) 1.9056 bits/byte
+dd: two fake dd201_0140 files
+PASS v1 fake did201 selection: sel_dup = planted stage-1 copies
+PASS v1 copy201: exit 0
+PASS v1 copy201 result: 0 copies, 201 placed, all checks ok, 6 anneal-only copies outside the 201, 30 sel_dup also in anneal
+PASS v1 copy201 rows: start, index and 13-gram share equal per_doc
+PASS v1 copy201 refuses to overwrite: exit 2
+PASS v1 copy201 --scan: exit 0
+PASS v1 --scan agrees: 13-gram share (descriptive): 0 of the 201 at >= 0.5, 0 at >= 0.2, 201 at 0
+PASS v1 copy201 refuses a different did201.json: exit 2
+PASS score refuses without CUDA_VISIBLE_DEVICES=: exit 2
+PASS selftest 22889 (201) reproduced: exit 0
+  selftest 22889: 201 of 201 documents bit-identical to did201.json, token counts equal: True, max |diff| 0 nats (relative 0) -> REPRODUCED
+PASS selftest 22889 --docs 32: exit 0
+PASS first 32 equal to the full run
+PASS score step28612: exit 0
+PASS score refuses to overwrite: exit 2
+PASS score avg_last4: exit 0
+PASS avg_last4 named by the argument, meta step kept as recorded
+PASS score refuses a bad name: exit 2
+PASS score refuses a reserved name: exit 2
+PASS score refuses a config mismatch: exit 2
+PASS   config mismatch names the field
+PASS score refuses bytes that differ from dd201_0140: exit 2
+PASS   refused before the model was loaded
+PASS selftest reports a changed value (exit 1): exit 1
+PASS   31 of 32 bit-identical, max diff 1e-3
+PASS pair: exit 0
+PASS pair numbers equal an independent numpy computation
+PASS pair main set all201, selftest recorded
+PASS pair refuses to overwrite: exit 2
+PASS pair refuses a main model other than step_00028612: exit 2
+PASS pair refuses without a passing selftest: exit 2
+PASS pair --without-selftest: exit 0
+PASS   recorded
+extra: new fineweb_edu_score4 shard with copies of sel_clean j [7]
+PASS v3 copy201 (fingerprint changed): exit 0
+PASS v3 nothing placed, all 201 scanned, the new copy found: wrote /tmp/dd0830_t/w/v3/root/autodl-tmp/lm05b_agents/copy201_0830.json (0.0s)
+base: val 4496382 tokens, 2461 documents >= 32, 2309 in range; planted 201 stage-1 copies
+selection: 2309 in-range en val docs, 201 duplicated, 201 clean matched (0s)
+duplicated docs 201 (scored tokens 152350, median 909) | clean docs 201 (scored tokens 152359, median 912) | no overlap: True
+duplicated docs 201 (scored tokens 152350, median 909) | clean docs 201 (scored tokens 152359, median 912) | no overlap: True
+[model] attention backend sdpa, GDN backend torch
+22889 scored in 68s
+22889 NLL duplicated 6.3357 clean 6.3317 | gap token-weighted 0.0041 | gap per-doc mean 0.0044
+anneal: 6 anneal-only copies, 30 sel_dup copies, sel_clean copies at j [5, 40]
+[eval_dedup_en] 2309 in-range val documents (2309 distinct); scanning 9 sources, 13-grams too
+[eval_dedup_en] fineweb_edu            507 docs, 0.001B tokens, 211 candidates, 211 exact copies (0s)
+[eval_dedup_en] zh_fineweb_edu         293 docs, 0.001B tokens, 0 candidates, 0 exact copies (0s)
+[eval_dedup_en] code                   303 docs, 0.001B tokens, 5 candidates, 5 exact copies (0s)
+[eval_dedup_en] finemath               296 docs, 0.001B tokens, 0 candidates, 0 exact copies (0s)
+[eval_dedup_en] wiki                   295 docs, 0.001B tokens, 0 candidates, 0 exact copies (0s)
+[eval_dedup_en] fineweb_edu_score4     276 docs, 0.000B tokens, 38 candidates, 38 exact copies (0s)
+[eval_dedup_en] zh_fineweb_edu_score4  239 docs, 0.000B tokens, 0 candidates, 0 exact copies (0s)
+[eval_dedup_en] code_anneal            237 docs, 0.000B tokens, 0 candidates, 0 exact copies (0s)
+[eval_dedup_en] finemath4              238 docs, 0.000B tokens, 0 candidates, 0 exact copies (0s)
+[eval_dedup_en] selection (built): 2309 in-range documents, 209 exact duplicates, n-gram 13
+{"cache": "/tmp/dd0830_t/w/v2/root/autodl-tmp/lm05b_agents/dedup_en_sel_1820.npz", "how": "built", "docs": 2309, "dup_exact": 209, "ngram": 13, "doc_set_sha256": "e26c56db0380ba9676fc45bd136e0209a13a45a3492ba20d19da92993ca97143", "fp_data": "99854b4732f87808"}
+[eval_dedup_en] selection (cache): 2309 in-range documents, 209 exact duplicates, n-gram 13
+[eval_dedup_en] /tmp/dd0830_t/w/v2/root/autodl-tmp/runs/a800x2_anneal/ckpt/step_00028612 step 28612: en_dedup_bpb 2.41158 over 2100 documents (209 exact duplicates left out); all in-range 2.41153; dedup_ngram13_below0.5 2.41158, dedup_ngram13_below0.2 2.41158, dedup_ngram13_below0.05 2.41158, dedup_ngram13_none 2.41158, near_dup_ngram13_ge0.5 nan; 32 clean documents (descriptive) 1.9056 bits/byte
+dd: two fake dd201_0140 files
+PASS v2 copy201: exit 0
+PASS v2 two copies found, subset leads: 201 documents: 2 with an exact copy (fineweb_edu_score4 2); main result: subset_without_copies (199 documents)
+PASS v2 copy201 --scan refuses (output exists): exit 2
+PASS v2 copy201 --scan: exit 0
+PASS v2 scan agrees with the cache on 201
+PASS v2 selftest 32: exit 0
+PASS v2 score step28612: exit 0
+PASS v2 pair (subset): exit 0
+PASS v2 main set is the 199-document subset
+PASS real 01:40 values through --pair: exit 0
+PASS real: 201 documents equal dd201_0140 300m summary bit for bit: {"ref_bpb": 0.8116812831598934, "ours_bpb": 0.8276237350015792, "gap_bpb": 0.015942451841685683, "se_B_fixed": 0.0022563751752424288, "boot95": [0.011745918547568778, 0.020025812677229436], "docs_ours_lower": 40}
+PASS real: first 32 equal dd201_0140 300m summary bit for bit
+PASS real: ratio se 0.00218 / 0.00466 (01:40 red team): 0.0021767 0.0046635
+PASS real: 530M 0.764544, gap +0.06308
+PASS real: the criterion row (the same values) equals the 22889 row
+                           DataDecide-530M (upper bound, descriptive) 0.764544, gap +0.063080
+  s1_22889     descriptive ours 0.827624 | DataDecide-300M 0.811681 | gap +0.015942 (+1.964%) | se B fixed 0.002256 (95% upper +0.020365) | se ratio 0.002177 (95% upper +0.020209) | bootstrap 95% +0.011746 to +0.020026 | ours lower on 40 of 201
+                           DataDecide-530M (upper bound, descriptive) 0.764544, gap +0.063080
+  change step28612_minus_s1_22889: +0.000000 bits/byte (se B fixed 0.000000, ratio 0.000000; lower on 0 of 201) descriptive
+                           DataDecide-530M (upper bound, descriptive) 0.795306, gap +0.059360
+  s1_22889     descriptive ours 0.854666 | DataDecide-300M 0.838420 | gap +0.016246 (+1.938%) | se B fixed 0.004792 (95% upper +0.025638) | se ratio 0.004664 (95% upper +0.025386) | bootstrap 95% +0.006633 to +0.024178 | ours lower on 7 of 32
+                           DataDecide-530M (upper bound, descriptive) 0.795306, gap +0.059360
+  change step28612_minus_s1_22889: +0.000000 bits/byte (se B fixed 0.000000, ratio 0.000000; lower on 0 of 32) descriptive
+
+49 of 49 checks passed
+exit 0

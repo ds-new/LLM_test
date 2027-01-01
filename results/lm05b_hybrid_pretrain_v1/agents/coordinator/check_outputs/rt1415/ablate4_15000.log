@@ -1,0 +1,20 @@
+step 15000, variants ['cf', 'pos'], 8 windows x 1024 tokens per domain; pos = a random share of floored layer-0 (token, head) pairs set to g = 0 (seeded per window), the share being this run's cf fraction; posall = every floored layer-0 (token, head) pair set to g = 0; paired against base from ablate3_15000.json
+[model] attention backend sdpa, GDN backend torch
+[model] attention backend sdpa, GDN backend torch
+15000 cf fraction 0.2579 (41748 of 161896 floored pairs) -> pos uses it
+15000 cf NLL per domain (mean of 8 windows) {'en_web': 2.6484, 'zh_web': 3.6594, 'code': 3.1115, 'math': 2.2137, 'wiki': 3.8989} | overall 3.1064 | 281s | replaced 41748 of 161896 floored (token, head) pairs
+15000 pos NLL per domain (mean of 8 windows) {'en_web': 2.6495, 'zh_web': 3.6592, 'code': 3.1127, 'math': 2.2134, 'wiki': 3.8985} | overall 3.1067 | 280s | replaced 41538 of 161896 floored (token, head) pairs
+15000 cf en_web paired diff mean -0.0001 se 0.0002
+15000 cf zh_web paired diff mean 0.0002 se 0.0002
+15000 cf code paired diff mean 0.0001 se 0.0003
+15000 cf math paired diff mean 0.0002 se 0.0001
+15000 cf wiki paired diff mean 0.0002 se 0.0003
+15000 cf overall paired diff mean 0.0001 se 0.0001
+15000 cf mean cost per replaced (token, head) pair 1.174e-04 nats (4.9008 nats summed over 40960 predicted tokens / 41748 replaced pairs)
+15000 pos en_web paired diff mean 0.0010 se 0.0003
+15000 pos zh_web paired diff mean -0.0001 se 0.0002
+15000 pos code paired diff mean 0.0013 se 0.0004
+15000 pos math paired diff mean -0.0002 se 0.0005
+15000 pos wiki paired diff mean -0.0002 se 0.0002
+15000 pos overall paired diff mean 0.0004 se 0.0002
+15000 pos mean cost per replaced (token, head) pair 3.737e-04 nats (15.5243 nats summed over 40960 predicted tokens / 41538 replaced pairs)

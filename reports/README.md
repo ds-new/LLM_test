@@ -9,10 +9,11 @@
 | 03 | [Agentic RL：多轮 Text-to-SQL 三组奖励对照](03_AgenticRL_Text-to-SQL三组奖励对照_实验总结.pdf) | 2026-11-27 | slime 上的多轮工具调用 RL，比较只看结果、密集过程奖励、逐轮进步量三种奖励；归因分析；slime 与 verl 对比 | `agentic_rl_text2sql/`、`results/agentic_rl_text2sql_v1/` |
 | 04 | [Agentic RL v2：隐藏表结构 + 6 个工具 + 调用成本](04_AgenticRL_v2_改造版Text-to-SQL/AGENTIC_RL_V2_报告.md) | 2026-11-30 | 改造后的 Text-to-SQL：表结构要靠工具去查，每次调用记成本，两臂各两个种子；含评测计划、图和画图脚本 | 本目录 `04_AgenticRL_v2_改造版Text-to-SQL/` |
 | 05 | [Agentic RL 路线 ②：FinQA-Open 多工具智能体](05_AgenticRL_路线2_FinQA-Open多工具智能体_实验报告.pdf) | 2026-12-05 起，12-09 收尾（本份导出于 12-09 21:02） | 6 种不同工具的财报问答环境；纯 RL、SFT、SFT 后接 RL 的比较；三种信用分配；两套测试集；遗忘、稳健性、离策略等专题；大 SFT 与留出题 RL；长程任务 ScienceWorld 的五到八轮、虚假失败与中途分支实验、收尾总结 | `agentic_rl_route2_finqa_open/` |
-| 06 | [lm05b：0.5B 混合结构从零预训练——第一阶段报告](../results/lm05b_hybrid_pretrain_v1/REPORT.md) | 2026-12-25（进行中，训练尚未开始） | 2 × A800 上 30B token 计划的第一阶段：吞吐闸门（单卡 MFU 13% → 41%，两卡 38%）、64K 分词器审计与 Qwen3 词表对比、数据管线故障与修复、计划复核；方案原文见 `lm05b_hybrid_pretrain/docs/训练方案.pdf` | `lm05b_hybrid_pretrain/`、`results/lm05b_hybrid_pretrain_v1/` |
+| 06 | [lm05b：0.5B 混合结构从零预训练——实验报告](06_lm05b_0.5B混合结构从零预训练_实验报告.pdf) | 2026-12-25 起，12-31 收尾（本份导出于 12-31 21:06） | 2 × A800 上从零预训练 0.5B 混合结构（Gated DeltaNet 与门控注意力 3 : 1），共 300 亿 token：吞吐闸门（单卡 MFU 13% → 41%，两卡 38%）、64K 分词器审计、数据管线故障与修复、tiny 消融与闸门 G1、阶段 1（240 亿 token）、第 0 层衰减失控与补丁、退火（60 亿 token）、最终评测（英文完形与同 token 的 DataDecide-300M 持平但不稳健；201 篇英文与中文、代码、数学的 BPB 对照）、方案表 5 项消融、计划复核与建议 | `lm05b_hybrid_pretrain/`、`results/lm05b_hybrid_pretrain_v1/` |
 
 说明：
 
 - 第 05 份已收尾。它的 Markdown 版在 `agentic_rl_route2_finqa_open/docs/REPORT.md`，过程中的提问与决定在同目录的 `QUESTIONS.md`。
+- 第 06 份已收尾。它的 Markdown 版在 `results/lm05b_hybrid_pretrain_v1/REPORT.md`；每项决定在同目录的 `agents/decisions.md`，每次检查的报告在 `agents/reports/`，红队审查在 `agents/redteam/`；训练方案原文见 `lm05b_hybrid_pretrain/docs/训练方案.pdf`。
 - 另有三份"训练前后推理效果对比"在各项目的 `docs/` 下，汇总在 `results/RL_训练前后推理对比_汇总.md`。
 - 报告里的机器标识已去掉。

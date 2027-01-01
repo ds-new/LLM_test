@@ -1,0 +1,10 @@
+[model] attention backend sdpa, GDN backend torch
+14000 L03 (8 heads) per-head max logit over 20 sequences, causal + doc mask, 1024 tokens: [15.5, 15.7, 14.7, 15.9, 20.6, 22.0, 17.1, 17.4] | mean of per-sequence head maxima 15.61 | p99.9 (mean over sequences) 15.90
+14000 L03 global max 21.99 at code_0 head 5 (query 319, key 266); channel 17 (with its rotary partner) contributes 0.35 of the 21.99 scaled dot product; top3 channels [117, 110, 10]
+14000 L03 k energy share at separators: ch17 0.0494 (rank 2 of 256), top5 [117, 17, 82, 51, 18] | other positions: ch17 0.0408, top5 [16, 17, 117, 6, 10]
+14000 L03 pair (17, 49) k energy share: separators 0.0503 (ch17 0.0494, ch49 0.0009) | other positions 0.0414
+[model] attention backend sdpa, GDN backend torch
+15000 L03 (8 heads) per-head max logit over 20 sequences, causal + doc mask, 1024 tokens: [14.9, 15.5, 14.9, 16.9, 21.2, 22.2, 17.2, 16.7] | mean of per-sequence head maxima 15.58 | p99.9 (mean over sequences) 16.18
+15000 L03 global max 22.19 at math_0 head 5 (query 367, key 313); channel 17 (with its rotary partner) contributes 0.92 of the 22.19 scaled dot product; top3 channels [117, 17, 45]
+15000 L03 k energy share at separators: ch17 0.0471 (rank 2 of 256), top5 [117, 17, 82, 51, 67] | other positions: ch17 0.0391, top5 [16, 17, 117, 18, 15]
+15000 L03 pair (17, 49) k energy share: separators 0.0479 (ch17 0.0471, ch49 0.0008) | other positions 0.0398

@@ -1,0 +1,8 @@
+source en_web_edu weight 0.55 tokens sampled 1048832
+source zh_web_edu weight 0.15 tokens sampled 1048832
+source code weight 0.15 tokens sampled 1048832
+source math weight 0.1 tokens sampled 1048832
+source wiki weight 0.05 tokens sampled 1048832
+step 15000 layer-0 share of tokens (by stage-1 frequency) at the -20 floor, per head: [0.892, 0.0, 0.0, 0.0, 0.75, 0.867, 0.0, 0.0, 0.0, 0.0, 0.0, 0.912, 0.0, 0.0, 0.917, 0.0]
+step 15000 mean floored log-decay per head: [-17.85, -0.0, -0.01, -0.0, -15.03, -17.35, -0.0, -0.0, -0.0, -0.0, -0.0, -18.28, -0.0, -0.0, -18.41, -0.0]
+step 15000 a_proj(x) frequency-weighted 5/50/95% quantiles, heads 0 4 5 11 14: [[-90.4, 1124.56, 2738.94], [-71.71, 222.07, 606.8], [-54.66, 456.1, 1114.13], [-16.58, 66.64, 113.0], [-8.8, 57.41, 92.74]]

@@ -279,3 +279,60 @@
   (m6) Old open items in 结论 8, 9 and 19 and in section 12 now point to where they were resolved.
   (m7) The usage comment of scripts/pack_wandb_offline.sh in the package now says that its archive is cumulative and mixed-project and points to the per-project packs. The package copy (e8717214965589ea) therefore differs from the deployed instance copy (536dd07ce7366096) in that comment only (lines 3-5); the instance copy is unchanged.
   (m8) rt_check_1850.md is in agents/redteam/ and in the README's list.
+- 2026-12-31 20:35 Second GitHub upload, at the user's request of 20:07 ("整体的实验报告也要上传，还有产生的图片以及所有记录性文件"). The 19:45 push (merge 84aab59) put the 19:00 package on GitHub byte for byte: 710 files, checked at 20:10 against a fresh clone. GitHub's reports/README.md is the index of every project's full report as a PDF with its figures. Its row 06 was still the 12-25 first-stage entry and pointed at REPORT.md. Added in this package:
+  (1) reports/06_lm05b_0.5B混合结构从零预训练_实验报告.pdf. This is REPORT.md exported with its 8 figures through headless Chrome (A4, 37 pages). The report's relative links point to the GitHub copies of their targets, and all 19 targets exist. The tool is agents/coordinator/tools/export_report_pdf.py. update_reports_index.py rewrites row 06 of reports/README.md and adds one note under it. It refuses unless row 06 appears exactly once, and running it twice gives the same file.
+  (2) Records that REPORT.md, the READMEs or this log name, that the package lacked, and whose originals are in the container:
+    - agents/did201_0830/, the 201-document comparison of 13.4. It holds check_0830_copy201.py ecf477c48c67e2a0 and check_0930_score201.py 61173511f61a414e, the versions run on the instance (as recorded at 10:45). It also holds the 08:30 first version check_0830_score201.py 40b6c52cf0779a79, the container self-tests, the brief and the two red-team checks rt_check_201_0930.md and rt_check_201_1020.md.
+    - agents/cloze_0900/desc_queue_1715.sh, v2 3984981bc5cdaa5f (the version run), with v1 1bc038a48066e325 (never run).
+    - tables/anneal_train_curve.csv, the data of figure 6.
+  (3) agents/coordinator/: the coordinator's container-side records, 146 files with its README:
+    - check prompts as sent;
+    - red-team and analysis briefs;
+    - raw check outputs and metric exports;
+    - 23 earlier full versions of REPORT.md and the results README;
+    - superseded script versions;
+    - tools.
+    Machine identifiers are replaced with placeholders. Left out: drafts, transport copies (base64, JS or JSON wrappers, archives) and files whose content is already in the package (29).
+  The 8 figures in the package are pixel-identical to the latest saved version of each. The scan of the new package finds no instance host, container name, IP:port, token or UUID; the only hits are the known hf_ variable names in c3score_1230.py.
+  The instance did not answer at 20:19, 20:21 or 20:22: the platform returned 404 for every Jupyter API path, so it appears to be shut down. Two consequences follow. This entry is not yet in the instance copy of this log. And 127 file names that these documents mention are not in the package. They are:
+    - 54 result and cache JSON files, among them the 201-document and proposal v3 results and check_abl_1231.json;
+    - 33 logs, among them anneal.log, relay.log and the three stage-1 training logs;
+    - 19 GPU readings;
+    - 7 wandb packs;
+    - 14 others.
+  At least 122 of the 127 exist only on the instance. The counts were corrected by red-team m3 (21:05), which dropped three names that are not missing files (status_history.json, check_1820_chainA-D.sh, update_root_readme.py). Also on the instance are runs/*/metrics.jsonl and the lm-eval results and samples. Whether to power the instance on to add them is the user's decision.
+- 2026-12-31 21:10 red team rt_check_2045.md (sha16 73f95fb96fad0afb, 18,685 B; container only, 20:38:07-21:03:08, no instance or browser access): 0 blocking, 0 important, 8 minor, all adopted before the package was sent.
+  What it checked:
+    - The PDF is faithful to REPORT.md: 24 headings, 26 conclusions, 14 tables with 96 rows, and 8 figures with captions, all in order. On none of the 37 pages does text fall outside x = 48-551 pt. It has 20 distinct links, all to the repository.
+    - Re-running the packaged export tool gives the same PDF except its timestamps.
+    - The counts and hashes of the 20:35 entry hold, except m3.
+    - The 164 new and 2 changed files carry no machine identifier, token, e-mail address or UUID.
+    - It ran the push block on a copy of the repository at 84aab59.
+  (m1) The push block now commits only when something is staged (`git diff --cached --quiet || git commit`). So after a failed push the same block can be pasted again, and this time it pushes.
+  (m2) Before unpacking, the block now stops in two cases:
+    - lm05b_hybrid_pretrain/, results/lm05b_hybrid_pretrain_v1/ or reports/ has local changes;
+    - GitHub's lm05b files changed after 84aab59. After the pull, it runs `git diff --quiet 84aab59 origin/main`. It compares with origin/main, not HEAD, so a re-run after a failed push still passes.
+    The unmerged-files check never fired, so it is dropped; git pull already stops on a conflict.
+  (m3) The 20:35 entry's count is corrected in place, since it was not yet published: 127 names, not 130.
+  (m4) The results README's closing note now says three things:
+    - there are three per-project wandb packs, two of them already downloaded;
+    - there are also 4 relay wandb_offline archives;
+    - the instance appears to be shut down (404 on every Jupyter path from 20:19); the note no longer says that it is.
+  (m5) Descriptions that said 每次 now give the actual coverage:
+    - check prompts for 12-28 14:15 to 12-30 16:50 (14), plus 6 reminders;
+    - 15 saved red-team briefs;
+    - 11 metric exports from 10 checks;
+    - 23 saved report and README versions. The versions before the 12-30 08:35 and 12:45 edits and the 12-31 07:20 edit were not saved.
+  (m6) coordinator/README.md now lists every folder. It also lists everything left out:
+    - drafts and transport copies;
+    - files already in the package, including the old copies of this log;
+    - caches and the 19:00 package;
+    - third-party open-sci-ref code;
+    - the scan and assembly scripts, which hold the identifiers by design.
+  (m7) Added:
+    - coordinator/tests/test_osr_indep.py;
+    - coordinator/report_edits/: the 19 scripts that edited the report, this log and the check prompts. They are the only trace of the three unsaved report versions.
+    - coordinator/check_outputs/instance_copies/: three instance files fetched during the 12-30 checks, whose sha16 the package records: logit6_24000_24500.json d30a00bddf5bd73c, start_a24000.log 75fd93732d999faf and start_a25000.log a8b34ca84c8d4c53.
+    With these, the names mentioned but missing are now 124 (53 JSON, 31 logs, 19 GPU readings, 7 wandb packs, 14 others). 122 of them have no copy outside the instance. The other two, logit6_24000_25000.json and ab6_2240_vars.txt, have probable but unverified container copies, which are not packaged.
+  (m8) The PDF was rebuilt at 21:06, and its byline and index row 06 both say 21:06.
+  rt_check_2045.md is in agents/redteam/ and in the README's list. With the red-team additions, the package adds 188 files and changes 2 (the results README and this log). The push commits 187 of them as added, since the updater is deleted before git add, and 3 as modified: the 2 plus reports/README.md.

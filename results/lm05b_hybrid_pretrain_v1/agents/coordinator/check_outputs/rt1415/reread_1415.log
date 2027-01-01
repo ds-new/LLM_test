@@ -1,0 +1,10 @@
+copies found: 201 of 201 duplicated docs have a readable copy; copies per doc [0, 194, 7]; sources {'en_web_edu': 202, 'zh_web_edu': 0, 'code': 6, 'math': 0, 'wiki': 0} (16s)
+10000 loader cursors {'en_web_edu': (0, 1357864), 'zh_web_edu': (0, 423381), 'code': (0, 384346), 'math': (0, 255076), 'wiki': (0, 139333)}
+14000 loader cursors {'en_web_edu': (1, 375292), 'zh_web_edu': (0, 576447), 'code': (1, 73675), 'math': (0, 357438), 'wiki': (0, 190811)}
+15000 loader cursors {'en_web_edu': (1, 516416), 'zh_web_edu': (0, 614620), 'code': (1, 112075), 'math': (0, 382820), 'wiki': (0, 203732)}
+14000 copy read in (10000, 14000]: n 77, paired DiD -0.0489 (se 0.0109) | no copy read in (10000, 14000]: n 124, paired DiD 0.0097 (se 0.0068) | read minus not read -0.0586 (se 0.0129)
+14000 split first read in (10000, 14000]: n 21, -0.0194 (se 0.0146) | not read since, read before 10000: n 124, 0.0097 (se 0.0068) | read again in (10000, 14000]: n 56, -0.0599 (se 0.0138)
+15000 copy read in (10000, 15000]: n 91, paired DiD -0.0305 (se 0.0080) | no copy read in (10000, 15000]: n 110, paired DiD 0.0139 (se 0.0063) | read minus not read -0.0444 (se 0.0102)
+15000 split first read in (10000, 15000]: n 21, -0.0116 (se 0.0131) | not read since, read before 10000: n 110, 0.0139 (se 0.0063) | read again in (10000, 15000]: n 70, -0.0361 (se 0.0096)
+14000 -> 15000 copy read in (14000, 15000]: n 16, paired DiD -0.1019 (se 0.0254) | not read in (14000, 15000]: n 185, paired DiD 0.0160 (se 0.0054)
+done (16s)

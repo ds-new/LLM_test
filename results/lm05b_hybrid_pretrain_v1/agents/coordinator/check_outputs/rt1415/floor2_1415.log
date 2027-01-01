@@ -1,0 +1,22 @@
+layer-0 gate per token id (it depends only on the token); token frequency = stage-1 mix, 256 windows per source as in check_0940_floor.py; 64339 of 65536 ids seen in the sample; floored = g <= -20 before the clamp
+head 0 | floored share {7671: 0.5217, 14000: 0.866, 15000: 0.8922} | g<-5 share {7671: 0.522, 14000: 0.8663, 15000: 0.8927}
+   flips 14000->15000: into floor 4267 ids (0.0266 of tokens), out of floor 61 ids (0.0005) | floored at 15000 but not at 7671: 22550 ids (0.3705 of tokens); of these, g at 7671 < -5 for 0.001 by frequency; g at 7671 quantiles 5/50/95% [-0.0, -0.0, -0.0]
+   top-10 by frequency newly floored 14000->15000 (id, text, per million): [(4912, ' country', 155.0), (1229, '就是', 83.1), (5985, ' York', 83.0), (833, '更', 75.0), (29246, 'END', 73.5), (1409, '文化', 66.7), (1437, '能力', 66.7), (2052, '这些', 64.8), (2464, 'led', 58.8), (3414, 'air', 58.6)]
+head 4 | floored share {7671: 0.5854, 14000: 0.7379, 15000: 0.7498} | g<-5 share {7671: 0.5887, 14000: 0.7404, 15000: 0.752}
+   flips 14000->15000: into floor 2294 ids (0.0141 of tokens), out of floor 176 ids (0.0022) | floored at 15000 but not at 7671: 11408 ids (0.1651 of tokens); of these, g at 7671 < -5 for 0.020 by frequency; g at 7671 quantiles 5/50/95% [-0.0, -0.0, -0.0]
+   top-10 by frequency newly floored 14000->15000 (id, text, per million): [(617, '》', 182.4), (674, '三', 144.6), (5598, ' century', 140.8), (1680, '”的', 101.2), (6493, ' writing', 88.8), (2118, '？\n', 86.7), (2354, '》，', 66.1), (5251, ' event', 64.4), (28103, ' Guard', 58.4), (582, '教', 57.9)]
+head 5 | floored share {7671: 0.5354, 14000: 0.8574, 15000: 0.8668} | g<-5 share {7671: 0.5361, 14000: 0.8582, 15000: 0.8677}
+   flips 14000->15000: into floor 2854 ids (0.0153 of tokens), out of floor 370 ids (0.0059) | floored at 15000 but not at 7671: 20884 ids (0.3317 of tokens); of these, g at 7671 < -5 for 0.002 by frequency; g at 7671 quantiles 5/50/95% [-0.0, -0.0, -0.0]
+   top-10 by frequency newly floored 14000->15000 (id, text, per million): [(5251, ' event', 64.4), (3414, 'air', 58.6), (5258, 'frac', 56.1), (22089, ' PhD', 53.7), (25195, ' photographs', 51.1), (14812, 'burg', 46.0), (1387, 'ount', 43.7), (7382, ' download', 43.7), (1404, 'vers', 41.9), (3679, 'oid', 41.8)]
+head 11 | floored share {7671: 0.9062, 14000: 0.9075, 15000: 0.9117} | g<-5 share {7671: 0.9127, 14000: 0.9131, 15000: 0.9148}
+   flips 14000->15000: into floor 2658 ids (0.0089 of tokens), out of floor 920 ids (0.0048) | floored at 15000 but not at 7671: 5174 ids (0.0224 of tokens); of these, g at 7671 < -5 for 0.184 by frequency; g at 7671 quantiles 5/50/95% [-15.2, -0.1, -0.0]
+   top-10 by frequency newly floored 14000->15000 (id, text, per million): [(33, '"', 841.1), (1526, '数据', 93.2), (936, '至', 92.3), (1496, '，有', 71.5), (1194, '该', 69.8), (1511, '县', 65.4), (1059, '你', 64.8), (1853, '上的', 64.6), (1413, '政府', 61.4), (1658, '某', 51.4)]
+head 13 | floored share {7671: 0.0, 14000: 0.0, 15000: 0.0} | g<-5 share {7671: 0.0, 14000: 0.0, 15000: 0.0}
+   flips 14000->15000: into floor 0 ids (0.0000 of tokens), out of floor 1 ids (0.0000) | floored at 15000 but not at 7671: 0 ids (0.0000 of tokens); of these, g at 7671 < -5 for nan by frequency; g at 7671 quantiles 5/50/95% []
+   top-10 by frequency newly floored 14000->15000 (id, text, per million): []
+head 14 | floored share {7671: 0.8708, 14000: 0.9013, 15000: 0.9174} | g<-5 share {7671: 0.8839, 14000: 0.9085, 15000: 0.9218}
+   flips 14000->15000: into floor 4025 ids (0.0177 of tokens), out of floor 609 ids (0.0015) | floored at 15000 but not at 7671: 11309 ids (0.0521 of tokens); of these, g at 7671 < -5 for 0.209 by frequency; g at 7671 quantiles 5/50/95% [-16.4, -0.1, -0.0]
+   top-10 by frequency newly floored 14000->15000 (id, text, per million): [(365, '在', 662.4), (366, '人', 328.7), (518, '之', 228.0), (407, '大', 219.2), (348, '一', 215.8), (552, '而', 181.4), (434, '要', 135.2), (859, '工作', 121.3), (569, '本', 119.1), (488, '可', 113.7)]
+head 15 | floored share {7671: 0.0001, 14000: 0.0, 15000: 0.0} | g<-5 share {7671: 0.0003, 14000: 0.0, 15000: 0.0}
+   flips 14000->15000: into floor 0 ids (0.0000 of tokens), out of floor 1 ids (0.0000) | floored at 15000 but not at 7671: 4 ids (0.0000 of tokens); of these, g at 7671 < -5 for 0.817 by frequency; g at 7671 quantiles 5/50/95% [-13.1, -0.0, -0.0]
+   top-10 by frequency newly floored 14000->15000 (id, text, per million): []

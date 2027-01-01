@@ -1,0 +1,20 @@
+14000 L03 q mean 1.330 max 3.021 | k mean 1.307 max 2.187 | max(q*k) 3.301 at ch 117 | top3 ch [117, 7, 82] | max(q)*max(k) 6.607
+14000 L07 q mean 1.587 max 2.299 | k mean 1.566 max 2.251 | max(q*k) 3.016 at ch 195 | top3 ch [195, 207, 158] | max(q)*max(k) 5.173
+14000 L11 q mean 1.669 max 3.195 | k mean 1.653 max 2.862 | max(q*k) 4.404 at ch 48 | top3 ch [48, 76, 226] | max(q)*max(k) 9.146
+14000 L15 q mean 1.515 max 2.511 | k mean 1.501 max 2.884 | max(q*k) 3.414 at ch 8 | top3 ch [8, 41, 42] | max(q)*max(k) 7.241
+14000 L19 q mean 1.477 max 3.958 | k mean 1.451 max 2.511 | max(q*k) 3.738 at ch 41 | top3 ch [41, 39, 43] | max(q)*max(k) 9.937
+14000 L23 q mean 1.410 max 2.008 | k mean 1.408 max 2.628 | max(q*k) 2.934 at ch 42 | top3 ch [42, 47, 11] | max(q)*max(k) 5.276
+14000 blocks.23.pre_mlp_norm gain mean 0.6173 min 0.1272 max 1.0769 | final_norm gain mean 0.5246
+15000 L03 q mean 1.336 max 3.067 | k mean 1.313 max 2.215 | max(q*k) 3.412 at ch 117 | top3 ch [117, 7, 82] | max(q)*max(k) 6.793
+15000 L07 q mean 1.594 max 2.451 | k mean 1.572 max 2.284 | max(q*k) 3.067 at ch 195 | top3 ch [195, 207, 158] | max(q)*max(k) 5.597
+15000 L11 q mean 1.668 max 3.207 | k mean 1.652 max 2.899 | max(q*k) 4.398 at ch 48 | top3 ch [48, 76, 226] | max(q)*max(k) 9.297
+15000 L15 q mean 1.516 max 2.556 | k mean 1.501 max 2.951 | max(q*k) 3.399 at ch 8 | top3 ch [8, 41, 42] | max(q)*max(k) 7.543
+15000 L19 q mean 1.476 max 4.081 | k mean 1.450 max 2.550 | max(q*k) 3.747 at ch 41 | top3 ch [41, 43, 39] | max(q)*max(k) 10.407
+15000 L23 q mean 1.411 max 2.023 | k mean 1.409 max 2.669 | max(q*k) 2.907 at ch 42 | top3 ch [42, 11, 47] | max(q)*max(k) 5.399
+15000 blocks.23.pre_mlp_norm gain mean 0.5995 min 0.1231 max 1.0769 | final_norm gain mean 0.5091
+L03 per-channel max(q*k) 14000 -> 15000: 3.301 -> 3.412 (+3.3%), channel 117 -> 117
+L07 per-channel max(q*k) 14000 -> 15000: 3.016 -> 3.067 (+1.7%), channel 195 -> 195
+L11 per-channel max(q*k) 14000 -> 15000: 4.404 -> 4.398 (-0.1%), channel 48 -> 48
+L15 per-channel max(q*k) 14000 -> 15000: 3.414 -> 3.399 (-0.4%), channel 8 -> 8
+L19 per-channel max(q*k) 14000 -> 15000: 3.738 -> 3.747 (+0.2%), channel 41 -> 41
+L23 per-channel max(q*k) 14000 -> 15000: 2.934 -> 2.907 (-0.9%), channel 42 -> 42

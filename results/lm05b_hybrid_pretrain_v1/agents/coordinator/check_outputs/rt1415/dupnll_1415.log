@@ -1,0 +1,3 @@
+en val docs 5000 duplicated 253 | selected 32 duplicated and 32 clean docs of >= 256 tokens, truncated to 1024
+[model] attention backend sdpa, GDN backend torch
+15000 per-token NLL: duplicated 2.5383, clean 2.6423, gap (dup - clean) -0.1040 | doc-mean gap -0.0118 | 303s

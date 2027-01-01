@@ -1,0 +1,18 @@
+14000 L03 rotary pair bound 6.607 (pair 16/48) | non-rotary max 3.301 (ch 117)
+14000 L07 rotary pair bound 4.097 (pair 18/50) | non-rotary max 3.016 (ch 195)
+14000 L11 rotary pair bound 8.859 (pair 16/48) | non-rotary max 4.223 (ch 76)
+14000 L15 rotary pair bound 6.715 (pair 17/49) | non-rotary max 2.700 (ch 157)
+14000 L19 rotary pair bound 7.263 (pair 17/49) | non-rotary max 2.925 (ch 174)
+14000 L23 rotary pair bound 5.276 (pair 15/47) | non-rotary max 2.491 (ch 231)
+15000 L03 rotary pair bound 6.793 (pair 16/48) | non-rotary max 3.412 (ch 117)
+15000 L07 rotary pair bound 4.435 (pair 18/50) | non-rotary max 3.067 (ch 195)
+15000 L11 rotary pair bound 8.898 (pair 16/48) | non-rotary max 4.274 (ch 76)
+15000 L15 rotary pair bound 6.983 (pair 17/49) | non-rotary max 2.684 (ch 247)
+15000 L19 rotary pair bound 7.488 (pair 17/49) | non-rotary max 2.963 (ch 174)
+15000 L23 rotary pair bound 5.399 (pair 15/47) | non-rotary max 2.529 (ch 231)
+L03 gain bound 14000 -> 15000: 6.607 -> 6.793 (+2.8%), pair 16/48 -> pair 16/48
+L07 gain bound 14000 -> 15000: 4.097 -> 4.435 (+8.2%), pair 18/50 -> pair 18/50
+L11 gain bound 14000 -> 15000: 8.859 -> 8.898 (+0.4%), pair 16/48 -> pair 16/48
+L15 gain bound 14000 -> 15000: 6.715 -> 6.983 (+4.0%), pair 17/49 -> pair 17/49
+L19 gain bound 14000 -> 15000: 7.263 -> 7.488 (+3.1%), pair 17/49 -> pair 17/49
+L23 gain bound 14000 -> 15000: 5.276 -> 5.399 (+2.3%), pair 15/47 -> pair 15/47

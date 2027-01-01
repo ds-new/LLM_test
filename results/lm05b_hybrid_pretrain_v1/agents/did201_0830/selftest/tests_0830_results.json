@@ -1,0 +1,247 @@
+[
+ {
+  "check": "v1 fake did201 selection",
+  "ok": true,
+  "detail": "sel_dup = planted stage-1 copies"
+ },
+ {
+  "check": "v1 copy201",
+  "ok": true,
+  "detail": "exit 0 (want 0)"
+ },
+ {
+  "check": "v1 copy201 result",
+  "ok": true,
+  "detail": "0 copies, 201 placed, all checks ok, 6 anneal-only copies outside the 201, 30 sel_dup also in anneal"
+ },
+ {
+  "check": "v1 copy201 rows",
+  "ok": true,
+  "detail": "start, index and 13-gram share equal per_doc"
+ },
+ {
+  "check": "v1 copy201 refuses to overwrite",
+  "ok": true,
+  "detail": "exit 2 (want 2)"
+ },
+ {
+  "check": "v1 copy201 --scan",
+  "ok": true,
+  "detail": "exit 0 (want 0)"
+ },
+ {
+  "check": "v1 --scan agrees",
+  "ok": true,
+  "detail": "13-gram share (descriptive): 0 of the 201 at >= 0.5, 0 at >= 0.2, 201 at 0"
+ },
+ {
+  "check": "v1 copy201 refuses a different did201.json",
+  "ok": true,
+  "detail": "exit 2 (want 2)"
+ },
+ {
+  "check": "score refuses without CUDA_VISIBLE_DEVICES=",
+  "ok": true,
+  "detail": "exit 2 (want 2)"
+ },
+ {
+  "check": "selftest 22889 (201) reproduced",
+  "ok": true,
+  "detail": "exit 0 (want 0)"
+ },
+ {
+  "check": "selftest 22889 --docs 32",
+  "ok": true,
+  "detail": "exit 0 (want 0)"
+ },
+ {
+  "check": "first 32 equal to the full run",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "score step28612",
+  "ok": true,
+  "detail": "exit 0 (want 0)"
+ },
+ {
+  "check": "score refuses to overwrite",
+  "ok": true,
+  "detail": "exit 2 (want 2)"
+ },
+ {
+  "check": "score avg_last4",
+  "ok": true,
+  "detail": "exit 0 (want 0)"
+ },
+ {
+  "check": "avg_last4 named by the argument, meta step kept as recorded",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "score refuses a bad name",
+  "ok": true,
+  "detail": "exit 2 (want 2)"
+ },
+ {
+  "check": "score refuses a reserved name",
+  "ok": true,
+  "detail": "exit 2 (want 2)"
+ },
+ {
+  "check": "score refuses a config mismatch",
+  "ok": true,
+  "detail": "exit 2 (want 2)"
+ },
+ {
+  "check": "  config mismatch names the field",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "score refuses bytes that differ from dd201_0140",
+  "ok": true,
+  "detail": "exit 2 (want 2)"
+ },
+ {
+  "check": "  refused before the model was loaded",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "selftest reports a changed value (exit 1)",
+  "ok": true,
+  "detail": "exit 1 (want 1)"
+ },
+ {
+  "check": "  31 of 32 bit-identical, max diff 1e-3",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "pair",
+  "ok": true,
+  "detail": "exit 0 (want 0)"
+ },
+ {
+  "check": "pair numbers equal an independent numpy computation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "pair main set all201, selftest recorded",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "pair refuses to overwrite",
+  "ok": true,
+  "detail": "exit 2 (want 2)"
+ },
+ {
+  "check": "pair refuses a main model other than step_00028612",
+  "ok": true,
+  "detail": "exit 2 (want 2)"
+ },
+ {
+  "check": "pair refuses without a passing selftest",
+  "ok": true,
+  "detail": "exit 2 (want 2)"
+ },
+ {
+  "check": "pair --without-selftest",
+  "ok": true,
+  "detail": "exit 0 (want 0)"
+ },
+ {
+  "check": "  recorded",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "v3 copy201 (fingerprint changed)",
+  "ok": true,
+  "detail": "exit 0 (want 0)"
+ },
+ {
+  "check": "v3 nothing placed, all 201 scanned, the new copy found",
+  "ok": true,
+  "detail": "wrote /tmp/dd0830_t/w/v3/root/autodl-tmp/lm05b_agents/copy201_0830.json (0.0s)"
+ },
+ {
+  "check": "v2 copy201",
+  "ok": true,
+  "detail": "exit 0 (want 0)"
+ },
+ {
+  "check": "v2 two copies found, subset leads",
+  "ok": true,
+  "detail": "201 documents: 2 with an exact copy (fineweb_edu_score4 2); main result: subset_without_copies (199 documents)"
+ },
+ {
+  "check": "v2 copy201 --scan refuses (output exists)",
+  "ok": true,
+  "detail": "exit 2 (want 2)"
+ },
+ {
+  "check": "v2 copy201 --scan",
+  "ok": true,
+  "detail": "exit 0 (want 0)"
+ },
+ {
+  "check": "v2 scan agrees with the cache on 201",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "v2 selftest 32",
+  "ok": true,
+  "detail": "exit 0 (want 0)"
+ },
+ {
+  "check": "v2 score step28612",
+  "ok": true,
+  "detail": "exit 0 (want 0)"
+ },
+ {
+  "check": "v2 pair (subset)",
+  "ok": true,
+  "detail": "exit 0 (want 0)"
+ },
+ {
+  "check": "v2 main set is the 199-document subset",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "real 01:40 values through --pair",
+  "ok": true,
+  "detail": "exit 0 (want 0)"
+ },
+ {
+  "check": "real: 201 documents equal dd201_0140 300m summary bit for bit",
+  "ok": true,
+  "detail": "{\"ref_bpb\": 0.8116812831598934, \"ours_bpb\": 0.8276237350015792, \"gap_bpb\": 0.015942451841685683, \"se_B_fixed\": 0.0022563751752424288, \"boot95\": [0.011745918547568778, 0.020025812677229436], \"docs_ours_lower\": 40}"
+ },
+ {
+  "check": "real: first 32 equal dd201_0140 300m summary bit for bit",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "real: ratio se 0.00218 / 0.00466 (01:40 red team)",
+  "ok": true,
+  "detail": "0.0021767 0.0046635"
+ },
+ {
+  "check": "real: 530M 0.764544, gap +0.06308",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "check": "real: the criterion row (the same values) equals the 22889 row",
+  "ok": true,
+  "detail": ""
+ }
+]

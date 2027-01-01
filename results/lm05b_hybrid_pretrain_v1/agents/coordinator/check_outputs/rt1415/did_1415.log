@@ -1,0 +1,8 @@
+same 64 documents: True
+11000 duplicated 2.5764 clean 2.6662 | gap token-weighted -0.0897 | gap per-doc mean -0.0008
+13000 duplicated 2.5591 clean 2.6622 | gap token-weighted -0.1031 | gap per-doc mean -0.0161
+14000 duplicated 2.5422 clean 2.6531 | gap token-weighted -0.1110 | gap per-doc mean -0.0213
+15000 duplicated 2.5383 clean 2.6423 | gap token-weighted -0.1040 | gap per-doc mean -0.0118
+per-doc NLL change 11000 -> 15000: duplicated -0.0335 (se 0.0092), clean -0.0225 (se 0.0052), difference-in-differences -0.0110 (se 0.0106)
+per-doc NLL change 13000 -> 15000: duplicated -0.0145 (se 0.0122), clean -0.0187 (se 0.0045), difference-in-differences 0.0043 (se 0.0130)
+per-doc NLL change 14000 -> 15000: duplicated 0.0025 (se 0.0119), clean -0.0070 (se 0.0048), difference-in-differences 0.0095 (se 0.0129)

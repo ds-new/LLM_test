@@ -1,0 +1,10 @@
+transformers 5.27.1 | torch 2.9.0+cu128 | source /root/autodl-tmp/models/refs/datadecide-fwedu-530m_step32500
+config: d 1344 heads 16 kv 16 head_dim 84 layers 16 ff 5376 vocab 50280 (embedding rows 50304) eps 1e-06 rope_theta 10000 max_len 2048
+strict load ok: True | params 597.7M
+rope inv_freq matches theta 10000: True (max rel diff 0.0e+00)
+logits vs independent forward on the original tensors: max |diff| 0.00e+00 (logit scale 15.9)
+causality: positions < 48 unchanged when tokens 48+ change: max |diff| 0.00e+00 | positions >= 48 differ: 1.79e+01
+32 clean English val documents (83082 bytes; 51s): DataDecide-530M step32500 2.6531 nats/token over 18167 tokens, 0.8370 bits/byte | ours step 14000 (did201 cache, same text) 2.6009 nats/token over 19246 tokens, 0.8692 bits/byte
+per-document bits/byte: DataDecide median 0.848 (5-95% 0.689-1.083) | ours median 0.889 | correlation 0.984
+negative control (up/gate swapped), first 4 documents: 13.0313 nats/token, 4.1441 bits/byte
+done

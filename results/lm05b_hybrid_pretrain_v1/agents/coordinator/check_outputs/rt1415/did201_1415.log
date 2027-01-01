@@ -1,0 +1,9 @@
+duplicated docs 201 (scored tokens 129709, median 620) | clean docs 201 (scored tokens 129709, median 620) | no overlap: True
+[model] attention backend sdpa, GDN backend torch
+15000 scored in 1742s
+10000 NLL duplicated 2.6700 clean 2.5813 | gap token-weighted 0.0887 | gap per-doc mean 0.0757
+14000 NLL duplicated 2.6281 clean 2.5520 | gap token-weighted 0.0762 | gap per-doc mean 0.0630
+15000 NLL duplicated 2.6269 clean 2.5447 | gap token-weighted 0.0822 | gap per-doc mean 0.0696
+per-doc NLL change 10000 -> 14000: duplicated -0.0416 (se 0.0047), clean -0.0288 (se 0.0040), DiD -0.0127 (se 0.0061, unpaired) | paired by match -0.0127 (se 0.0063) | duplicated docs >= 256 tokens (n 177) DiD -0.0128 (se 0.0063)
+per-doc NLL change 10000 -> 15000: duplicated -0.0383 (se 0.0038), clean -0.0321 (se 0.0041), DiD -0.0062 (se 0.0056, unpaired) | paired by match -0.0062 (se 0.0052) | duplicated docs >= 256 tokens (n 177) DiD -0.0036 (se 0.0053)
+

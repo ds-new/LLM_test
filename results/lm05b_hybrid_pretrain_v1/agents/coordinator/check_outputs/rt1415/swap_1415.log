@@ -1,0 +1,14 @@
+swap experiment: layer-0 input side (embed, blocks.0.input_norm) from one checkpoint, gate side (in_proj_a, dt_bias, A_log; A capped at 620) from another; floored share weighted by stage-1 token frequency (as check_0940_floor.py)
+input 7671 x gate 7671 floored share: {0: 0.5217, 4: 0.5854, 5: 0.5354, 11: 0.9062, 14: 0.8708}
+input 7671 x gate 15000 floored share: {0: 0.5215, 4: 0.5822, 5: 0.5263, 11: 0.8765, 14: 0.8678}
+input 15000 x gate 7671 floored share: {0: 0.9641, 4: 0.9005, 5: 0.9841, 11: 0.9932, 14: 0.9157}
+input 15000 x gate 15000 floored share: {0: 0.8922, 4: 0.7498, 5: 0.8668, 11: 0.9117, 14: 0.9174}
+input 7671 x gate 7671: |hbar| 23.9443; per head w.hbar / cos(w, hbar) / dt_bias: {0: (1717.309, 0.9534, 0.89), 4: (405.694, 0.8494, -2.621), 5: (716.808, 0.9203, -1.578), 11: (65.787, 0.3638, -1.255), 14: (21.749, 0.1388, -1.766)}
+input 7671 x gate 15000: |hbar| 23.9443; per head w.hbar / cos(w, hbar) / dt_bias: {0: (1677.347, 0.9187, -0.267), 4: (370.245, 0.7004, -2.935), 5: (683.501, 0.8461, -2.048), 11: (70.714, 0.2463, -1.364), 14: (56.265, 0.2098, -1.543)}
+input 15000 x gate 7671: |hbar| 21.4758; per head w.hbar / cos(w, hbar) / dt_bias: {0: (1287.404, 0.7969, 0.89), 4: (299.982, 0.7003, -2.621), 5: (551.343, 0.7892, -1.578), 11: (62.849, 0.3875, -1.255), 14: (25.235, 0.1796, -1.766)}
+input 15000 x gate 15000: |hbar| 21.4758; per head w.hbar / cos(w, hbar) / dt_bias: {0: (1201.978, 0.734, -0.267), 4: (250.578, 0.5285, -2.935), 5: (484.58, 0.6688, -2.048), 11: (61.635, 0.2393, -1.364), 14: (53.701, 0.2232, -1.543)}
+head 0: frequency-weighted mean u 7671 1718.199 -> 15000 1201.712; change from the input side -475.369, from the gate side -41.119
+head 4: frequency-weighted mean u 7671 403.074 -> 15000 247.643; change from the input side -119.668, from the gate side -35.764
+head 5: frequency-weighted mean u 7671 715.230 -> 15000 482.532; change from the input side -198.921, from the gate side -33.777
+head 11: frequency-weighted mean u 7671 64.532 -> 15000 60.270; change from the input side -9.079, from the gate side 4.817
+head 14: frequency-weighted mean u 7671 19.982 -> 15000 52.158; change from the input side -2.564, from the gate side 34.739

@@ -1,0 +1,23 @@
+20 sequences (4 val windows x first 1024 tokens per domain, as check_2155_diag3.py); attention stats on the first 512 tokens: plain causal sink share and document-start sink share; mean over the 20 sequences +- standard error
+[model] attention backend sdpa, GDN backend torch
+14000 sink_share {'L03_A': '0.037+-0.005', 'L07_A': '0.440+-0.028', 'L11_A': '0.360+-0.022', 'L15_A': '0.443+-0.028', 'L19_A': '0.515+-0.036', 'L23_A': '0.046+-0.008'}
+14000 doc_sink {'L03_A': '0.060+-0.009', 'L07_A': '0.496+-0.029', 'L11_A': '0.407+-0.026', 'L15_A': '0.496+-0.028', 'L19_A': '0.574+-0.034', 'L23_A': '0.068+-0.011'}
+14000 max_logit max over the 20 sequences {'L03_A': 22.0, 'L07_A': 30.2, 'L11_A': 32.9, 'L15_A': 23.7, 'L19_A': 22.4, 'L23_A': 19.5}
+14000 doc_max_logit max over the 20 sequences {'L03_A': 22.0, 'L07_A': 30.2, 'L11_A': 32.9, 'L15_A': 23.7, 'L19_A': 22.4, 'L23_A': 19.5}
+[model] attention backend sdpa, GDN backend torch
+15000 sink_share {'L03_A': '0.034+-0.005', 'L07_A': '0.443+-0.028', 'L11_A': '0.359+-0.022', 'L15_A': '0.451+-0.029', 'L19_A': '0.523+-0.037', 'L23_A': '0.054+-0.009'}
+15000 doc_sink {'L03_A': '0.057+-0.009', 'L07_A': '0.498+-0.029', 'L11_A': '0.405+-0.025', 'L15_A': '0.504+-0.028', 'L19_A': '0.583+-0.034', 'L23_A': '0.079+-0.012'}
+15000 max_logit max over the 20 sequences {'L03_A': 22.2, 'L07_A': 30.1, 'L11_A': 33.4, 'L15_A': 24.0, 'L19_A': 22.7, 'L23_A': 19.1}
+15000 doc_max_logit max over the 20 sequences {'L03_A': 22.2, 'L07_A': 30.1, 'L11_A': 33.4, 'L15_A': 24.0, 'L19_A': 22.7, 'L23_A': 19.1}
+paired change L03_A|doc_sink: -0.0029 +- 0.0009
+paired change L03_A|sink_share: -0.0026 +- 0.0008
+paired change L07_A|doc_sink: 0.0020 +- 0.0029
+paired change L07_A|sink_share: 0.0030 +- 0.0026
+paired change L11_A|doc_sink: -0.0015 +- 0.0023
+paired change L11_A|sink_share: -0.0009 +- 0.0023
+paired change L15_A|doc_sink: 0.0081 +- 0.0022
+paired change L15_A|sink_share: 0.0078 +- 0.0021
+paired change L19_A|doc_sink: 0.0091 +- 0.0029
+paired change L19_A|sink_share: 0.0082 +- 0.0027
+paired change L23_A|doc_sink: 0.0105 +- 0.0025
+paired change L23_A|sink_share: 0.0084 +- 0.0024

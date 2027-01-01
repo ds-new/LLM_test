@@ -1,0 +1,23 @@
+3,5c3,6
+< # 1000 steps), reviewed by the 08:35 red team before it was placed. Its content is the registered content of a QK extra
+< # measurement (12-27 22:50 item (3)): per-head max logit, head-max mean and p99.9 on the 20 sequences, the dominant channel
+< # and separator use. It runs once, at the 12:45 check, after the N = 25000 chains have ended (start_a25000.log has its done
+---
+> # 1000 steps), reviewed by the 08:35 red team before it was placed (v2: the guard against chains still running added after
+> # its supplementary review). Its content is part of the registered content of a QK extra measurement (12-27 22:50 item (3):
+> # per-head max logit, head-max mean and p99.9 on the 20 sequences, the dominant channel, separator use); the decomposition
+> # of the dominant channel 117 is in the N = 26000 set. It runs once, at the 12:45 check, after the N = 25000 chains have ended (start_a25000.log has its done
+11,12c12,13
+< # The channel-117 decomposition is new code and goes into the N = 26000 set. l03p16 and l03c117 as standing follow-ups stay
+< # stopped (00:55 item (1)). CPU only (CUDA_VISIBLE_DEVICES empty), nice 19, 3 threads, noclobber; one script at a time.
+---
+> # logit6 recomputes step 24000, which the chain's logit6 (24000, 25000) also computes: the two 24000 lines should be identical.
+> # l03p16 and l03c117 as standing follow-ups stay stopped (00:55 item (1)). CPU only (CUDA_VISIBLE_DEVICES empty), nice 19, 3 threads, noclobber; one script at a time.
+14c15,16
+< # code or the chains have not ended. Saves the compute-apps reading before and after.
+---
+> # code or the chains have not ended (start_a25000.log has its done line and no 'still running after' line, and no
+> # check_a25000_ chain or script process is alive). Saves the compute-apps reading before and after.
+26a29,30
+> if grep -q 'still running after' start_a25000.log; then echo "start_a25000.log reports chains still running after 180 minutes: not started"; exit 1; fi
+> if pgrep -f 'check_a25000_(chain[ABC]\.sh|[a-z0-9]+\.py)' > /dev/null; then echo "a check_a25000_ chain or script is still running: not started"; exit 1; fi

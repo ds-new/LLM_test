@@ -1,0 +1,12 @@
+L03 bound 6.793 | components rising >5% twice: 1 (of 224), of which >= 50% of the bound: 1
+   pair 17/49 4.660 -> 4.980 -> 5.269 (+6.9%, +5.8%) share of bound 0.78
+L07 bound 4.435 | components rising >5% twice: 1 (of 224), of which >= 50% of the bound: 1
+   pair 18/50 3.834 -> 4.097 -> 4.435 (+6.9%, +8.2%) share of bound 1.00
+L11 bound 8.898 | components rising >5% twice: 1 (of 224), of which >= 50% of the bound: 1
+   pair 18/50 5.639 -> 5.993 -> 6.354 (+6.3%, +6.0%) share of bound 0.71
+L15 bound 6.983 | components rising >5% twice: 1 (of 224), of which >= 50% of the bound: 0
+   pair 14/46 2.507 -> 2.655 -> 2.805 (+5.9%, +5.7%) share of bound 0.40
+L19 bound 7.488 | components rising >5% twice: 0 (of 224), of which >= 50% of the bound: 0
+L23 bound 5.399 | components rising >5% twice: 2 (of 224), of which >= 50% of the bound: 1
+   pair 19/51 3.731 -> 4.104 -> 4.463 (+10.0%, +8.7%) share of bound 0.83
+   pair 3/35 1.199 -> 1.330 -> 1.408 (+10.9%, +5.9%) share of bound 0.26

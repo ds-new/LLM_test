@@ -1,0 +1,12 @@
+ckpt /root/autodl-tmp/runs/a800x2_s1/ckpt/step_00015000/ gdn_a_max 620.0
+layer 0 A by head: [645.7, 0.0, 0.0, 0.1, 19.8, 38.4, 0.3, 0.1, 0.0, 0.0, 0.5, 16.6, 0.0, 1.5, 8.1, 1.7]
+layer 0 softplus(dt_bias) by head: [0.569, 0.001, 0.009, 0.0, 0.052, 0.121, 0.001, 0.001, 0.016, 0.006, 0.001, 0.228, 0.004, 0.0, 0.194, 0.0]
+max over the other 17 layers: [(20.0, 4, 7, 0.003), (18.1, 20, 6, 0.002)]
+head-0 A_log step 15000 vs 14000: bitwise equal True (6.470259189605713 vs 6.470259189605713, dtype torch.float32)
+embedding row-norm mean 11.6966 | norm of the mean row 3.4174
+final_norm gain (1+w) mean 0.5091 min 0.1618 max 1.4008
+embed sqrt(sum v) total 3.397e-02, top3 [('embed.weight', '3.397e-02')]
+norm sqrt(sum v) total 1.119e-01, top3 [('final_norm.weight', '9.139e-02'), ('blocks.23.pre_mlp_norm.weight', '3.814e-02'), ('blocks.6.input_norm.weight', '2.022e-02')]
+gdn_conv sqrt(sum v) total 6.472e-03, top3 [('blocks.0.mixer.conv_weight', '4.154e-03'), ('blocks.10.mixer.conv_weight', '1.820e-03'), ('blocks.6.mixer.conv_weight', '1.626e-03')]
+gdn_scalar sqrt(sum v) total 7.444e-04, top3 [('blocks.17.mixer.A_log', '3.356e-04'), ('blocks.17.mixer.dt_bias', '3.266e-04'), ('blocks.1.mixer.A_log', '1.454e-04')]
+gdn_gate sqrt(sum v) total 1.264e-03, top3 [('blocks.17.mixer.in_proj_a.weight', '8.198e-04'), ('blocks.10.mixer.in_proj_b.weight', '2.845e-04'), ('blocks.16.mixer.in_proj_b.weight', '2.593e-04')]

@@ -1,0 +1,20 @@
+[model] attention backend sdpa, GDN backend torch
+14000 L03 head-max mean 15.609 | p99.9 15.899 | global max 21.99 at code_0 head 5 (query 319, key 266)
+14000 L07 head-max mean 24.029 | p99.9 19.547 | global max 30.20 at math_1 head 3 (query 223, key 161)
+14000 L11 head-max mean 22.984 | p99.9 19.130 | global max 32.89 at zh_web_0 head 5 (query 33, key 7)
+14000 L15 head-max mean 18.931 | p99.9 15.129 | global max 23.72 at math_1 head 5 (query 212, key 150)
+14000 L19 head-max mean 18.685 | p99.9 15.666 | global max 22.40 at code_0 head 6 (query 464, key 157)
+14000 L23 head-max mean 16.234 | p99.9 13.384 | global max 19.96 at en_web_1 head 3 (query 878, key 875)
+[model] attention backend sdpa, GDN backend torch
+15000 L03 head-max mean 15.581 | p99.9 16.189 | global max 22.19 at math_0 head 5 (query 367, key 313)
+15000 L07 head-max mean 24.198 | p99.9 19.491 | global max 30.28 at math_1 head 3 (query 556, key 322)
+15000 L11 head-max mean 22.644 | p99.9 18.865 | global max 33.39 at math_1 head 5 (query 446, key 330)
+15000 L15 head-max mean 18.937 | p99.9 15.095 | global max 24.30 at zh_web_2 head 5 (query 579, key 439)
+15000 L19 head-max mean 18.646 | p99.9 15.652 | global max 22.70 at code_0 head 6 (query 464, key 157)
+15000 L23 head-max mean 16.243 | p99.9 13.332 | global max 20.16 at en_web_1 head 3 (query 793, key 789)
+14000->15000 L03 head-max mean -0.18% | p99.9 +1.82% | global max +0.20 per 1000 steps | no flag
+14000->15000 L07 head-max mean +0.70% | p99.9 -0.29% | global max +0.08 per 1000 steps | no flag
+14000->15000 L11 head-max mean -1.48% | p99.9 -1.39% | global max +0.50 per 1000 steps | no flag
+14000->15000 L15 head-max mean +0.03% | p99.9 -0.22% | global max +0.58 per 1000 steps | no flag
+14000->15000 L19 head-max mean -0.21% | p99.9 -0.09% | global max +0.30 per 1000 steps | no flag
+14000->15000 L23 head-max mean +0.05% | p99.9 -0.39% | global max +0.20 per 1000 steps | no flag

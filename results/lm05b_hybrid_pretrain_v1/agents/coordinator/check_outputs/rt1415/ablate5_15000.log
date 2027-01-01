@@ -1,0 +1,16 @@
+step 15000, variants ['floorall_h0', 'floorall5'], 8 windows x 1024 tokens per domain; pos = a random 20.6% of floored layer-0 (token, head) pairs set to g = 0 (seeded per window); posall = every floored layer-0 (token, head) pair set to g = 0; floorall_h0 / floorall5 = every position of head 0 / heads 0,4,5,11,14 set to the -20 floor (counts: positions raised to the floor of positions in those heads); zero_h0 = head 0 output zeroed; paired against base from ablate3_15000.json
+[model] attention backend sdpa, GDN backend torch
+15000 floorall_h0 NLL per domain (mean of 8 windows) {'en_web': 2.6484, 'zh_web': 3.6592, 'code': 3.1114, 'math': 2.2136, 'wiki': 3.8987} | overall 3.1063 | 309s | replaced 6459 of 34501 floored (token, head) pairs
+15000 floorall5 NLL per domain (mean of 8 windows) {'en_web': 2.6484, 'zh_web': 3.6593, 'code': 3.112, 'math': 2.214, 'wiki': 3.8995} | overall 3.1066 | 304s | replaced 42904 of 161896 floored (token, head) pairs
+15000 floorall_h0 en_web paired diff mean -0.0000 se 0.0000
+15000 floorall_h0 zh_web paired diff mean -0.0001 se 0.0000
+15000 floorall_h0 code paired diff mean 0.0000 se 0.0000
+15000 floorall_h0 math paired diff mean 0.0001 se 0.0001
+15000 floorall_h0 wiki paired diff mean 0.0001 se 0.0000
+15000 floorall_h0 overall paired diff mean 0.0000 se 0.0000
+15000 floorall5 en_web paired diff mean -0.0001 se 0.0002
+15000 floorall5 zh_web paired diff mean 0.0000 se 0.0003
+15000 floorall5 code paired diff mean 0.0006 se 0.0005
+15000 floorall5 math paired diff mean 0.0004 se 0.0001
+15000 floorall5 wiki paired diff mean 0.0008 se 0.0003
+15000 floorall5 overall paired diff mean 0.0004 se 0.0001

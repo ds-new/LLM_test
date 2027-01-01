@@ -1,0 +1,38 @@
+# container test of watch_switch_1231.py f99c7eef253fa02c, 2026-12-31 11:21:24
+## fake tree
+runs/t1231_a4_value_residual/ckpt/step_00001000/DONE
+runs/t1231_a4_value_residual/ckpt/step_00001000/meta.json
+runs/t1231_a4_value_residual/ckpt/step_00001000/model.pt
+runs/t1231_a4_value_residual/ckpt/step_00002000/DONE
+runs/t1231_a4_value_residual/ckpt/step_00002000/meta.json
+runs/t1231_a4_value_residual/ckpt/step_00002000/model.pt
+runs/t1231_a5_peri_ln/ckpt/step_00001000/DONE
+runs/t1231_a5_peri_ln/ckpt/step_00001000/meta.json
+runs/t1231_a5_peri_ln/ckpt/step_00001000/model.pt
+runs/t1231_a5_peri_ln/ckpt/step_00002000.tmp/DONE
+runs/t1231_a5_peri_ln/ckpt/step_00002000.tmp/meta.json
+runs/t1231_a5_peri_ln/ckpt/step_00002000.tmp/model.pt
+runs/t1231_a6_xsa/ckpt/step_00001000/DONE
+runs/t1231_a6_xsa/ckpt/step_00001000/meta.json
+runs/t1231_a6_xsa/ckpt/step_00001000/model.pt
+runs/t1231_a6_xsa/ckpt/step_00002000/DONE
+runs/t1231_a6_xsa/ckpt/step_00002000/model.pt
+## pass 1 (--once)
+[watch] 2026-12-31 11:21:26 start; script f99c7eef253fa02c; runs ['t1231_a4_value_residual', 't1231_a5_peri_ln', 't1231_a6_xsa']; deadline 2026-12-31 18:30
+[watch] 2026-12-31 11:21:26 wrote switch_t1231_a4_value_residual_step00001000.json (1 tensors: blocks.7.mixer.vr_logit)
+[watch] 2026-12-31 11:21:26 wrote switch_t1231_a4_value_residual_step00002000.json (1 tensors: blocks.7.mixer.vr_logit)
+[watch] 2026-12-31 11:21:26 wrote switch_t1231_a5_peri_ln_step00001000.json (2 tensors: blocks.0.post_mixer_norm.weight, blocks.0.post_mlp_norm.weight)
+[watch] 2026-12-31 11:21:26 wrote switch_t1231_a6_xsa_step00001000.json (2 tensors: blocks.3.mixer.xsa_gate, blocks.7.mixer.xsa_gate)
+[watch] 2026-12-31 11:21:26 missed t1231_a6_xsa/step_00002000: UnpicklingError('Weights only load failed. In PyTorch 2.6, we changed the default value of the `weights_only` argument in `torch.load` from `False` to `True`. Re-running `torch.load` with `weights_
+rc=0
+## pass 2 (loop; DONE for all three runs; step 2000 of a4 now complete)
+[watch] 2026-12-31 11:21:28 start; script f99c7eef253fa02c; runs ['t1231_a4_value_residual', 't1231_a5_peri_ln', 't1231_a6_xsa']; deadline 2026-12-31 18:30
+[watch] 2026-12-31 11:21:28 missed t1231_a6_xsa/step_00002000: UnpicklingError('Weights only load failed. In PyTorch 2.6, we changed the default value of the `weights_only` argument in `torch.load` from `False` to `True`. Re-running `torch.load` with `weights_
+[watch] 2026-12-31 11:21:28 every watched run has DONE; stop
+rc=0
+## outputs
+switch_t1231_a4_value_residual_step00001000.json
+switch_t1231_a4_value_residual_step00002000.json
+switch_t1231_a5_peri_ln_step00001000.json
+switch_t1231_a6_xsa_step00001000.json
+{"model_pt_size": 1877, "model_pt_mtime": 1798687221.4887457, "meta": {"step": 1000, "tokens_seen": 131072000}, "params": {"blocks.7.mixer.vr_logit": {"shape": [2], "values": [0.3, -0.2], "summary": {"n": 2, "mean": 0.05000000447034836, "std": 0.25, "min": -0.20000000298023224, "max": 0.30000001192092896, "abs_mean": 0.25}, "sigmoid": [0.5744425, 0.450166]}}, "run": "t1231_a4_value_residual", "checkpoint": "step_00001000", "read_at": "2026-12-31 11:21:26", "read_s": 0.02, "script_sha16": "f99c7eef253fa02c", "torch": "2.8.0+cu128"}

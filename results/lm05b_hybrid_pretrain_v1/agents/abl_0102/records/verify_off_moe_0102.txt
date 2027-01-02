@@ -1,0 +1,4 @@
+default: params 72,485,216; identical: {'state_sha': True, 'names': True, 'n_params': True, 'logits_sha': True, 'train': True}; train ce_sum 2149.2271, keys ['ce_sum', 'lse_sum', 'n_tokens', 'z_sum']
+kda: params 73,646,384; identical: {'state_sha': True, 'names': True, 'n_params': True, 'logits_sha': True, 'train': True}; train ce_sum 2152.1951, keys ['ce_sum', 'lse_sum', 'n_tokens', 'z_sum']
+gdn2: params 79,913,264; identical: {'state_sha': True, 'names': True, 'n_params': True, 'logits_sha': True, 'train': True}; train ce_sum 2146.9592, keys ['ce_sum', 'lse_sum', 'n_tokens', 'z_sum']
+RESULT identical

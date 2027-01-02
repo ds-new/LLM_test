@@ -1,0 +1,3 @@
+index, name, memory.used [MiB], memory.total [MiB], utilization.gpu [%]
+0, NVIDIA A800 80GB PCIe, 0 MiB, 81920 MiB, 0 %
+1, NVIDIA A800 80GB PCIe, 0 MiB, 81920 MiB, 0 %

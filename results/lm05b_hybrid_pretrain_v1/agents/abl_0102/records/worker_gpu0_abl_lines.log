@@ -1,0 +1,7 @@
+[abl] 2027-01-02 12:24:55 worker gpu 0 start; abl_0102.sh 7f76e751ff1ed9c5 lm05b_env.sh 6f860fc1272557b5 specs_0102.txt 57e270fe32bf7500 run_train.sh db5848c6c49c9d23 config.py 691b504f5cbfabae model.py 1cd21402562b4652 gdn.py c798c2410aae427c flops.py 1bfa72a83883068c python /root/autodl-tmp/envs/lm05b/bin/python fla 0.6.2 gdn2/chunk.py cfadaf50b231176c
+[abl] 2027-01-02 12:25:08 start t0102_gdn2 on GPU 0 (free 8715198464 B): --set run_name=t0102_gdn2 --model_set gdn_decay=channel gdn_gates=channel
+[abl] 2027-01-02 14:23:14 end t0102_gdn2 rc=0
+[abl] 2027-01-02 14:23:14 keep /root/autodl-tmp/runs/t0102_gdn2/ckpt (final checkpoint, for a state-norm probe)
+[abl] 2027-01-02 14:23:14 start t0102_base on GPU 0 (free 7021256704 B): --set run_name=t0102_base
+[abl] 2027-01-02 15:47:33 end t0102_base rc=0
+[abl] 2027-01-02 15:47:34 worker gpu 0 done

@@ -1,0 +1,5 @@
+t0102_dense3 DONE 2027-01-02T18:00:46
+t0102_moe records after it: 78 (steps 6860-7630), median tokens/s 143,871
+registered median tokens/s (steps 1000 on) 143,692; base 207,463
+m1 time-adjusted with slope 3000-6000: registered +0.0049, with the after-dense3 speed +0.0048
+m1 time-adjusted with slope 4500-6000: registered +0.0021, with the after-dense3 speed +0.0020

@@ -1,0 +1,15 @@
+# Tiny linear-attention ablations of 2027-01-02 (Gated DeltaNet-2, KDA, a parameter-matched wide GDN and a same-day
+# base), read by abl_0102.sh and check_abl_0102.py. One run per line: name|gpu|train overrides (--set)|model overrides
+# (--model_set). Each GPU runs its lines in file order. Run directories are /root/autodl-tmp/runs/t0102_<name>. Seed
+# 1234 (tiny.yaml's), as the 12-31 and 01-01 variants; the G1 reference is the two 12-31 base seeds.
+# gdn2: channel-wise decay (KDA's low-rank decay projection) plus channel-wise erase and write gates (Gated DeltaNet-2),
+#       79,913,264 parameters (+7,428,048 over the base's 72,485,216; +19.1% of its non-embedding parameters)
+# gdn_wide: the base GDN with d_ff 2144 instead of 1536, 79,956,320 parameters (+0.054% over gdn2) and the same FLOPs
+#       per token within 0.05%: the control that separates the mechanism from the parameters
+# base: the unchanged tiny model at seed 1234 on the same day and code: the same-seed control and the same-day
+#       throughput for the time adjustment; it fills GPU 0's slot while GPU 1 runs kda, so the wall time is unchanged
+# kda: channel-wise decay only (gdn_decay=channel), 73,646,384 parameters
+gdn2|0||gdn_decay=channel gdn_gates=channel
+gdn_wide|1||d_ff=2144
+base|0||
+kda|1||gdn_decay=channel

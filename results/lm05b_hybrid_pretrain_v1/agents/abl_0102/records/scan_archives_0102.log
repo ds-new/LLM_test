@@ -1,0 +1,7 @@
+[scan] 2027-01-02 18:24:24 lm05b_records_0101.tar.gz (28551846 B, sha256 88a8c45f629a4283): 2420 files scanned, 5 inner archives opened, 0 with a token-like string (names only in lm05b_records_0101.tar.gz.scan.txt)
+[scan] 2027-01-02 18:24:24 lm05b_records_0102.tar.gz (12728990 B, sha256 b4b91c2d4232633b): 2509 files scanned, 1 inner archives opened, 0 with a token-like string (names only in lm05b_records_0102.tar.gz.scan.txt)
+[scan] 2027-01-02 18:24:25 lm05b-ablations-1231_wandb.tar.gz (3467228 B, sha256 73fca11545712e19): 32 files scanned, 0 inner archives opened, 0 with a token-like string (names only in lm05b-ablations-1231_wandb.tar.gz.scan.txt)
+[scan] 2027-01-02 18:24:25 lm05b-ablations-0101_wandb.tar.gz (1762334 B, sha256 403e6963ffbeff3a): 16 files scanned, 0 inner archives opened, 0 with a token-like string (names only in lm05b-ablations-0101_wandb.tar.gz.scan.txt)
+[scan] 2027-01-02 18:24:25 lm05b-ablations_wandb_latest.tar.gz (3626321 B, sha256 f1ab933695cbbc5a): 40 files scanned, 0 inner archives opened, 0 with a token-like string (names only in lm05b-ablations_wandb_latest.tar.gz.scan.txt)
+[scan] 2027-01-02 18:24:25 lm05b_wandb_latest.tar.gz (8925654 B, sha256 d093e27c90a3ded9): 28 files scanned, 0 inner archives opened, 0 with a token-like string (names only in lm05b_wandb_latest.tar.gz.scan.txt)
+[scan] 2027-01-02 18:24:38 lm05b_eval_samples_0101.tar.gz (146340841 B, sha256 81c2ff84dde91177): 116 files scanned, 0 inner archives opened, 0 with a token-like string (names only in lm05b_eval_samples_0101.tar.gz.scan.txt)

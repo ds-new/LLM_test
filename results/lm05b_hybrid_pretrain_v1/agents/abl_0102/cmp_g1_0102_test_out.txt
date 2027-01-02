@@ -1,0 +1,4 @@
+clean: PASS rc 0
+delta +2e-4: FAIL rc 1
+d_math +2e-4: FAIL rc 1
+TEST OK

@@ -1,0 +1,91 @@
+== wandb pack
+[scan] 12 staged files scanned, 0 hits
+[pack] 2027-01-02 17:33:03 527 B sha256 7763c01a05892768
+offline-run-20270102_1200-t0102_base
+offline-run-20270102_1200-t0102_dense3
+offline-run-20270102_1200-t0102_gdn2
+offline-run-20270102_1200-t0102_gdn_wide
+offline-run-20270102_1200-t0102_kda
+offline-run-20270102_1200-t0102_moe
+rc=0
+scan file bytes: 0
+== again (exists)
+refused: /tmp/fake0102.rF2J5F/wandb_offline/lm05b-ablations-0102_wandb.tar.gz exists
+rc=2
+== no DONE
+refused: t0102_moe has no DONE
+rc=2
+== no wandb
+refused: t0102_kda has no wandb folder
+rc=2
+== two offline runs
+refused: t0102_base has 2 offline runs, expected 1
+rc=2
+== token inside a staged wandb file (binary)
+refused: 1 staged files contain a token-like string (names only in <T>/wandb_offline/lm05b-ablations-0102_wandb.scan.txt)
+rc=2
+-- scan file:
+wandb/offline-run-20270102_1200-t0102_gdn2/run-leak.wandb
+-- pack exists: no
+== stage folders left: 0
+== records pack
+rc=0
+[pack] 2027-01-02 17:33:03 30 record files; 2 left out by the scan
+523 MANIFEST.txt
+92 SHA256SUMS
+871 files_records.txt
+3740 lm05b_records_0102.tar.gz
+90 scan.txt
+e2b0399d8c1d5771e2d52407fce3349d5207b604aa021d5694e4a319e5fcee11  lm05b_records_0102.tar.gz
+-- scan
+lm05b_agents/abl_0102/records/leak_binary.bin
+lm05b_agents/abl_0102/records/leak_xsrf.txt
+-- files
+eval/a/results.json
+lm05b_agents/abl_0102/pack_records_0102.sh
+lm05b_agents/abl_0102/pack_wandb_0102.sh
+lm05b_agents/abl_0102/records/a.txt
+lm05b_agents/decisions.md
+logs/train_1.log
+runs/t0102_base/DONE
+runs/t0102_base/config.json
+runs/t0102_base/metrics.jsonl
+runs/t0102_base/wandb_run_id.txt
+runs/t0102_dense3/DONE
+runs/t0102_dense3/config.json
+runs/t0102_dense3/metrics.jsonl
+runs/t0102_dense3/wandb_run_id.txt
+runs/t0102_gdn2/DONE
+runs/t0102_gdn2/config.json
+runs/t0102_gdn2/metrics.jsonl
+runs/t0102_gdn2/wandb_run_id.txt
+runs/t0102_gdn_wide/DONE
+runs/t0102_gdn_wide/config.json
+runs/t0102_gdn_wide/metrics.jsonl
+runs/t0102_gdn_wide/wandb_run_id.txt
+runs/t0102_kda/DONE
+runs/t0102_kda/config.json
+runs/t0102_kda/metrics.jsonl
+runs/t0102_kda/wandb_run_id.txt
+runs/t0102_moe/DONE
+runs/t0102_moe/config.json
+runs/t0102_moe/metrics.jsonl
+runs/t0102_moe/wandb_run_id.txt
+-- manifest
+== files_records.txt
+       1 files              2 B  eval/a
+       3 files           7812 B  lm05b_agents/abl_0102
+       1 files             89 B  lm05b_agents/decisions.md
+       1 files              4 B  logs/train_1.log
+       4 files             19 B  runs/t0102_base
+       4 files             19 B  runs/t0102_dense3
+       4 files             19 B  runs/t0102_gdn2
+       4 files             19 B  runs/t0102_gdn_wide
+       4 files             19 B  runs/t0102_kda
+       4 files             19 B  runs/t0102_moe
+lm05b_records_0102.tar.gz: OK
+-- archive members matching ckpt|samples_|tree_mod|__pycache__|ms_upload|leak|wandb_offline: 0
+-- decisions.md and both packers in the archive: 3
+== again (exists)
+refused: <T>/records_0102 exists
+rc=2

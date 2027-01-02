@@ -1,0 +1,3 @@
+gpu_uuid, pid, process_name, used_gpu_memory [MiB]
+GPU-<masked: GPU 0>, 11708, /root/autodl-tmp/envs/lm05b/bin/python, 28260 MiB
+GPU-<masked: GPU 1>, 12128, /root/autodl-tmp/envs/lm05b/bin/python, 24678 MiB

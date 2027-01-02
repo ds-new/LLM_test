@@ -1,0 +1,84 @@
+--- tests/test_gpu.py
++++ tests/test_gpu.py
+@@ -167,11 +167,18 @@
+ 
+ @cuda
+ def test_moe_compiled_matches_eager_and_bf16_step():
+-    """Mixture of experts on the GPU: compiled blocks (the routed part runs outside the graph) give the eager logits
+-    and, for one bf16 training forward and backward, the eager gradients (autograd across the graph break, red team
+-    m6); one step with the combined optimizer is finite, reaches the router and keeps every expert's gradient defined
+-    (an expert with no tokens gets zeros)."""
++    """Mixture of experts on the GPU, bf16 autocast: compiled blocks (the routed part runs outside the graph) give the
++    eager logits and training gradients (autograd across the graph break, red team m6) when both passes take the same
++    routing decisions. Routing is discontinuous: a near-tie can flip under bf16 rounding (about 4% of tokens with a
++    fresh router and still 2% with a tenfold one, records/diag_moe_compile_0102.json and pytest_moe_fix_v2_*.log,
++    2027-01-02 16:00-16:07), so the first eager pass records each MoE layer's top-k experts and every later pass
++    replays them, with the weights recomputed from that pass's own router probabilities. Then one bf16 step with the
++    combined optimizer is finite, reaches the router and keeps every expert's gradient defined (an expert with no
++    tokens gets zeros)."""
++    from unittest import mock
++
+     from lm05b.config import OptimConfig
++    from lm05b.model.layers import MoE
+     from lm05b.model.model import LM
+     from lm05b.optim.build import CombinedOptimizer
+ 
+@@ -185,29 +192,49 @@
+     ids[:, 0] = 0
+     ids[0, 400] = 0
+     tgt = torch.roll(ids, -1, 1)
++    n_moe = sum(isinstance(b.mlp, MoE) for b in m.blocks)
++    recorded, state, route = [], {"replay": False, "i": 0}, MoE.route
++
++    def replaying_route(self, xf):
++        logits, probs, topi, wts = route(self, xf)
++        if not state["replay"]:
++            recorded.append(topi.detach())
++            return logits, probs, topi, wts
++        topi = recorded[state["i"] % n_moe]
++        state["i"] += 1
++        topv = probs.gather(-1, topi)
++        return logits, probs, topi, topv / topv.sum(-1, keepdim=True)
++
++    def logits():
++        state["i"] = 0
++        with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
++            return m(ids).float()
+ 
+     def grads():
++        state["i"] = 0
+         m.zero_grad(set_to_none=True)
+         with torch.autocast("cuda", dtype=torch.bfloat16):
+             o = m(ids, tgt)
+         (o["ce_sum"] / o["n_tokens"]).backward()
+         return o, torch.cat([p.grad.float().flatten() for p in m.parameters()])
+ 
+-    with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
+-        eager = m(ids).float()
+-    _, g_eager = grads()
+-    m.compile_blocks()
+-    with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
+-        comp = m(ids).float()
++    with mock.patch.object(MoE, "route", replaying_route):
++        eager = logits()
++        assert len(recorded) == n_moe > 0
++        state["replay"] = True
++        _, g_eager = grads()
++        m.compile_blocks()
++        comp = logits()
++        _, g_comp = grads()
+     assert (eager - comp).abs().max() < 5e-2
+-    out, g_comp = grads()
+     assert ((g_comp - g_eager).norm() / g_eager.norm()).item() < 5e-2
+     opt = CombinedOptimizer(m, OptimConfig(), dev)
++    out, _ = grads()   # the layer's own routing from here on
+     assert out["moe_aux_sum"].item() > 0
+     assert all(p.grad is not None and torch.isfinite(p.grad).all() for p in m.parameters())
+-    before = m.blocks[0].mlp.router.weight.detach().clone()
++    before_w = m.blocks[0].mlp.router.weight.detach().clone()
+     opt.step()
+-    assert torch.isfinite(out["ce_sum"]) and not torch.equal(before, m.blocks[0].mlp.router.weight)
++    assert torch.isfinite(out["ce_sum"]) and not torch.equal(before_w, m.blocks[0].mlp.router.weight)
+ 
+ 
+ @cuda

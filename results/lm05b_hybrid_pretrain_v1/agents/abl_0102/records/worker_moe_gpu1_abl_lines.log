@@ -1,0 +1,4 @@
+[abl] 2027-01-02 16:13:39 worker gpu 1 start; abl_moe_0102.sh a0b349895da95ebd lm05b_env.sh 6f860fc1272557b5 specs_moe_0102.txt f612e9916a0127d9 run_train.sh db5848c6c49c9d23 config.py ab754cef4320bbde model.py f4f9ddb1d95219ed gdn.py c798c2410aae427c layers.py 8261ba6336feea30 flops.py c3f03fa8370c5d3e python /root/autodl-tmp/envs/lm05b/bin/python fla 0.6.2 gdn2/chunk.py cfadaf50b231176c
+[abl] 2027-01-02 16:13:46 start t0102_dense3 on GPU 1 (free 6708355072 B): --set run_name=t0102_dense3 --model_set d_ff=4608
+[abl] 2027-01-02 18:00:46 end t0102_dense3 rc=0
+[abl] 2027-01-02 18:00:46 worker gpu 1 done

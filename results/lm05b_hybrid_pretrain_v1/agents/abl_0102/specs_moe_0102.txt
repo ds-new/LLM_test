@@ -1,0 +1,10 @@
+# Tiny mixture-of-experts comparison of 2027-01-02 (user 12:10: "moe的对比也做"), read by abl_moe_0102.sh and
+# check_moe_0102.py. One run per line: name|gpu|train overrides (--set)|model overrides (--model_set). Run directories
+# are /root/autodl-tmp/runs/t0102_<name>. Seed 1234 (tiny.yaml's). The same-seed, same-day dense control is t0102_base
+# (the four ablations' run; verify_off_moe_0102.py: the default model is bit-identical under the MoE code).
+# moe: every MLP replaced by a router over 8 SwiGLU experts of width 512, top 2 per token (moe_top_k's default),
+#       plus a shared SwiGLU expert of width 512: a token runs 512 + 2 x 512 = 1536, the base's d_ff, so FLOPs per
+#       token are the base's x 1.0004 (the router); 110,266,720 parameters (76,712,288 non-embedding, 1.97x the base's)
+# dense3: the base with d_ff 4608: 110,233,952 parameters (0.03% fewer than moe; the router's), FLOPs x 1.4514
+moe|0||moe_experts=8 moe_d_ff=512 moe_shared_d_ff=512
+dense3|1||d_ff=4608

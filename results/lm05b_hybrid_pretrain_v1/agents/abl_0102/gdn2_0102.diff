@@ -1,0 +1,389 @@
+--- lm05b/config.py	2027-01-01 16:20:07.581908324 +0800
++++ /home/claude/gdn2_0102/repo/lm05b/config.py	2027-01-02 09:49:40.016867072 +0800
+@@ -46,6 +46,10 @@
+                                 # channel (Kimi Delta Attention, low-rank gate projection; not Qwen3.5-exportable)
+     gdn_neg_eigval: bool = False  # beta in (0, 2) so the transition can have negative eigenvalues (state tracking;
+                                   # Grazzi et al. 2024, Olmo Hybrid); not Qwen3.5-exportable
++    gdn_gates: str = "scalar"   # scalar: one write strength beta per head (Gated DeltaNet, KDA) | channel: beta split into
++                                # a channel-wise erase gate over the key channels and a channel-wise write gate over the
++                                # value channels (Gated DeltaNet-2, Hatamizadeh et al. 2026; 2027-01-02 tiny ablation);
++                                # needs gdn_decay=channel and gdn_n_v_heads == gdn_n_heads; not Qwen3.5-exportable
+ 
+     # ---- MLP
+     mlp_type: str = "swiglu"  # swiglu (HF-exportable) | relu2
+@@ -128,6 +132,8 @@
+             problems.append("gdn_decay=channel (Kimi Delta Attention) has no Qwen3.5 equivalent")
+         if self.gdn_neg_eigval:
+             problems.append("gdn_neg_eigval (beta in (0, 2)) is not in Qwen3.5")
++        if self.gdn_gates != "scalar":
++            problems.append("gdn_gates=channel (Gated DeltaNet-2) has no Qwen3.5 equivalent")
+         if self.loop_on():
+             problems.append("looped depth (loop_count > 1) is not in Qwen3.5")
+         return (not problems, problems)
+@@ -144,6 +150,12 @@
+             raise ValueError("gdn_n_v_heads must be a multiple of gdn_n_heads")
+         if self.gdn_decay not in ("scalar", "channel"):
+             raise ValueError("gdn_decay must be scalar|channel")
++        if self.gdn_gates not in ("scalar", "channel"):
++            raise ValueError("gdn_gates must be scalar|channel")
++        if self.gdn_gates == "channel" and self.gdn_decay != "channel":
++            raise ValueError("gdn_gates=channel (Gated DeltaNet-2) needs gdn_decay=channel")
++        if self.gdn_gates == "channel" and "G" in kinds and self.gdn_n_v_heads != self.gdn_n_heads:
++            raise ValueError("gdn_gates=channel needs gdn_n_v_heads == gdn_n_heads (fla.ops.gdn2 has no grouped form)")
+         if self.attn_gate not in ("elementwise", "headwise", "none"):
+             raise ValueError("attn_gate must be elementwise|headwise|none")
+         if self.mlp_type not in ("swiglu", "relu2"):
+--- lm05b/model/gdn.py	2026-12-28 15:52:30.750669214 +0800
++++ /home/claude/gdn2_0102/repo/lm05b/model/gdn.py	2027-01-02 10:25:06.983909268 +0800
+@@ -9,9 +9,15 @@
+                        low-rank projection d -> V -> HV*K, dt_bias per channel (Kimi Team 2025)
+   * gdn_neg_eigval     beta_t = 2 * sigmoid(.) in (0, 2): the transition I - beta k k^T can have negative
+                        eigenvalues, which state tracking needs (Grazzi et al. 2024; Olmo Hybrid)
++  * gdn_gates=channel  Gated DeltaNet-2 (on top of gdn_decay=channel): beta splits into an erase gate b_t over the K
++                       key channels and a write gate w_t over the V value channels, each sigmoid(linear(x)),
++                           S_t = (I - k_t (b_t * k_t)^T) Diag(a_t) S_{t-1} + k_t (w_t * v_t)^T
++                       (Hatamizadeh et al. 2026); without gdn_neg_eigval, b = w = beta gives KDA back. With it, only
++                       b is in (0, 2) and w stays in (0, 1) (fla's documented ranges), so that reduction no longer holds.
+ 
+ Backends
+-  * fla   : flash-linear-attention `chunk_gated_delta_rule` / `chunk_kda` Triton kernels (GPU, varlen via cu_seqlens)
++  * fla   : flash-linear-attention `chunk_gated_delta_rule` / `chunk_kda` / `chunk_gdn2` Triton kernels (GPU, varlen
++            via cu_seqlens)
+   * torch : exact recurrent reference (CPU tests and debugging; O(T) Python loop)
+ Document boundaries reset the recurrent state and mask the short causal convolution.
+ """
+@@ -112,6 +118,15 @@
+     return chunk_kda, _fla_extra(chunk_kda)
+ 
+ 
++@functools.lru_cache(maxsize=None)
++def _fla_gdn2_kernel():
++    try:
++        from fla.ops.gdn2 import chunk_gdn2
++    except Exception:
++        return None
++    return chunk_gdn2, _fla_extra(chunk_gdn2)
++
++
+ def resolve_gdn_backend(name: str, device: torch.device) -> str:
+     """auto: the fla chunk kernel on CUDA, the exact recurrent reference on CPU. On CUDA a missing fla is an error
+     (LM05B_ALLOW_TORCH_GDN=1 allows the reference): the reference loops over time and needs O(T) activation
+@@ -134,9 +149,12 @@
+     return (xf * torch.rsqrt((xf * xf).sum(-1, keepdim=True) + eps)).to(x.dtype)
+ 
+ 
+-def gdn_recurrent_reference(q, k, v, g, beta, scale: float, seg_start: Optional[torch.Tensor]):
++def gdn_recurrent_reference(q, k, v, g, beta, scale: float, seg_start: Optional[torch.Tensor],
++                            w: Optional[torch.Tensor] = None):
+     """Exact gated delta rule. q,k: [B,T,H,K] (already L2-normalised); v: [B,T,HV,V]; beta: [B,T,HV];
+-    g: [B,T,HV] (one decay per head) or [B,T,HV,K] (one per key channel, Kimi Delta Attention)."""
++    g: [B,T,HV] (one decay per head) or [B,T,HV,K] (one per key channel, Kimi Delta Attention).
++    With w (Gated DeltaNet-2): beta is the erase gate b [B,T,HV,K] and w the write gate [B,T,HV,V]; the state reads at
++    the erase-gated key and writes the write-gated value: S += k (w * v - S^T (b * k))^T after the decay."""
+     B, T, H, K = q.shape
+     HV, V = v.shape[2], v.shape[3]
+     if HV != H:
+@@ -144,6 +162,7 @@
+         k = k.repeat_interleave(HV // H, dim=2)
+     qf = q.float() * scale
+     kf, vf, gf, bf = k.float(), v.float(), g.float(), beta.float()
++    wf = None if w is None else w.float()
+     S = torch.zeros(B, HV, K, V, dtype=torch.float32, device=q.device)
+     outs = []
+     for t in range(T):
+@@ -152,19 +171,29 @@
+             S = S * keep
+         S = S * (gf[:, t].exp().unsqueeze(-1) if gf.dim() == 4 else gf[:, t].exp().view(B, HV, 1, 1))
+         kt = kf[:, t]
+-        pred = torch.einsum("bhkv,bhk->bhv", S, kt)
+-        delta = (vf[:, t] - pred) * bf[:, t].unsqueeze(-1)
++        if wf is None:
++            pred = torch.einsum("bhkv,bhk->bhv", S, kt)
++            delta = (vf[:, t] - pred) * bf[:, t].unsqueeze(-1)
++        else:  # Gated DeltaNet-2
++            pred = torch.einsum("bhkv,bhk->bhv", S, kt * bf[:, t])
++            delta = vf[:, t] * wf[:, t] - pred
+         S = S + kt.unsqueeze(-1) * delta.unsqueeze(-2)
+         outs.append(torch.einsum("bhkv,bhk->bhv", S, qf[:, t]))
+     return torch.stack(outs, dim=1).to(v.dtype)
+ 
+ 
+ @torch.compiler.disable
+-def gdn_core(q, k, v, g, beta, scale: float, backend: Optional[str] = None) -> torch.Tensor:
++def gdn_core(q, k, v, g, beta, scale: float, backend: Optional[str] = None,
++             w: Optional[torch.Tensor] = None) -> torch.Tensor:
++    """w is the write gate of Gated DeltaNet-2 (beta is then its erase gate); None for Gated DeltaNet and KDA."""
+     docs = get_doc_context()
+     backend = backend or docs.gdn_backend
+     if backend == "fla":
+-        if g.dim() == 4:  # per-channel decay: Kimi Delta Attention kernel
++        if w is not None:  # channel-wise erase and write gates: Gated DeltaNet-2 kernel
++            got = _fla_gdn2_kernel()
++            if got is None:
++                raise RuntimeError("gdn_gates=channel needs fla.ops.gdn2 (added to flash-linear-attention in 2026-05)")
++        elif g.dim() == 4:  # per-channel decay: Kimi Delta Attention kernel
+             got = _fla_kda_kernel()
+             if got is None:
+                 raise RuntimeError("gdn_decay=channel needs fla.ops.kda (pip install -U flash-linear-attention)")
+@@ -177,15 +206,20 @@
+         if not extra.get("use_qk_l2norm_in_kernel"):
+             q, k = l2norm(q), l2norm(k)
+         B, T = q.shape[:2]
++        # Gated DeltaNet-2's gates go by keyword: K == V in our configs, so a signature with b and w swapped would not
++        # fail on shape; by keyword a changed signature is an immediate error. beta of GDN / KDA stays positional.
++        pos = (beta,) if w is None else ()
++        gkw = {} if w is None else {"b": beta, "w": w}
+         if docs.single_segment:
+-            o, _ = fn(q, k, v, g, beta, scale=scale, initial_state=None, output_final_state=False, **extra)
++            o, _ = fn(q, k, v, g, *pos, scale=scale, initial_state=None, output_final_state=False, **gkw, **extra)
+             return o
+         flat = lambda t: t.reshape(1, B * T, *t.shape[2:])
+-        o, _ = fn(flat(q), flat(k), flat(v), flat(g), flat(beta), scale=scale, initial_state=None,
+-                  output_final_state=False, cu_seqlens=docs.cu_seqlens_long, **extra)
++        o, _ = fn(flat(q), flat(k), flat(v), flat(g), *(flat(t) for t in pos), scale=scale, initial_state=None,
++                  output_final_state=False, cu_seqlens=docs.cu_seqlens_long,
++                  **{name: flat(t) for name, t in gkw.items()}, **extra)
+         return o.reshape(B, T, *o.shape[2:])
+     seg = None if docs.single_segment else docs.seg_start
+-    return gdn_recurrent_reference(l2norm(q), l2norm(k), v, g, beta, scale, seg)
++    return gdn_recurrent_reference(l2norm(q), l2norm(k), v, g, beta, scale, seg, w)
+ 
+ 
+ @functools.lru_cache(maxsize=None)
+@@ -245,7 +279,12 @@
+         self.conv_dim = 2 * self.key_dim + self.value_dim
+         self.in_proj_qkv = nn.Linear(d, self.conv_dim, bias=False)   # rows [q | k | v]
+         self.in_proj_z = nn.Linear(d, self.value_dim, bias=False)    # output gate
+-        self.in_proj_b = nn.Linear(d, self.HV, bias=False)           # beta logits
++        self.channel_gates = getattr(cfg, "gdn_gates", "scalar") == "channel"
++        if self.channel_gates:  # Gated DeltaNet-2: erase gate over the key channels, write gate over the value channels
++            self.in_proj_erase = nn.Linear(d, self.HV * self.K, bias=False)
++            self.in_proj_write = nn.Linear(d, self.value_dim, bias=False)
++        else:
++            self.in_proj_b = nn.Linear(d, self.HV, bias=False)       # beta logits
+         self.channel_decay = cfg.gdn_decay == "channel"
+         self.beta_scale = 2.0 if cfg.gdn_neg_eigval else 1.0
+         self.a_max = float(getattr(cfg, "gdn_a_max", 0.0))
+@@ -283,8 +322,12 @@
+         k = k.reshape(B, T, self.H, self.K)
+         v = v.reshape(B, T, self.HV, self.V)
+         z = self.in_proj_z(x).reshape(B, T, self.HV, self.V)
+-        beta = torch.sigmoid(self.in_proj_b(x))
+-        if self.beta_scale != 1.0:
++        if self.channel_gates:  # Gated DeltaNet-2: beta is the erase gate b over the key channels, w the write gate
++            beta = torch.sigmoid(self.in_proj_erase(x)).reshape(B, T, self.HV, self.K)
++            wgate = torch.sigmoid(self.in_proj_write(x)).reshape(B, T, self.HV, self.V)
++        else:
++            beta, wgate = torch.sigmoid(self.in_proj_b(x)), None
++        if self.beta_scale != 1.0:  # negative eigenvalues: beta (with channel gates, the erase gate) in (0, 2)
+             beta = beta * self.beta_scale
+         a = self.A_log.float().exp()
+         if self.a_max > 0:  # cap the decay rate: a runaway head stops growing and its A_log gets no gradient
+@@ -296,10 +339,13 @@
+             g = -a * F.softplus(self.in_proj_a(x).float() + self.dt_bias.float())
+         if self.g_floor > 0:  # floor the per-token log-decay: exp(-20) ~ 2e-9 is already a full reset, so the output
+             g = g.clamp(min=-self.g_floor)  # is unchanged, while saturated tokens send no gradient into A_log / dt_bias / a_proj
+-        o = gdn_core(q, k, v, g, beta, self.scale)
++        # the default path calls gdn_core exactly as before the Gated DeltaNet-2 option (tests patch it by that form)
++        o = gdn_core(q, k, v, g, beta, self.scale) if wgate is None else gdn_core(q, k, v, g, beta, self.scale, w=wgate)
+         if self._diag is not None:
+             self._diag["decay_mean"] = g.exp().mean().item()
+-            self._diag["beta_mean"] = beta.float().mean().item()
++            self._diag["beta_mean"] = beta.float().mean().item()   # with channel gates: the erase gate's mean
++            if wgate is not None:
++                self._diag["write_mean"] = wgate.float().mean().item()
+             if self.layer_idx == 0 and g.dim() == 3:  # v3.1: per head of layer 0, the share of positions at the floor and
+                 b5 = (g < -5.0).float().mean(dim=(0, 1)).tolist()  # with g < -5 (diagnostics pass only, eager)
+                 fl = ((g <= -self.g_floor + 1e-4).float().mean(dim=(0, 1)).tolist() if self.g_floor > 0 else [0.0] * len(b5))
+--- lm05b/model/model.py	2027-01-01 16:02:52.959159160 +0800
++++ /home/claude/gdn2_0102/repo/lm05b/model/model.py	2027-01-02 09:49:40.019030817 +0800
+@@ -348,7 +348,8 @@
+             muon(pre + "in_proj_z.weight", "gdn_z", ("rows", [mod.V] * mod.HV))
+             muon(pre + "out_proj.weight", "gdn_o", ("cols", [mod.V] * mod.HV))
+             gates = ("in_proj_f_down", "in_proj_f_up") if mod.channel_decay else ("in_proj_a",)
+-            for gname in gates + ("in_proj_b",):
++            betas = ("in_proj_erase", "in_proj_write") if mod.channel_gates else ("in_proj_b",)
++            for gname in gates + betas:
+                 specs[pre + gname + ".weight"] = ParamSpec("adamw", "gdn_gate", True)
+             specs[pre + "conv_weight"] = ParamSpec("adamw", "gdn_conv", False)
+             specs[pre + "A_log"] = ParamSpec("adamw", "gdn_scalar", False)
+--- lm05b/tools/flops.py	2027-01-01 16:03:16.555160563 +0800
++++ /home/claude/gdn2_0102/repo/lm05b/tools/flops.py	2027-01-02 09:49:40.019405381 +0800
+@@ -34,7 +34,10 @@
+         decay_proj, decay_bias = d * hvd + hvd * hv * hk, hv * hk
+     else:
+         decay_proj, decay_bias = d * hv, hv
+-    gdn_layer = d * conv + d * vd + d * hv + decay_proj + conv * cfg.gdn_conv_size + hv + decay_bias \
++    # beta projection d -> HV, or with gdn_gates=channel (Gated DeltaNet-2) the erase gate d -> HV*K and the write
++    # gate d -> HV*V
++    beta_proj = d * hv * hk + d * vd if cfg.gdn_gates == "channel" else d * hv
++    gdn_layer = d * conv + d * vd + beta_proj + decay_proj + conv * cfg.gdn_conv_size + hv + decay_bias \
+         + hvd + vd * d
+     mlp_layer = (3 if cfg.mlp_type == "swiglu" else 2) * d * cfg.d_ff
+     norms_layer = d * (4 if cfg.peri_ln else 2)
+--- tests/test_model.py	2026-12-25 13:52:32.000000000 +0800
++++ /home/claude/gdn2_0102/repo/tests/test_model.py	2027-01-02 10:25:06.984690946 +0800
+@@ -105,7 +105,9 @@
+                                 dict(attn_gate="headwise"), dict(attn_gate="none", qk_norm=False),
+                                 dict(tie_embeddings=False), dict(out_proj_init="zero"), dict(layer_pattern="AGAG"),
+                                 dict(gdn_decay="channel"), dict(gdn_neg_eigval=True),
+-                                dict(gdn_decay="channel", gdn_neg_eigval=True)])
++                                dict(gdn_decay="channel", gdn_neg_eigval=True),
++                                dict(gdn_decay="channel", gdn_gates="channel"),
++                                dict(gdn_decay="channel", gdn_gates="channel", gdn_neg_eigval=True)])
+ def test_variants_forward_backward(kw):
+     torch.manual_seed(0)
+     m = LM(tiny_cfg(**kw))
+@@ -119,6 +121,69 @@
+     assert all(g is not None for g in grads)
+ 
+ 
++@pytest.mark.parametrize("kw", [dict(gdn_decay="channel", gdn_gates="channel"),
++                                dict(gdn_decay="channel", gdn_gates="channel", gdn_neg_eigval=True)])
++def test_gdn2_param_count_matches_estimator(kw):
++    cfg = tiny_cfg(**kw)
++    cfg.validate()
++    assert LM(cfg).num_params() == param_breakdown(cfg)["total"]
++
++
++def test_gdn2_config_rules():
++    with pytest.raises(ValueError, match="needs gdn_decay=channel"):
++        tiny_cfg(gdn_gates="channel").validate()
++    with pytest.raises(ValueError, match="gdn_gates must be scalar"):
++        tiny_cfg(gdn_decay="channel", gdn_gates="vector").validate()
++    with pytest.raises(ValueError, match="gdn_n_v_heads == gdn_n_heads"):
++        tiny_cfg(gdn_decay="channel", gdn_gates="channel", gdn_n_v_heads=4).validate()   # grouped value heads
++    ok, problems = tiny_cfg(gdn_decay="channel", gdn_gates="channel").hf_compatible()
++    assert not ok and any("Gated DeltaNet-2" in p for p in problems)
++
++
++def _rand_gdn_inputs(B=2, T=29, H=3, K=8, V=6, seed=0):
++    gen = torch.Generator().manual_seed(seed)
++    r = lambda *s: torch.randn(*s, generator=gen)
++    q, k = l2norm(r(B, T, H, K)), l2norm(r(B, T, H, K))
++    v = r(B, T, H, V)
++    g = -torch.rand(B, T, H, K, generator=gen) * 0.5
++    return q, k, v, g, gen
++
++
++def test_gdn2_reference_reduces_to_kda():
++    q, k, v, g, gen = _rand_gdn_inputs()
++    beta = torch.rand(q.shape[:3], generator=gen)
++    kda = gdn_recurrent_reference(q, k, v, g, beta, 0.3, None)
++    b = beta.unsqueeze(-1).expand_as(q).contiguous()
++    w = beta.unsqueeze(-1).expand_as(v).contiguous()
++    assert torch.allclose(gdn_recurrent_reference(q, k, v, g, b, 0.3, None, w), kda, atol=1e-6, rtol=1e-5)
++
++
++def test_gdn2_reference_matches_matrix_form_and_resets_at_documents():
++    q, k, v, g, gen = _rand_gdn_inputs()
++    B, T, H, K = q.shape
++    V = v.shape[-1]
++    b = torch.rand(B, T, H, K, generator=gen) * 2.0
++    w = torch.rand(B, T, H, V, generator=gen)
++    seg = torch.zeros(B, T, dtype=torch.bool)
++    seg[0, 11] = True
++    out = gdn_recurrent_reference(q, k, v, g, b, 0.3, seg, w)
++    # the update rule written as matrices, S_t = (I - k (b*k)^T) Diag(exp g) S_{t-1} + k (w*v)^T, in float64
++    S = torch.zeros(B, H, K, V, dtype=torch.float64)
++    eye = torch.eye(K, dtype=torch.float64)
++    ref = []
++    for t in range(T):
++        S = S * (~seg[:, t]).double().view(B, 1, 1, 1)
++        kt, bt, wt = k[:, t].double(), b[:, t].double(), w[:, t].double()
++        erase = eye - kt.unsqueeze(-1) * (bt * kt).unsqueeze(-2)
++        S = erase @ (torch.diag_embed(g[:, t].double().exp()) @ S) + kt.unsqueeze(-1) * (wt * v[:, t].double()).unsqueeze(-2)
++        ref.append(torch.einsum("bhkv,bhk->bhv", S, q[:, t].double() * 0.3))
++    ref = torch.stack(ref, dim=1)
++    assert torch.allclose(out.double(), ref, atol=2e-5, rtol=1e-4)
++    # after the document boundary, sample 0 equals a fresh run on its second document alone
++    tail = gdn_recurrent_reference(q[:1, 11:], k[:1, 11:], v[:1, 11:], g[:1, 11:], b[:1, 11:], 0.3, None, w[:1, 11:])
++    assert torch.allclose(out[:1, 11:], tail, atol=1e-6)
++
++
+ def test_xsa_zero_init_is_identity():
+     torch.manual_seed(0)
+     a = LM(tiny_cfg(layer_pattern="A")).eval()
+--- tests/test_gpu.py	2026-12-25 14:22:34.000000000 +0800
++++ /home/claude/gdn2_0102/repo/tests/test_gpu.py	2027-01-02 10:38:59.175703778 +0800
+@@ -15,6 +15,17 @@
+     return ctx
+ 
+ 
++def _close(out, ref, got_in, ref_in, names, fwd_rel=2e-2, grad_rel=5e-2):
++    """Kernel output against the exact reference: max-abs and relative L2 on the output, relative L2 on the
++    gradient of every input named (bf16 rounding of the inputs alone moves the output by about 3e-3 relative)."""
++    assert (out.float() - ref).abs().max() < 5e-2
++    rel = ((out.float() - ref).norm() / ref.norm()).item()
++    assert rel < fwd_rel, ("output", rel)
++    for name, a, b in zip(names, got_in, ref_in):
++        r = ((a.grad.float() - b.grad).norm() / b.grad.norm()).item()
++        assert r < grad_rel, (name, r)
++
++
+ @cuda
+ def test_fla_kernel_matches_reference_varlen():
+     pytest.importorskip("fla")
+@@ -39,6 +50,7 @@
+     out = gdn_core(*ins2, g, beta.bfloat16(), K ** -0.5, "fla")
+     out.float().square().sum().backward()
+     assert (out.float() - ref).abs().max() < 5e-2
++    assert ((out.float() - ref).norm() / ref.norm()).item() < 2e-2
+     for a, b in zip(ins2, g_ref):
+         rel = (a.grad.float() - b).norm() / b.norm()
+         assert rel < 5e-2, rel
+@@ -60,17 +72,45 @@
+     q, k, v = mk(B, T, H, K), mk(B, T, H, K), mk(B, T, HV, V)
+     g = -torch.rand(B, T, HV, K, device=dev) * 0.3          # one decay per key channel
+     beta = torch.rand(B, T, HV, device=dev) * 2.0            # negative-eigenvalue range
+-    ins = [t.clone().requires_grad_(True) for t in (q, k, v)]
+-    ref = gdn_core(*ins, g, beta, K ** -0.5, "torch")
++    ref_in = [t.clone().requires_grad_(True) for t in (q, k, v, g, beta)]
++    ref = gdn_core(*ref_in, K ** -0.5, "torch")
+     ref.square().sum().backward()
+-    g_ref = [t.grad.clone() for t in ins]
+-    ins2 = [t.clone().bfloat16().requires_grad_(True) for t in (q, k, v)]
+-    out = gdn_core(*ins2, g, beta.bfloat16(), K ** -0.5, "fla")
++    # as in training: q, k, v and beta in bf16, the log-decay g in float32
++    got = [t.clone().bfloat16().requires_grad_(True) for t in (q, k, v)]
++    got += [g.clone().requires_grad_(True), beta.clone().bfloat16().requires_grad_(True)]
++    out = gdn_core(*got, K ** -0.5, "fla")
+     out.float().square().sum().backward()
+-    assert (out.float() - ref).abs().max() < 5e-2
+-    for a, b in zip(ins2, g_ref):
+-        rel = (a.grad.float() - b).norm() / b.norm()
+-        assert rel < 5e-2, rel
++    _close(out, ref, got, ref_in, ("q", "k", "v", "g", "beta"))
++
++
++@cuda
++@pytest.mark.parametrize("seps", [True, False])   # varlen (cu_seqlens) and single-segment branches
++def test_fla_gdn2_kernel_matches_reference_varlen(seps):
++    pytest.importorskip("fla.ops.gdn2")
++    from lm05b.model.gdn import gdn_core
++
++    torch.manual_seed(0)
++    dev = torch.device("cuda")
++    B, T, H, K, V = 2, 300, 4, 64, 64
++    ids = torch.randint(1, 100, (B, T), device=dev)
++    if seps:
++        ids[0, 77] = 0
++        ids[1, 150] = 0
++    _docs(ids)
++    mk = lambda *s: torch.randn(*s, device=dev, dtype=torch.float32)
++    q, k, v = mk(B, T, H, K), mk(B, T, H, K), mk(B, T, H, V)
++    g = -torch.rand(B, T, H, K, device=dev) * 0.3          # one decay per key channel
++    b = torch.rand(B, T, H, K, device=dev) * 2.0            # erase gate, negative-eigenvalue range
++    w = torch.rand(B, T, H, V, device=dev)                  # write gate
++    ref_in = [t.clone().requires_grad_(True) for t in (q, k, v, g, b, w)]
++    ref = gdn_core(*ref_in[:5], K ** -0.5, "torch", w=ref_in[5])
++    ref.square().sum().backward()
++    # as in training: q, k, v and both gates in bf16, the log-decay g in float32
++    got = [t.clone().bfloat16().requires_grad_(True) for t in (q, k, v)] + [g.clone().requires_grad_(True)]
++    got += [t.clone().bfloat16().requires_grad_(True) for t in (b, w)]
++    out = gdn_core(*got[:5], K ** -0.5, "fla", w=got[5])
++    out.float().square().sum().backward()
++    _close(out, ref, got, ref_in, ("q", "k", "v", "g", "b", "w"))
+ 
+ 
+ @cuda

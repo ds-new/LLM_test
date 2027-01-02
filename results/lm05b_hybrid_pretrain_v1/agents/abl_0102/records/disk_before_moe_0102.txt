@@ -1,0 +1,5 @@
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/md127      130G  124G  6.5G  96% /root/autodl-tmp
+overlay          30G   27G  3.7G  88% /
+767M	/root/autodl-tmp/runs/t0102_gdn2/ckpt
+696M	/root/autodl-tmp/runs/t0102_kda/ckpt

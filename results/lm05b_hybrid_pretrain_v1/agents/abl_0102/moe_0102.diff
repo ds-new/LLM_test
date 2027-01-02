@@ -1,0 +1,600 @@
+--- lm05b/config.py
++++ lm05b/config.py
+@@ -54,6 +54,18 @@
+     # ---- MLP
+     mlp_type: str = "swiglu"  # swiglu (HF-exportable) | relu2
+     d_ff: int = 3072
++    # Mixture of experts (2027-01-02 tiny comparison; off by default): moe_experts > 0 replaces every MLP by a router
++    # over moe_experts SwiGLU experts of width moe_d_ff, moe_top_k of which run for each token (weights: the softmax
++    # over all experts, renormalized over the top k), plus an always-on shared SwiGLU expert of width moe_shared_d_ff
++    # (0 = none); d_ff is then unused. Dropless (no capacity limit). Load balancing per layer, in the training gradient
++    # only: moe_aux_coef * E * sum_i f_i P_i (Switch / GShard; f_i = share of assignments, P_i = mean router
++    # probability) and moe_z_coef * mean(logsumexp(router logits)^2) (ST-MoE router z-loss). Not Qwen3.5-exportable.
++    moe_experts: int = 0
++    moe_top_k: int = 2
++    moe_d_ff: int = 0
++    moe_shared_d_ff: int = 0
++    moe_aux_coef: float = 0.01
++    moe_z_coef: float = 0.001
+ 
+     # ---- norms / residual
+     norm_eps: float = 1e-6
+@@ -134,6 +146,8 @@
+             problems.append("gdn_neg_eigval (beta in (0, 2)) is not in Qwen3.5")
+         if self.gdn_gates != "scalar":
+             problems.append("gdn_gates=channel (Gated DeltaNet-2) has no Qwen3.5 equivalent")
++        if self.moe_experts > 0:
++            problems.append("mixture of experts (moe_experts > 0) is not in the dense Qwen3.5 export")
+         if self.loop_on():
+             problems.append("looped depth (loop_count > 1) is not in Qwen3.5")
+         return (not problems, problems)
+@@ -160,6 +174,23 @@
+             raise ValueError("attn_gate must be elementwise|headwise|none")
+         if self.mlp_type not in ("swiglu", "relu2"):
+             raise ValueError("mlp_type must be swiglu|relu2")
++        for name in ("moe_experts", "moe_top_k", "moe_d_ff", "moe_shared_d_ff"):
++            v = getattr(self, name)
++            if not isinstance(v, int) or isinstance(v, bool) or v < 0:
++                raise ValueError(f"{name} must be an integer >= 0, got {v!r}")
++        if self.moe_experts > 0:
++            if self.moe_experts < 2:
++                raise ValueError("moe_experts must be 0 (dense MLP) or >= 2")
++            if not 1 <= self.moe_top_k <= self.moe_experts:
++                raise ValueError(f"moe_top_k must be in 1..moe_experts, got {self.moe_top_k}")
++            if self.moe_d_ff <= 0:
++                raise ValueError("moe_experts > 0 needs moe_d_ff > 0 (the width of each routed expert)")
++            if self.mlp_type != "swiglu":
++                raise ValueError("moe_experts > 0 needs mlp_type=swiglu (the experts are SwiGLU)")
++            if self.moe_aux_coef < 0 or self.moe_z_coef < 0:
++                raise ValueError("moe_aux_coef and moe_z_coef must be >= 0")
++        elif self.moe_d_ff or self.moe_shared_d_ff:
++            raise ValueError("moe_d_ff / moe_shared_d_ff are set but moe_experts is 0 (dense MLP)")
+         if self.out_proj_init not in ("scaled", "zero", "normal"):
+             raise ValueError("out_proj_init must be scaled|zero|normal")
+         if self.peri_ln and self.out_proj_init == "zero":
+--- lm05b/model/layers.py
++++ lm05b/model/layers.py
+@@ -383,3 +383,129 @@
+             g, u = self.gate_up(x).chunk(2, dim=-1)
+             return self.down(F.silu(g) * u)
+         return self.down(F.relu(self.up(x)).square())
++
++
++# ============================================================================ mixture of experts (off by default)
++class _Expert(nn.Module):
++    """One SwiGLU feed-forward expert, laid out as the dense MLP (gate_up rows [gate; up], then down)."""
++
++    def __init__(self, d: int, ff: int):
++        super().__init__()
++        self.gate_up = nn.Linear(d, 2 * ff, bias=False)
++        self.down = nn.Linear(ff, d, bias=False)
++
++    def forward(self, x: torch.Tensor) -> torch.Tensor:
++        g, u = self.gate_up(x).chunk(2, dim=-1)
++        return self.down(F.silu(g) * u)
++
++
++class _MoEAux:
++    """The load-balancing terms of the current forward pass, one scalar per MoE layer (each a per-token mean that
++    carries its gradient). LM.hidden empties it; LM.forward takes it and adds it to the training gradient only."""
++    terms: list = []
++
++
++def moe_aux_reset() -> None:
++    _MoEAux.terms = []
++
++
++def moe_aux_take() -> list:
++    terms, _MoEAux.terms = _MoEAux.terms, []
++    return terms
++
++
++class MoE(nn.Module):
++    """Router over cfg.moe_experts SwiGLU experts (top-k, dropless) plus an optional always-on shared expert.
++
++    Each token's weights are the router's softmax over all experts, renormalized over its top k; the router runs in
++    fp32 even under bf16 autocast (ST-MoE's selective precision: top-k and the z-loss see unrounded logits). Tokens are
++    sorted by expert and each expert runs once on its slice (outside torch.compile: the slice sizes depend on the
++    data); the k outputs are gathered back in token order and summed with their weights, with no atomic scatter in the
++    forward (the backward of the two index_selects is an index_add). An expert with no tokens runs on an empty slice,
++    so every parameter gets a (zero) gradient. In training with grad enabled, the layer records
++    aux_coef * E * sum_i f_i P_i + z_coef * mean(logsumexp(logits)^2) for the trainer's gradient and accumulates
++    per-expert assignment counts and the balance loss for the diagnostics pass.
++    Not handled, because the 2027-01-02 runs do not use them (red team rt_check_moe_0102 m11): with activation
++    checkpointing the recompute runs _routed again with grad on, doubling the counts (the shares stay right) and leaving
++    a stray term in the holder until the next reset (no gradient effect); under DDP, broadcast_buffers would overwrite
++    the accumulators on other ranks each step (use broadcast_buffers=False), and f_i is per rank; the class-level
++    holder assumes one model's forward at a time (a teacher or EMA model would mix terms)."""
++
++    def __init__(self, cfg: ModelConfig):
++        super().__init__()
++        d = cfg.d_model
++        self.E, self.k = cfg.moe_experts, cfg.moe_top_k
++        self.aux_coef, self.z_coef = float(cfg.moe_aux_coef), float(cfg.moe_z_coef)
++        self.router = nn.Linear(d, self.E, bias=False)
++        self.experts = nn.ModuleList(_Expert(d, cfg.moe_d_ff) for _ in range(self.E))
++        self.shared = _Expert(d, cfg.moe_shared_d_ff) if cfg.moe_shared_d_ff > 0 else None
++        # training-time statistics since the last diagnostics pass (not saved: persistent=False)
++        self.register_buffer("load_acc", torch.zeros(self.E), persistent=False)   # assignments per expert
++        self.register_buffer("aux_acc", torch.zeros(3), persistent=False)         # sum balance loss, sum z, count
++        self._diag: Optional[dict] = None
++
++    def down_projections(self) -> list:
++        downs = [e.down for e in self.experts]
++        if self.shared is not None:
++            downs.append(self.shared.down)
++        return downs
++
++    def forward(self, x: torch.Tensor) -> torch.Tensor:
++        y = self._routed(x)
++        if self.shared is not None:
++            y = y + self.shared(x)
++        return y
++
++    def route(self, xf: torch.Tensor):
++        """Router logits (fp32) [N, E], probabilities [N, E], top-k expert ids [N, k] and their weights [N, k]."""
++        with torch.autocast(xf.device.type, enabled=False):   # the router in fp32 (red team m5)
++            logits = F.linear(xf.float(), self.router.weight.float())
++        probs = torch.softmax(logits, dim=-1)
++        topv, topi = probs.topk(self.k, dim=-1)
++        return logits, probs, topi, topv / topv.sum(-1, keepdim=True)
++
++    @torch.compiler.disable
++    def _routed(self, x: torch.Tensor) -> torch.Tensor:
++        shp = x.shape
++        xf = x.reshape(-1, shp[-1])
++        N = xf.shape[0]
++        logits, probs, topi, wts = self.route(xf)
++        flat_e = topi.reshape(-1)                         # [N*k], token-major: slot j belongs to token j // k
++        order = torch.argsort(flat_e, stable=True)        # slots sorted by expert
++        counts = torch.bincount(flat_e, minlength=self.E)
++        xs = xf.index_select(0, order // self.k)
++        outs = [expert(part) for expert, part in zip(self.experts, torch.split(xs, counts.tolist()))]
++        ys = torch.cat(outs, 0)
++        inv = torch.empty_like(order)
++        inv[order] = torch.arange(order.numel(), device=order.device)
++        y = (ys.index_select(0, inv).view(N, self.k, -1) * wts.unsqueeze(-1).to(ys.dtype)).sum(1)
++        if self.training and torch.is_grad_enabled():
++            f = counts.float() / (N * self.k)             # share of assignments per expert (no gradient)
++            bal = self.E * (f * probs.mean(0)).sum()      # 1 when balanced
++            z = torch.logsumexp(logits, dim=-1).pow(2).mean()
++            _MoEAux.terms.append(self.aux_coef * bal + self.z_coef * z)
++            with torch.no_grad():
++                self.load_acc += counts.float()
++                self.aux_acc += torch.stack([bal.detach(), z.detach(), torch.ones((), device=z.device)])
++        if self._diag is not None:                        # diagnostics pass (eager, no grad)
++            self._diag.update(self.diag_stats(probs, counts))
++        return y.view(shp)
++
++    @torch.no_grad()
++    def diag_stats(self, probs: torch.Tensor, counts: torch.Tensor) -> dict:
++        """Probe-batch routing (entropy, shares) and the training-time load and balance loss since the last pass,
++        which it then resets."""
++        p = probs.clamp_min(1e-12)
++        share = counts.float() / counts.sum().clamp_min(1)
++        out = {"moe_router_entropy": float(-(p * p.log()).sum(-1).mean()),
++               "moe_probe_share_max": float(share.max()), "moe_probe_share_min": float(share.min())}
++        tot = float(self.load_acc.sum())
++        if tot > 0:
++            ts = self.load_acc / tot
++            out.update({"moe_train_share_max": float(ts.max()), "moe_train_share_min": float(ts.min()),
++                        "moe_train_share_cv": float(ts.std(unbiased=False) / ts.mean()),
++                        "moe_train_balance_loss": float(self.aux_acc[0] / self.aux_acc[2]),
++                        "moe_train_router_z": float(self.aux_acc[1] / self.aux_acc[2])})
++        self.load_acc.zero_()
++        self.aux_acc.zero_()
++        return out
+--- lm05b/model/model.py
++++ lm05b/model/model.py
+@@ -2,7 +2,7 @@
+ 
+ Block (pre-norm, Qwen3.5 layout; optional Peri-LN output norms):
+     x = x + [post_norm](Mixer(input_norm(x)))       Mixer = GatedDeltaNet (G) or GatedAttention (A)
+-    x = x + [post_norm](MLP(pre_mlp_norm(x)))
++    x = x + [post_norm](MLP(pre_mlp_norm(x)))       MLP = SwiGLU / relu2, or a mixture of experts (cfg.moe_experts > 0)
+ 
+ With a loop (cfg.loop_count > 1, off by default) the blocks run in cfg.block_order(): blocks loop_start..loop_end-1
+ repeat loop_count times with shared weights, and each pass after the first starts with x <- x + loop_gate[k-1] * e
+@@ -22,8 +22,8 @@
+ 
+ from ..config import ModelConfig
+ from .gdn import GatedDeltaNet, resolve_gdn_backend
+-from .layers import (MLP, GatedAttention, RMSNormGated, ZeroCenteredRMSNorm, build_doc_context,
+-                     resolve_attn_backend, set_doc_context)
++from .layers import (MLP, GatedAttention, MoE, RMSNormGated, ZeroCenteredRMSNorm, _Expert, build_doc_context,
++                     moe_aux_reset, moe_aux_take, resolve_attn_backend, set_doc_context)
+ 
+ 
+ class Block(nn.Module):
+@@ -35,7 +35,7 @@
+         self.mixer = GatedAttention(cfg, layer_idx, first_attn) if kind == "A" else GatedDeltaNet(cfg, layer_idx)
+         self.post_mixer_norm = ZeroCenteredRMSNorm(d, eps) if cfg.peri_ln else None
+         self.pre_mlp_norm = ZeroCenteredRMSNorm(d, eps)
+-        self.mlp = MLP(cfg)
++        self.mlp = MoE(cfg) if cfg.moe_experts > 0 else MLP(cfg)
+         self.post_mlp_norm = ZeroCenteredRMSNorm(d, eps) if cfg.peri_ln else None
+ 
+     def forward(self, x: torch.Tensor, v_first: Optional[torch.Tensor], pos_in_seg: torch.Tensor):
+@@ -169,7 +169,8 @@
+                     mod.weight.fill_(1.0)
+             m = blk.mixer
+             outp = m.o_proj if isinstance(m, GatedAttention) else m.out_proj
+-            for lin in (outp, blk.mlp.down):
++            downs = blk.mlp.down_projections() if isinstance(blk.mlp, MoE) else [blk.mlp.down]
++            for lin in (outp, *downs):
+                 if out_std == 0.0:
+                     lin.weight.zero_()
+                 else:
+@@ -190,6 +191,7 @@
+         return self.embed.weight if self.lm_head is None else self.lm_head.weight
+ 
+     def hidden(self, input_ids: torch.Tensor) -> torch.Tensor:
++        moe_aux_reset()   # MoE layers record this pass's load-balancing terms (nothing for a dense model)
+         docs = build_doc_context(input_ids, self.cfg.sep_token_id)
+         docs.attn_backend = resolve_attn_backend(self.cfg.attn_backend, input_ids.device)
+         docs.gdn_backend = resolve_gdn_backend(self.cfg.gdn_backend, input_ids.device)
+@@ -231,7 +233,8 @@
+             obj, ce, z, lse = _FusedLinearCE.apply(hf, w, tf, float(z_loss), step)
+             if z_loss <= 0:
+                 z = torch.zeros_like(z)   # like the unfused path: z_sum is only reported when the z-loss is on
+-            return {"ce_sum": obj - float(z_loss) * z, "z_sum": z, "lse_sum": lse, "n_tokens": (tf >= 0).sum()}
++            return self._with_moe_aux({"ce_sum": obj - float(z_loss) * z, "z_sum": z, "lse_sum": lse,
++                                       "n_tokens": (tf >= 0).sum()})
+         ce = z = lse = None
+         want_z = z_loss > 0
+         for s in range(0, n, step):
+@@ -243,7 +246,19 @@
+             ce = c if ce is None else ce + c
+             z = zz if z is None else z + zz
+             lse = l if lse is None else lse + l
+-        return {"ce_sum": ce, "z_sum": z, "lse_sum": lse, "n_tokens": (tf >= 0).sum()}
++        return self._with_moe_aux({"ce_sum": ce, "z_sum": z, "lse_sum": lse, "n_tokens": (tf >= 0).sum()})
++
++    def _with_moe_aux(self, out: dict) -> dict:
++        """Mixture of experts: the layers' load-balancing terms (per-token means) times the micro batch's tokens enter
++        the gradient of ce_sum but not its value (as the fused path does with the z-loss), so the trainer's loss and
++        its logged train/loss stay the cross-entropy; moe_aux_sum reports their value. A dense model has no terms and
++        out is returned unchanged."""
++        terms = moe_aux_take()
++        if terms:
++            aux_sum = torch.stack(terms).sum() * out["n_tokens"].to(torch.float32)
++            out["ce_sum"] = out["ce_sum"] + (aux_sum - aux_sum.detach())
++            out["moe_aux_sum"] = aux_sum.detach()
++        return out
+ 
+     @torch.no_grad()
+     def token_nll(self, input_ids: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
+@@ -274,6 +289,8 @@
+     def set_diagnostics(self, on: bool):
+         for blk in self.blocks:
+             blk.mixer._diag = {} if on else None
++            if isinstance(blk.mlp, MoE):
++                blk.mlp._diag = {} if on else None
+         self._resid_rms = [] if on else None
+ 
+     def collect_diagnostics(self) -> dict:
+@@ -281,6 +298,9 @@
+         for i, blk in enumerate(self.blocks):
+             for k, v in (blk.mixer._diag or {}).items():
+                 out[f"diag/L{i:02d}_{blk.kind}/{k}"] = v
++            if isinstance(blk.mlp, MoE):   # keys moe_*: routing on the probe batch, load since the last pass
++                for k, v in (blk.mlp._diag or {}).items():
++                    out[f"diag/L{i:02d}_{blk.kind}/{k}"] = v
+         for i, v in enumerate(self._resid_rms or []):
+             out[f"diag/resid_rms/L{i:02d}"] = v
+         return out
+@@ -361,6 +381,12 @@
+             else:
+                 muon(pre + "up.weight", "mlp_in")
+             muon(pre + "down.weight", "mlp_out")
++        elif isinstance(mod, _Expert):   # routed and shared experts of a mixture of experts: the MLP's Muon groups
++            ff = mod.gate_up.weight.shape[0] // 2
++            muon(pre + "gate_up.weight", "mlp_in", ("rows", [ff, ff]))
++            muon(pre + "down.weight", "mlp_out")
++        elif isinstance(mod, MoE):
++            specs[pre + "router.weight"] = ParamSpec("adamw", "moe_router", True)
+         elif isinstance(mod, (ZeroCenteredRMSNorm, RMSNormGated)):
+             specs[pre + "weight"] = ParamSpec("adamw", "norm", False)
+     specs["embed.weight"] = ParamSpec("adamw", "embed", False)
+--- lm05b/tools/flops.py
++++ lm05b/tools/flops.py
+@@ -39,7 +39,13 @@
+     beta_proj = d * hv * hk + d * vd if cfg.gdn_gates == "channel" else d * hv
+     gdn_layer = d * conv + d * vd + beta_proj + decay_proj + conv * cfg.gdn_conv_size + hv + decay_bias \
+         + hvd + vd * d
+-    mlp_layer = (3 if cfg.mlp_type == "swiglu" else 2) * d * cfg.d_ff
++    if cfg.moe_experts > 0:  # router + routed experts + shared expert; a token runs the router, k experts and the shared one
++        E, k, eff, sff = cfg.moe_experts, cfg.moe_top_k, cfg.moe_d_ff, cfg.moe_shared_d_ff
++        mlp_layer = d * E + 3 * d * (E * eff + sff)
++        mlp_active_layer = d * E + 3 * d * (k * eff + sff)
++    else:
++        mlp_layer = (3 if cfg.mlp_type == "swiglu" else 2) * d * cfg.d_ff
++        mlp_active_layer = mlp_layer
+     norms_layer = d * (4 if cfg.peri_ln else 2)
+     for k in kinds:
+         if k == "A":
+@@ -53,6 +59,8 @@
+     total = attn + gdn + mlp + norms + emb + head
+     out = {"attention": attn, "gated_deltanet": gdn, "mlp": mlp, "norms": norms, "embedding": emb,
+            "lm_head_untied": head, "total": total, "non_embedding": total - emb - head}
++    if cfg.moe_experts > 0:  # the MLP parameters one token uses (FLOPs count these); only with a mixture of experts
++        out["mlp_active"] = mlp_active_layer * len(kinds)
+     if cfg.loop_on() and cfg.loop_inject:  # the re-injection gates (one d-vector per pass after the first)
+         out["loop_gate"] = d * (cfg.loop_count - 1)
+         out["total"] += out["loop_gate"]
+@@ -61,12 +69,13 @@
+ 
+ 
+ def flops_per_token(cfg: ModelConfig, seq_len: int) -> dict[str, float]:
+-    """Training FLOPs per token (forward + backward = 3x forward), counting the LM head matmul.
++    """Training FLOPs per token (forward + backward = 3x forward), counting the LM head matmul and, with a mixture of
++    experts, only the MLP parameters a token runs (router, top-k experts, shared expert).
+     Attention scores use the causal full-window convention (6*T*d_attn per layer); document masking only lowers it.
+     A looped block counts once per pass (executed_config)."""
+     cfg = executed_config(cfg)
+     pb = param_breakdown(cfg)
+-    matmul = pb["attention"] + pb["gated_deltanet"] + pb["mlp"] + cfg.vocab_size * cfg.d_model
++    matmul = pb["attention"] + pb["gated_deltanet"] + pb.get("mlp_active", pb["mlp"]) + cfg.vocab_size * cfg.d_model
+     kinds = cfg.layer_kinds()
+     n_attn = kinds.count("A")
+     n_gdn = kinds.count("G")
+--- tests/test_model.py
++++ tests/test_model.py
+@@ -1,14 +1,16 @@
+ import glob
++import math
+ import os
+ 
+ import pytest
+ import torch
++import torch.nn.functional as F
+ 
+ from conftest import ROOT, tiny_cfg
+ from lm05b.config import load_model_config
+ from lm05b.model.gdn import gdn_recurrent_reference, l2norm, masked_causal_conv
+ from lm05b.model.model import LM, param_specs
+-from lm05b.tools.flops import param_breakdown
++from lm05b.tools.flops import flops_per_token, param_breakdown
+ 
+ 
+ @pytest.mark.parametrize("path", sorted(glob.glob(os.path.join(ROOT, "configs/model/*.yaml"))))
+@@ -107,7 +109,9 @@
+                                 dict(gdn_decay="channel"), dict(gdn_neg_eigval=True),
+                                 dict(gdn_decay="channel", gdn_neg_eigval=True),
+                                 dict(gdn_decay="channel", gdn_gates="channel"),
+-                                dict(gdn_decay="channel", gdn_gates="channel", gdn_neg_eigval=True)])
++                                dict(gdn_decay="channel", gdn_gates="channel", gdn_neg_eigval=True),
++                                dict(moe_experts=4, moe_top_k=2, moe_d_ff=32, moe_shared_d_ff=32),
++                                dict(moe_experts=4, moe_top_k=1, moe_d_ff=32)])
+ def test_variants_forward_backward(kw):
+     torch.manual_seed(0)
+     m = LM(tiny_cfg(**kw))
+@@ -272,3 +276,174 @@
+     assert set(grads) == set(ref_grads)
+     for n in ref_grads:
+         assert torch.allclose(grads[n], ref_grads[n], rtol=1e-4, atol=1e-6), n
++
++
++# ---------------------------------------------------------------- mixture of experts (2027-01-02 tiny comparison)
++MOE = dict(moe_experts=4, moe_top_k=2, moe_d_ff=32, moe_shared_d_ff=32)
++
++
++def _moe_reference(moe, x):
++    """Token by token: the router's softmax over the experts (fp32, as the layer), the top k renormalized, the k
++    experts' outputs weighted and summed, plus the shared expert."""
++    xf = x.reshape(-1, x.shape[-1])
++    with torch.autocast(xf.device.type, enabled=False):
++        probs = torch.softmax(F.linear(xf.float(), moe.router.weight.float()), -1)
++    out = []
++    for n in range(xf.shape[0]):
++        v, i = probs[n].topk(moe.k)
++        w = (v / v.sum()).to(x.dtype)
++        y = sum(w[j] * moe.experts[int(i[j])](xf[n:n + 1])[0] for j in range(moe.k))
++        if moe.shared is not None:
++            y = y + moe.shared(xf[n:n + 1])[0]
++        out.append(y)
++    return torch.stack(out).view_as(x)
++
++
++@pytest.mark.parametrize("kw", [MOE, dict(MOE, moe_shared_d_ff=0), dict(MOE, moe_top_k=1), dict(MOE, moe_top_k=4)])
++def test_moe_matches_per_token_reference(kw):
++    from lm05b.model.layers import MoE
++    torch.manual_seed(0)
++    moe = MoE(tiny_cfg(**kw)).double()
++    x = torch.randn(2, 7, 64, dtype=torch.float64, requires_grad=True)
++    g = torch.randn(2, 7, 64, dtype=torch.float64)
++    params = list(moe.parameters())
++    y = moe(x)
++    got = torch.autograd.grad((y * g).sum(), [x] + params, allow_unused=True)
++    x2 = x.detach().clone().requires_grad_(True)
++    ref = _moe_reference(moe, x2)
++    want = torch.autograd.grad((ref * g).sum(), [x2] + params, allow_unused=True)
++    assert torch.allclose(y, ref, atol=1e-10)
++    for a, b in zip(got, want):   # an expert no token chose: a zero gradient here, none in the reference
++        a = torch.zeros(()) if a is None else a
++        b = torch.zeros_like(a) if b is None else b
++        assert torch.allclose(a, b, atol=1e-10)
++
++
++def test_moe_under_bf16_autocast_matches_the_reference():
++    """The weights' cast to the experts' bf16 output (the float64 test cannot see it): CPU bf16 autocast, both sides."""
++    from lm05b.model.layers import MoE
++    torch.manual_seed(0)
++    moe = MoE(tiny_cfg(**MOE))
++    x = torch.randn(2, 7, 64)
++    with torch.autocast("cpu", dtype=torch.bfloat16):
++        y, ref = moe(x).float(), _moe_reference(moe, x).float()
++    assert ((y - ref).norm() / ref.norm()).item() < 2e-2
++
++
++def test_moe_two_identical_experts_equal_the_dense_mlp():
++    from lm05b.model.layers import MLP, MoE
++    torch.manual_seed(0)
++    moe = MoE(tiny_cfg(moe_experts=2, moe_top_k=2, moe_d_ff=128)).double()
++    mlp = MLP(tiny_cfg()).double()
++    with torch.no_grad():
++        for e in moe.experts:
++            e.gate_up.weight.copy_(mlp.gate_up.weight)
++            e.down.weight.copy_(mlp.down.weight)
++    x = torch.randn(3, 5, 64, dtype=torch.float64)
++    assert torch.allclose(moe(x), mlp(x), atol=1e-10)
++
++
++def test_moe_balance_terms_for_a_uniform_router():
++    from lm05b.model.layers import MoE, moe_aux_reset, moe_aux_take
++    moe = MoE(tiny_cfg(**MOE)).train()
++    with torch.no_grad():
++        moe.router.weight.zero_()   # uniform probabilities: E * sum f_i P_i = 1 whatever the top-k ties pick
++    moe_aux_reset()
++    moe(torch.randn(2, 9, 64, requires_grad=True))
++    (t,) = moe_aux_take()
++    assert abs(t.item() - (0.01 * 1.0 + 0.001 * math.log(4) ** 2)) < 1e-6
++    assert moe.load_acc.sum().item() == 2 * 9 * 2 and moe.aux_acc[2].item() == 1
++    moe.eval()
++    moe(torch.randn(2, 9, 64))   # no terms and no counts outside training
++    assert moe_aux_take() == [] and moe.aux_acc[2].item() == 1
++
++
++def test_moe_unused_expert_gets_a_zero_gradient():
++    from lm05b.model.layers import MoE
++    moe = MoE(tiny_cfg(**MOE))
++    with torch.no_grad():   # logits 0.1 * sum(x) * (1, 0.5, -1, -1): experts 0 and 1 win for a positive input
++        moe.router.weight.copy_(torch.tensor([1.0, 0.5, -1.0, -1.0]).unsqueeze(1).expand(4, 64) * 0.1)
++    x = torch.ones(2, 5, 64) + 0.01 * torch.randn(2, 5, 64)
++    moe(x).square().sum().backward()
++    for e in (2, 3):
++        for p in moe.experts[e].parameters():
++            assert p.grad is not None and torch.count_nonzero(p.grad) == 0
++    for e in (0, 1):
++        assert torch.count_nonzero(moe.experts[e].down.weight.grad) > 0
++
++
++def test_moe_aux_enters_the_gradient_not_the_value():
++    torch.manual_seed(0)
++    m = LM(tiny_cfg(**MOE))
++    m0 = LM(tiny_cfg(**dict(MOE, moe_aux_coef=0.0, moe_z_coef=0.0)))
++    m0.load_state_dict(m.state_dict())
++    x = _ids()
++    y = torch.roll(x, -1, 1)
++    out, out0 = m(x, y), m0(x, y)
++    assert torch.equal(out["ce_sum"].detach(), out0["ce_sum"].detach())   # the value is the cross-entropy alone
++    assert out["moe_aux_sum"].item() > 0 and out0["moe_aux_sum"].item() == 0
++    out["ce_sum"].backward()
++    out0["ce_sum"].backward()
++    r, r0 = m.blocks[0].mlp.router.weight.grad, m0.blocks[0].mlp.router.weight.grad
++    assert not torch.allclose(r, r0)   # the balance terms reach the router
++    # per layer 0.01 * balance + 0.001 * z, summed over layers, times the tokens
++    n = out["n_tokens"].item()
++    assert 0.01 * len(m.blocks) * n <= out["moe_aux_sum"].item() < (0.01 * 4 + 0.001 * 100) * len(m.blocks) * n
++
++
++@pytest.mark.parametrize("kw", [MOE, dict(MOE, moe_shared_d_ff=0)])
++def test_moe_param_count_and_active_flops(kw):
++    cfg = tiny_cfg(**kw)
++    assert LM(cfg).num_params() == param_breakdown(cfg)["total"]
++    # a token runs the router, k experts and the shared one: a dense MLP of that width plus the router
++    dense = tiny_cfg(d_ff=cfg.moe_top_k * cfg.moe_d_ff + cfg.moe_shared_d_ff)
++    router = 6.0 * cfg.d_model * cfg.moe_experts * cfg.n_layers
++    assert flops_per_token(cfg, 256)["total"] == pytest.approx(flops_per_token(dense, 256)["total"] + router)
++    assert "mlp_active" not in param_breakdown(tiny_cfg())   # the dense breakdown is unchanged
++
++
++def test_moe_config_rules():
++    with pytest.raises(ValueError, match="moe_experts must be 0"):
++        tiny_cfg(moe_experts=1, moe_d_ff=32).validate()
++    with pytest.raises(ValueError, match="moe_top_k must be in"):
++        tiny_cfg(moe_experts=4, moe_top_k=5, moe_d_ff=32).validate()
++    with pytest.raises(ValueError, match="needs moe_d_ff"):
++        tiny_cfg(moe_experts=4).validate()
++    with pytest.raises(ValueError, match="needs mlp_type=swiglu"):
++        tiny_cfg(moe_experts=4, moe_d_ff=32, mlp_type="relu2").validate()
++    with pytest.raises(ValueError, match="moe_experts is 0"):
++        tiny_cfg(moe_d_ff=32).validate()
++    with pytest.raises(ValueError, match="integer >= 0"):
++        tiny_cfg(moe_experts=4, moe_d_ff=32, moe_top_k=True).validate()
++    ok, problems = tiny_cfg(**MOE).hf_compatible()
++    assert not ok and any("mixture of experts" in p for p in problems)
++
++
++def test_moe_optimizer_groups_and_step():
++    from lm05b.config import OptimConfig
++    from lm05b.optim.build import CombinedOptimizer
++    torch.manual_seed(0)
++    m = LM(tiny_cfg(**MOE))
++    specs = param_specs(m)
++    assert specs["blocks.0.mlp.router.weight"].opt == "adamw" and specs["blocks.0.mlp.router.weight"].group == "moe_router"
++    assert specs["blocks.0.mlp.experts.3.gate_up.weight"].group == "mlp_in"
++    assert specs["blocks.0.mlp.shared.down.weight"].group == "mlp_out"
++    opt = CombinedOptimizer(m, OptimConfig(), torch.device("cpu"))
++    x = _ids()
++    out = m(x, torch.roll(x, -1, 1))
++    (out["ce_sum"] / out["n_tokens"]).backward()
++    before = m.blocks[0].mlp.router.weight.detach().clone()
++    opt.step()
++    assert not torch.equal(before, m.blocks[0].mlp.router.weight)
++
++
++def test_moe_diagnostics_report_the_training_load():
++    torch.manual_seed(0)
++    m = LM(tiny_cfg(**MOE))
++    x = _ids()
++    m(x, torch.roll(x, -1, 1))["ce_sum"].backward()
++    d = m.run_diagnostics(x[:1, :32])
++    share = [v for k, v in d.items() if k.endswith("/moe_train_share_max")]
++    assert len(share) == len(m.blocks) and all(0.25 <= v <= 1.0 for v in share)
++    assert all(b.mlp.load_acc.sum().item() == 0 for b in m.blocks)   # reset by the pass
++    assert all(k.startswith("diag/L") for k in d if "moe_" in k)
+--- tests/test_gpu.py
++++ tests/test_gpu.py
+@@ -166,6 +166,51 @@
+ 
+ 
+ @cuda
++def test_moe_compiled_matches_eager_and_bf16_step():
++    """Mixture of experts on the GPU: compiled blocks (the routed part runs outside the graph) give the eager logits
++    and, for one bf16 training forward and backward, the eager gradients (autograd across the graph break, red team
++    m6); one step with the combined optimizer is finite, reaches the router and keeps every expert's gradient defined
++    (an expert with no tokens gets zeros)."""
++    from lm05b.config import OptimConfig
++    from lm05b.model.model import LM
++    from lm05b.optim.build import CombinedOptimizer
++
++    torch.manual_seed(0)
++    dev = torch.device("cuda")
++    cfg = tiny_cfg(d_model=256, n_heads=2, n_kv_heads=1, head_dim=128, gdn_n_heads=2, gdn_n_v_heads=2,
++                   gdn_head_k_dim=128, gdn_head_v_dim=128, d_ff=512, max_seq_len=1024, rope_fraction=0.25,
++                   moe_experts=8, moe_top_k=2, moe_d_ff=128, moe_shared_d_ff=128)
++    m = LM(cfg).to(dev)
++    ids = torch.randint(1, 1024, (2, 1024), device=dev)
++    ids[:, 0] = 0
++    ids[0, 400] = 0
++    tgt = torch.roll(ids, -1, 1)
++
++    def grads():
++        m.zero_grad(set_to_none=True)
++        with torch.autocast("cuda", dtype=torch.bfloat16):
++            o = m(ids, tgt)
++        (o["ce_sum"] / o["n_tokens"]).backward()
++        return o, torch.cat([p.grad.float().flatten() for p in m.parameters()])
++
++    with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
++        eager = m(ids).float()
++    _, g_eager = grads()
++    m.compile_blocks()
++    with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
++        comp = m(ids).float()
++    assert (eager - comp).abs().max() < 5e-2
++    out, g_comp = grads()
++    assert ((g_comp - g_eager).norm() / g_eager.norm()).item() < 5e-2
++    opt = CombinedOptimizer(m, OptimConfig(), dev)
++    assert out["moe_aux_sum"].item() > 0
++    assert all(p.grad is not None and torch.isfinite(p.grad).all() for p in m.parameters())
++    before = m.blocks[0].mlp.router.weight.detach().clone()
++    opt.step()
++    assert torch.isfinite(out["ce_sum"]) and not torch.equal(before, m.blocks[0].mlp.router.weight)
++
++
++@cuda
+ @pytest.mark.parametrize("backend", ["flash", "flex"])
+ def test_attention_backend_gradients_match_sdpa(backend):
+     """Backward of the document-masked attention (head_dim 256, GQA) against the SDPA reference."""

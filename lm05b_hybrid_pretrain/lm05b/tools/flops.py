@@ -34,9 +34,18 @@ def param_breakdown(cfg: ModelConfig) -> dict[str, int]:
         decay_proj, decay_bias = d * hvd + hvd * hv * hk, hv * hk
     else:
         decay_proj, decay_bias = d * hv, hv
-    gdn_layer = d * conv + d * vd + d * hv + decay_proj + conv * cfg.gdn_conv_size + hv + decay_bias \
+    # beta projection d -> HV, or with gdn_gates=channel (Gated DeltaNet-2) the erase gate d -> HV*K and the write
+    # gate d -> HV*V
+    beta_proj = d * hv * hk + d * vd if cfg.gdn_gates == "channel" else d * hv
+    gdn_layer = d * conv + d * vd + beta_proj + decay_proj + conv * cfg.gdn_conv_size + hv + decay_bias \
         + hvd + vd * d
-    mlp_layer = (3 if cfg.mlp_type == "swiglu" else 2) * d * cfg.d_ff
+    if cfg.moe_experts > 0:  # router + routed experts + shared expert; a token runs the router, k experts and the shared one
+        E, k, eff, sff = cfg.moe_experts, cfg.moe_top_k, cfg.moe_d_ff, cfg.moe_shared_d_ff
+        mlp_layer = d * E + 3 * d * (E * eff + sff)
+        mlp_active_layer = d * E + 3 * d * (k * eff + sff)
+    else:
+        mlp_layer = (3 if cfg.mlp_type == "swiglu" else 2) * d * cfg.d_ff
+        mlp_active_layer = mlp_layer
     norms_layer = d * (4 if cfg.peri_ln else 2)
     for k in kinds:
         if k == "A":
@@ -50,6 +59,8 @@ def param_breakdown(cfg: ModelConfig) -> dict[str, int]:
     total = attn + gdn + mlp + norms + emb + head
     out = {"attention": attn, "gated_deltanet": gdn, "mlp": mlp, "norms": norms, "embedding": emb,
            "lm_head_untied": head, "total": total, "non_embedding": total - emb - head}
+    if cfg.moe_experts > 0:  # the MLP parameters one token uses (FLOPs count these); only with a mixture of experts
+        out["mlp_active"] = mlp_active_layer * len(kinds)
     if cfg.loop_on() and cfg.loop_inject:  # the re-injection gates (one d-vector per pass after the first)
         out["loop_gate"] = d * (cfg.loop_count - 1)
         out["total"] += out["loop_gate"]
@@ -58,12 +69,13 @@ def param_breakdown(cfg: ModelConfig) -> dict[str, int]:
 
 
 def flops_per_token(cfg: ModelConfig, seq_len: int) -> dict[str, float]:
-    """Training FLOPs per token (forward + backward = 3x forward), counting the LM head matmul.
+    """Training FLOPs per token (forward + backward = 3x forward), counting the LM head matmul and, with a mixture of
+    experts, only the MLP parameters a token runs (router, top-k experts, shared expert).
     Attention scores use the causal full-window convention (6*T*d_attn per layer); document masking only lowers it.
     A looped block counts once per pass (executed_config)."""
     cfg = executed_config(cfg)
     pb = param_breakdown(cfg)
-    matmul = pb["attention"] + pb["gated_deltanet"] + pb["mlp"] + cfg.vocab_size * cfg.d_model
+    matmul = pb["attention"] + pb["gated_deltanet"] + pb.get("mlp_active", pb["mlp"]) + cfg.vocab_size * cfg.d_model
     kinds = cfg.layer_kinds()
     n_attn = kinds.count("A")
     n_gdn = kinds.count("G")

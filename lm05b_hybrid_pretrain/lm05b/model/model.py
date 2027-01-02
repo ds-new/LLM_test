@@ -2,7 +2,7 @@
 
 Block (pre-norm, Qwen3.5 layout; optional Peri-LN output norms):
     x = x + [post_norm](Mixer(input_norm(x)))       Mixer = GatedDeltaNet (G) or GatedAttention (A)
-    x = x + [post_norm](MLP(pre_mlp_norm(x)))
+    x = x + [post_norm](MLP(pre_mlp_norm(x)))       MLP = SwiGLU / relu2, or a mixture of experts (cfg.moe_experts > 0)
 
 With a loop (cfg.loop_count > 1, off by default) the blocks run in cfg.block_order(): blocks loop_start..loop_end-1
 repeat loop_count times with shared weights, and each pass after the first starts with x <- x + loop_gate[k-1] * e
@@ -22,8 +22,8 @@ from torch.utils.checkpoint import checkpoint
 
 from ..config import ModelConfig
 from .gdn import GatedDeltaNet, resolve_gdn_backend
-from .layers import (MLP, GatedAttention, RMSNormGated, ZeroCenteredRMSNorm, build_doc_context,
-                     resolve_attn_backend, set_doc_context)
+from .layers import (MLP, GatedAttention, MoE, RMSNormGated, ZeroCenteredRMSNorm, _Expert, build_doc_context,
+                     moe_aux_reset, moe_aux_take, resolve_attn_backend, set_doc_context)
 
 
 class Block(nn.Module):
@@ -35,7 +35,7 @@ class Block(nn.Module):
         self.mixer = GatedAttention(cfg, layer_idx, first_attn) if kind == "A" else GatedDeltaNet(cfg, layer_idx)
         self.post_mixer_norm = ZeroCenteredRMSNorm(d, eps) if cfg.peri_ln else None
         self.pre_mlp_norm = ZeroCenteredRMSNorm(d, eps)
-        self.mlp = MLP(cfg)
+        self.mlp = MoE(cfg) if cfg.moe_experts > 0 else MLP(cfg)
         self.post_mlp_norm = ZeroCenteredRMSNorm(d, eps) if cfg.peri_ln else None
 
     def forward(self, x: torch.Tensor, v_first: Optional[torch.Tensor], pos_in_seg: torch.Tensor):
@@ -169,7 +169,8 @@ class LM(nn.Module):
                     mod.weight.fill_(1.0)
             m = blk.mixer
             outp = m.o_proj if isinstance(m, GatedAttention) else m.out_proj
-            for lin in (outp, blk.mlp.down):
+            downs = blk.mlp.down_projections() if isinstance(blk.mlp, MoE) else [blk.mlp.down]
+            for lin in (outp, *downs):
                 if out_std == 0.0:
                     lin.weight.zero_()
                 else:
@@ -190,6 +191,7 @@ class LM(nn.Module):
         return self.embed.weight if self.lm_head is None else self.lm_head.weight
 
     def hidden(self, input_ids: torch.Tensor) -> torch.Tensor:
+        moe_aux_reset()   # MoE layers record this pass's load-balancing terms (nothing for a dense model)
         docs = build_doc_context(input_ids, self.cfg.sep_token_id)
         docs.attn_backend = resolve_attn_backend(self.cfg.attn_backend, input_ids.device)
         docs.gdn_backend = resolve_gdn_backend(self.cfg.gdn_backend, input_ids.device)
@@ -231,7 +233,8 @@ class LM(nn.Module):
             obj, ce, z, lse = _FusedLinearCE.apply(hf, w, tf, float(z_loss), step)
             if z_loss <= 0:
                 z = torch.zeros_like(z)   # like the unfused path: z_sum is only reported when the z-loss is on
-            return {"ce_sum": obj - float(z_loss) * z, "z_sum": z, "lse_sum": lse, "n_tokens": (tf >= 0).sum()}
+            return self._with_moe_aux({"ce_sum": obj - float(z_loss) * z, "z_sum": z, "lse_sum": lse,
+                                       "n_tokens": (tf >= 0).sum()})
         ce = z = lse = None
         want_z = z_loss > 0
         for s in range(0, n, step):
@@ -243,7 +246,19 @@ class LM(nn.Module):
             ce = c if ce is None else ce + c
             z = zz if z is None else z + zz
             lse = l if lse is None else lse + l
-        return {"ce_sum": ce, "z_sum": z, "lse_sum": lse, "n_tokens": (tf >= 0).sum()}
+        return self._with_moe_aux({"ce_sum": ce, "z_sum": z, "lse_sum": lse, "n_tokens": (tf >= 0).sum()})
+
+    def _with_moe_aux(self, out: dict) -> dict:
+        """Mixture of experts: the layers' load-balancing terms (per-token means) times the micro batch's tokens enter
+        the gradient of ce_sum but not its value (as the fused path does with the z-loss), so the trainer's loss and
+        its logged train/loss stay the cross-entropy; moe_aux_sum reports their value. A dense model has no terms and
+        out is returned unchanged."""
+        terms = moe_aux_take()
+        if terms:
+            aux_sum = torch.stack(terms).sum() * out["n_tokens"].to(torch.float32)
+            out["ce_sum"] = out["ce_sum"] + (aux_sum - aux_sum.detach())
+            out["moe_aux_sum"] = aux_sum.detach()
+        return out
 
     @torch.no_grad()
     def token_nll(self, input_ids: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
@@ -274,6 +289,8 @@ class LM(nn.Module):
     def set_diagnostics(self, on: bool):
         for blk in self.blocks:
             blk.mixer._diag = {} if on else None
+            if isinstance(blk.mlp, MoE):
+                blk.mlp._diag = {} if on else None
         self._resid_rms = [] if on else None
 
     def collect_diagnostics(self) -> dict:
@@ -281,6 +298,9 @@ class LM(nn.Module):
         for i, blk in enumerate(self.blocks):
             for k, v in (blk.mixer._diag or {}).items():
                 out[f"diag/L{i:02d}_{blk.kind}/{k}"] = v
+            if isinstance(blk.mlp, MoE):   # keys moe_*: routing on the probe batch, load since the last pass
+                for k, v in (blk.mlp._diag or {}).items():
+                    out[f"diag/L{i:02d}_{blk.kind}/{k}"] = v
         for i, v in enumerate(self._resid_rms or []):
             out[f"diag/resid_rms/L{i:02d}"] = v
         return out
@@ -348,7 +368,8 @@ def param_specs(model: LM, muon_split: str = "head") -> dict[str, ParamSpec]:
             muon(pre + "in_proj_z.weight", "gdn_z", ("rows", [mod.V] * mod.HV))
             muon(pre + "out_proj.weight", "gdn_o", ("cols", [mod.V] * mod.HV))
             gates = ("in_proj_f_down", "in_proj_f_up") if mod.channel_decay else ("in_proj_a",)
-            for gname in gates + ("in_proj_b",):
+            betas = ("in_proj_erase", "in_proj_write") if mod.channel_gates else ("in_proj_b",)
+            for gname in gates + betas:
                 specs[pre + gname + ".weight"] = ParamSpec("adamw", "gdn_gate", True)
             specs[pre + "conv_weight"] = ParamSpec("adamw", "gdn_conv", False)
             specs[pre + "A_log"] = ParamSpec("adamw", "gdn_scalar", False)
@@ -360,6 +381,12 @@ def param_specs(model: LM, muon_split: str = "head") -> dict[str, ParamSpec]:
             else:
                 muon(pre + "up.weight", "mlp_in")
             muon(pre + "down.weight", "mlp_out")
+        elif isinstance(mod, _Expert):   # routed and shared experts of a mixture of experts: the MLP's Muon groups
+            ff = mod.gate_up.weight.shape[0] // 2
+            muon(pre + "gate_up.weight", "mlp_in", ("rows", [ff, ff]))
+            muon(pre + "down.weight", "mlp_out")
+        elif isinstance(mod, MoE):
+            specs[pre + "router.weight"] = ParamSpec("adamw", "moe_router", True)
         elif isinstance(mod, (ZeroCenteredRMSNorm, RMSNormGated)):
             specs[pre + "weight"] = ParamSpec("adamw", "norm", False)
     specs["embed.weight"] = ParamSpec("adamw", "embed", False)

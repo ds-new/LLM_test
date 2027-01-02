@@ -1,0 +1,99 @@
+--- tests/test_gpu.py
++++ tests/test_gpu.py
+@@ -167,11 +167,19 @@
+ 
+ @cuda
+ def test_moe_compiled_matches_eager_and_bf16_step():
+-    """Mixture of experts on the GPU: compiled blocks (the routed part runs outside the graph) give the eager logits
+-    and, for one bf16 training forward and backward, the eager gradients (autograd across the graph break, red team
+-    m6); one step with the combined optimizer is finite, reaches the router and keeps every expert's gradient defined
+-    (an expert with no tokens gets zeros)."""
++    """Mixture of experts on the GPU, bf16 autocast. Compiled blocks (the routed part runs outside the graph) give the
++    eager logits and training gradients on the tokens before the first token whose top-k routing differs between the
++    two passes. Routing is discontinuous: a near-tie can flip under bf16 rounding and change that token and, through
++    attention and the recurrence, the later ones (with a freshly initialised router about 4% of tokens flipped,
++    records/diag_moe_compile_0102.json, 2027-01-02 16:00), so the router is scaled up tenfold to make its choices
++    decisive, at most 2% of tokens may flip, and the gradients are compared on a loss over the unaffected tokens only
++    (the other targets are masked; autograd across the graph break, red team m6). Then one bf16 step with the combined
++    optimizer is finite, reaches the router and keeps every expert's gradient defined (an expert with no tokens gets
++    zeros)."""
++    from unittest import mock
++
+     from lm05b.config import OptimConfig
++    from lm05b.model.layers import MoE
+     from lm05b.model.model import LM
+     from lm05b.optim.build import CombinedOptimizer
+ 
+@@ -181,33 +189,60 @@
+                    gdn_head_k_dim=128, gdn_head_v_dim=128, d_ff=512, max_seq_len=1024, rope_fraction=0.25,
+                    moe_experts=8, moe_top_k=2, moe_d_ff=128, moe_shared_d_ff=128)
+     m = LM(cfg).to(dev)
++    with torch.no_grad():
++        for b in m.blocks:
++            b.mlp.router.weight.mul_(10.0)
+     ids = torch.randint(1, 1024, (2, 1024), device=dev)
+     ids[:, 0] = 0
+     ids[0, 400] = 0
+     tgt = torch.roll(ids, -1, 1)
++    rec, route = [], MoE.route
++
++    def recording_route(self, xf):
++        out = route(self, xf)
++        rec.append(out[2].detach().sort(-1).values)
++        return out
++
++    def logits_and_routes():
++        rec.clear()
++        with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
++            lg = m(ids).float()
++        return lg, list(rec)
+ 
+-    def grads():
++    def grads(targets):
+         m.zero_grad(set_to_none=True)
+         with torch.autocast("cuda", dtype=torch.bfloat16):
+-            o = m(ids, tgt)
++            o = m(ids, targets)
+         (o["ce_sum"] / o["n_tokens"]).backward()
+         return o, torch.cat([p.grad.float().flatten() for p in m.parameters()])
+ 
+-    with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
+-        eager = m(ids).float()
+-    _, g_eager = grads()
+-    m.compile_blocks()
+-    with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
+-        comp = m(ids).float()
+-    assert (eager - comp).abs().max() < 5e-2
+-    out, g_comp = grads()
++    with mock.patch.object(MoE, "route", recording_route):
++        eager, r_e = logits_and_routes()
++        m.compile_blocks()
++        comp, r_c = logits_and_routes()
++    assert len(r_e) == len(r_c) == sum(isinstance(b.mlp, MoE) for b in m.blocks)
++    flip = torch.zeros(ids.numel(), dtype=torch.bool, device=dev)
++    for a, b in zip(r_e, r_c):
++        flip |= (a != b).any(-1)
++    before = ~flip.view(ids.shape).float().cummax(dim=1).values.bool()   # tokens before the first flip
++    assert flip.float().mean().item() <= 0.02 and before.float().mean().item() >= 0.5
++    assert (eager - comp).abs().amax(-1)[before].max() < 5e-2
++    masked = torch.where(before, tgt, torch.full_like(tgt, -1))   # a loss over the unaffected tokens only
++    _, g_comp = grads(masked)
++    compiled = [b._compiled_call_impl for b in m.blocks]
++    for b in m.blocks:
++        b._compiled_call_impl = None   # eager again, as run_diagnostics does
++    _, g_eager = grads(masked)
++    for b, c in zip(m.blocks, compiled):
++        b._compiled_call_impl = c
+     assert ((g_comp - g_eager).norm() / g_eager.norm()).item() < 5e-2
+     opt = CombinedOptimizer(m, OptimConfig(), dev)
++    out, _ = grads(tgt)
+     assert out["moe_aux_sum"].item() > 0
+     assert all(p.grad is not None and torch.isfinite(p.grad).all() for p in m.parameters())
+-    before = m.blocks[0].mlp.router.weight.detach().clone()
++    before_w = m.blocks[0].mlp.router.weight.detach().clone()
+     opt.step()
+-    assert torch.isfinite(out["ce_sum"]) and not torch.equal(before, m.blocks[0].mlp.router.weight)
++    assert torch.isfinite(out["ce_sum"]) and not torch.equal(before_w, m.blocks[0].mlp.router.weight)
+ 
+ 
+ @cuda

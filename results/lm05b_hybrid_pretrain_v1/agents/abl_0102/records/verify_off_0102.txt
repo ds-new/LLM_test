@@ -1,0 +1,3 @@
+default: params 72,485,216; identical: {'state_sha': True, 'names': True, 'n_params': True, 'logits_sha': True}; logits |mean| 0.361078
+kda: params 73,646,384; identical: {'state_sha': True, 'names': True, 'n_params': True, 'logits_sha': True}; logits |mean| 0.361089
+RESULT identical

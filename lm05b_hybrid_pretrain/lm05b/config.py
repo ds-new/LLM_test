@@ -46,10 +46,26 @@ class ModelConfig:
                                 # channel (Kimi Delta Attention, low-rank gate projection; not Qwen3.5-exportable)
     gdn_neg_eigval: bool = False  # beta in (0, 2) so the transition can have negative eigenvalues (state tracking;
                                   # Grazzi et al. 2024, Olmo Hybrid); not Qwen3.5-exportable
+    gdn_gates: str = "scalar"   # scalar: one write strength beta per head (Gated DeltaNet, KDA) | channel: beta split into
+                                # a channel-wise erase gate over the key channels and a channel-wise write gate over the
+                                # value channels (Gated DeltaNet-2, Hatamizadeh et al. 2026; 2027-01-02 tiny ablation);
+                                # needs gdn_decay=channel and gdn_n_v_heads == gdn_n_heads; not Qwen3.5-exportable
 
     # ---- MLP
     mlp_type: str = "swiglu"  # swiglu (HF-exportable) | relu2
     d_ff: int = 3072
+    # Mixture of experts (2027-01-02 tiny comparison; off by default): moe_experts > 0 replaces every MLP by a router
+    # over moe_experts SwiGLU experts of width moe_d_ff, moe_top_k of which run for each token (weights: the softmax
+    # over all experts, renormalized over the top k), plus an always-on shared SwiGLU expert of width moe_shared_d_ff
+    # (0 = none); d_ff is then unused. Dropless (no capacity limit). Load balancing per layer, in the training gradient
+    # only: moe_aux_coef * E * sum_i f_i P_i (Switch / GShard; f_i = share of assignments, P_i = mean router
+    # probability) and moe_z_coef * mean(logsumexp(router logits)^2) (ST-MoE router z-loss). Not Qwen3.5-exportable.
+    moe_experts: int = 0
+    moe_top_k: int = 2
+    moe_d_ff: int = 0
+    moe_shared_d_ff: int = 0
+    moe_aux_coef: float = 0.01
+    moe_z_coef: float = 0.001
 
     # ---- norms / residual
     norm_eps: float = 1e-6
@@ -128,6 +144,10 @@ class ModelConfig:
             problems.append("gdn_decay=channel (Kimi Delta Attention) has no Qwen3.5 equivalent")
         if self.gdn_neg_eigval:
             problems.append("gdn_neg_eigval (beta in (0, 2)) is not in Qwen3.5")
+        if self.gdn_gates != "scalar":
+            problems.append("gdn_gates=channel (Gated DeltaNet-2) has no Qwen3.5 equivalent")
+        if self.moe_experts > 0:
+            problems.append("mixture of experts (moe_experts > 0) is not in the dense Qwen3.5 export")
         if self.loop_on():
             problems.append("looped depth (loop_count > 1) is not in Qwen3.5")
         return (not problems, problems)
@@ -144,10 +164,33 @@ class ModelConfig:
             raise ValueError("gdn_n_v_heads must be a multiple of gdn_n_heads")
         if self.gdn_decay not in ("scalar", "channel"):
             raise ValueError("gdn_decay must be scalar|channel")
+        if self.gdn_gates not in ("scalar", "channel"):
+            raise ValueError("gdn_gates must be scalar|channel")
+        if self.gdn_gates == "channel" and self.gdn_decay != "channel":
+            raise ValueError("gdn_gates=channel (Gated DeltaNet-2) needs gdn_decay=channel")
+        if self.gdn_gates == "channel" and "G" in kinds and self.gdn_n_v_heads != self.gdn_n_heads:
+            raise ValueError("gdn_gates=channel needs gdn_n_v_heads == gdn_n_heads (fla.ops.gdn2 has no grouped form)")
         if self.attn_gate not in ("elementwise", "headwise", "none"):
             raise ValueError("attn_gate must be elementwise|headwise|none")
         if self.mlp_type not in ("swiglu", "relu2"):
             raise ValueError("mlp_type must be swiglu|relu2")
+        for name in ("moe_experts", "moe_top_k", "moe_d_ff", "moe_shared_d_ff"):
+            v = getattr(self, name)
+            if not isinstance(v, int) or isinstance(v, bool) or v < 0:
+                raise ValueError(f"{name} must be an integer >= 0, got {v!r}")
+        if self.moe_experts > 0:
+            if self.moe_experts < 2:
+                raise ValueError("moe_experts must be 0 (dense MLP) or >= 2")
+            if not 1 <= self.moe_top_k <= self.moe_experts:
+                raise ValueError(f"moe_top_k must be in 1..moe_experts, got {self.moe_top_k}")
+            if self.moe_d_ff <= 0:
+                raise ValueError("moe_experts > 0 needs moe_d_ff > 0 (the width of each routed expert)")
+            if self.mlp_type != "swiglu":
+                raise ValueError("moe_experts > 0 needs mlp_type=swiglu (the experts are SwiGLU)")
+            if self.moe_aux_coef < 0 or self.moe_z_coef < 0:
+                raise ValueError("moe_aux_coef and moe_z_coef must be >= 0")
+        elif self.moe_d_ff or self.moe_shared_d_ff:
+            raise ValueError("moe_d_ff / moe_shared_d_ff are set but moe_experts is 0 (dense MLP)")
         if self.out_proj_init not in ("scaled", "zero", "normal"):
             raise ValueError("out_proj_init must be scaled|zero|normal")
         if self.peri_ln and self.out_proj_init == "zero":

@@ -1,0 +1,21 @@
+== records_0101/with_inner.tar.gz
+[scan] 2027-01-02 17:32:42 with_inner.tar.gz (546 B, sha256 c160b1fbd91da387): 4 files scanned, 1 inner archives opened, 1 with a token-like string (names only in with_inner.tar.gz.scan.txt)
+rc=0
+-- names:
+./wandb_offline/inner_wandb.tar.gz.d/wandb/offline-run-1/run-1.wandb
+== records_0101/samples.tar.gz
+[scan] 2027-01-02 17:32:42 samples.tar.gz (211 B, sha256 e509de6beef61e11): 2 files scanned, 0 inner archives opened, 1 with a token-like string (names only in samples.tar.gz.scan.txt)
+rc=0
+-- names:
+./eval/samples_x.jsonl
+== wandb_offline/clean.tar.gz
+[scan] 2027-01-02 17:32:43 clean.tar.gz (193 B, sha256 1a2f8decaf4dda25): 1 files scanned, 0 inner archives opened, 0 with a token-like string (names only in clean.tar.gz.scan.txt)
+rc=0
+-- names:
+== again (exists)
+refused: <T>/wandb_offline/clean.tar.gz.scan.txt exists
+rc=2
+== outside the allowed folders
+refused: <T>/elsewhere/clean.tar.gz is not an archive this script scans
+rc=2
+== temp folders left: 0

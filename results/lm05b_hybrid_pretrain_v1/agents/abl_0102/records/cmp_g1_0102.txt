@@ -1,0 +1,7 @@
+reference: largest absolute difference 4.36e-05
+seed gap: largest absolute difference 8.14e-06
+threshold: largest absolute difference 2.44e-05
+mean delta: largest absolute difference 4.92e-05
+domain delta: largest absolute difference 4.95e-05
+runs compared: 8 ; in the analyses but not in the csv: none
+PASS

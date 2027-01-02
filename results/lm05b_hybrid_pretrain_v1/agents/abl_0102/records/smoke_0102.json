@@ -1,0 +1,9 @@
+{"torch": "2.9.0+cu128", "fla": "0.6.2", "gpu": "NVIDIA A800 80GB PCIe"}
+[model] attention backend flash, GDN backend fla
+{"name": "gdn2", "ok": true, "params": 79913264, "first_step_s": 175.01, "median_step_s": 0.413, "tokens_per_s": 158687, "loss_first": 11.1914, "loss_last": 11.1914, "peak_mem_gib": 25.99}
+[model] attention backend flash, GDN backend fla
+{"name": "kda", "ok": true, "params": 73646384, "first_step_s": 146.96, "median_step_s": 0.3475, "tokens_per_s": 188599, "loss_first": 11.1926, "loss_last": 11.1926, "peak_mem_gib": 24.46}
+[model] attention backend flash, GDN backend fla
+{"name": "base", "ok": true, "params": 72485216, "first_step_s": 0.44, "median_step_s": 0.2877, "tokens_per_s": 227789, "loss_first": 11.1939, "loss_last": 11.1939, "peak_mem_gib": 20.41}
+[model] attention backend flash, GDN backend fla
+{"name": "gdn_wide", "ok": true, "params": 79956320, "first_step_s": 1.74, "median_step_s": 0.3056, "tokens_per_s": 214434, "loss_first": 11.1971, "loss_last": 11.1971, "peak_mem_gib": 22.1}
